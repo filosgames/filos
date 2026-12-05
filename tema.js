@@ -132,6 +132,22 @@ function hook(){
 if(document.readyState!=="loading")setTimeout(hook,0);else document.addEventListener("DOMContentLoaded",hook);
 window.addEventListener("load",hook);
 document.documentElement.classList.add("fl-theme");
+// ── Tutto schermo: al primo tocco l'app nasconde le barre del browser (Android e tablet).
+// Su iPhone il browser non lo permette: lì si usa «Aggiungi a schermata Home», che apre l'app già a tutto schermo.
+(function(){
+ var asked=false;
+ function standalone(){try{return window.matchMedia("(display-mode: fullscreen)").matches||window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}catch(e){return false;}}
+ function go(e){
+  if(asked||standalone())return;
+  var d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(!req||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return;
+  if(document.fullscreenElement||document.webkitFullscreenElement)return;
+  if(!(e.target&&e.target.closest&&e.target.closest("button,.cb,.grow,[role=button]")))return;
+  asked=true;
+  try{var r=req.call(d,{navigationUI:"hide"});if(r&&r.catch)r.catch(function(){});}catch(err){}
+ }
+ document.addEventListener("click",go,true);
+})();
 // Stelle del voto: piccolo salto quando si accendono
 document.addEventListener("click",function(e){var s=e.target&&e.target.closest&&e.target.closest(".star");if(!s)return;setTimeout(function(){[].forEach.call(document.querySelectorAll(".star.lit"),function(x,i){x.style.animationDelay=(i*40)+"ms";bump(x);});},0);},true);
 })();
