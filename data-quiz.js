@@ -779,7 +779,7 @@ function renderGames(){
  var row=div("grow");var info=div("");
  var nameWrap=div("gn");nameWrap.textContent=g.name;
   if(g.isnew)nameWrap.appendChild(el("span","gbadge new",T("ui_nuovo")));
- info.appendChild(nameWrap);info.appendChild(div("gm",g.players+" "+T("players")+" \u00b7 "+g.time));
+ info.appendChild(nameWrap);info.appendChild(div("gm",playersTxt(g.players)+" \u00b7 "+g.time));
  row.appendChild(info);row.appendChild(div("garr",CHEV));
  row.onclick=(function(i2){return function(){
  S.game=i2;logPlay(S.cat,g._it||g.name);
@@ -1088,7 +1088,9 @@ function makeStepperWidget(initVal, minVal, maxVal, onConfirm){
 function startMrWhite(numPlayers){
  var g=curGame()||{};
  var _itMw=(GAMES[S.cat]||[]).filter(function(x){return x.mrwhite;})[0]||{};
- var words=g.words||_itMw.words||[{secret:"Spiaggia",similar:"Piscina"}];
+ var words=(g.words||_itMw.words||[]).filter(function(w){return w&&w.secret;});
+ if(!words.length)words=(_itMw.words||[]).filter(function(w){return w&&w.secret;});
+ if(!words.length)words=[{secret:"Spiaggia",similar:"Piscina"}];
  var _mk="mw_"+S.cat;var _wi=freshOrder(_mk,words.length)[0]||0;freshMark(_mk,_wi);
  var pair=words[_wi];
  S.mwWord=pair.secret;
@@ -1098,7 +1100,14 @@ function startMrWhite(numPlayers){
  S.mwSeen=[];
  S.mwNumPlayers=numPlayers;
  S.mwRevealing=-1;
+ S.mwShowWhite=false;
  render();
+}
+// Fine partita di Mr. White: si scopre chi era e qual era la parola
+function mwRevealStrings(){if(STRINGS.it.mwRevealBtn)return;
+Object.assign(STRINGS.it,{mwRevealBtn:"Scopri chi è Mr. White",mwWasWhite:"Mr. White era",mwTheWord:"La parola segreta era",mwHisWord:"Mr. White vedeva",mwNoWord:"nessuna parola",mwAgain:"Nuova parola"});
+Object.assign(STRINGS.en,{mwRevealBtn:"Reveal Mr. White",mwWasWhite:"Mr. White was",mwTheWord:"The secret word was",mwHisWord:"Mr. White saw",mwNoWord:"no word",mwAgain:"New word"});
+Object.assign(STRINGS.es,{mwRevealBtn:"Descubre quién es Mr. White",mwWasWhite:"Mr. White era",mwTheWord:"La palabra secreta era",mwHisWord:"Mr. White veía",mwNoWord:"ninguna palabra",mwAgain:"Nueva palabra"});
 }
 
 
@@ -1137,6 +1146,7 @@ function renderMrWhiteSetup(){
 }
 
 function renderMrWhite(){
+ mwRevealStrings();
  clr();
  // Indietro: torna a modificare i partecipanti (la parola si estrae di nuovo)
  addBackArrow(function(){S.mwStep=1;S.screen="mrwhite_setup";render();});
@@ -1149,8 +1159,21 @@ function renderMrWhite(){
   var go=div("mw-go");
   go.appendChild(div("mw-go-name",mwName(S.mwStarter)));
   go.appendChild(div("mw-go-title",T("mwStartsGame")));
-  go.appendChild(div("mw-go-sub",T("mwStartsSub")));
-  go.appendChild(btn("ebtn",T("endGame"),function(){endGame(g.name||"MR. WHITE");}));
+  if(!S.mwShowWhite){
+   go.appendChild(div("mw-go-sub",T("mwStartsSub")));
+   go.appendChild(btn("ebtn",T("mwRevealBtn"),function(){S.mwShowWhite=true;render();}));
+  } else {
+   go.innerHTML="";
+   go.appendChild(div("mw-go-title",T("mwWasWhite")));
+   go.appendChild(div("mw-go-name",mwName(S.mwWhiteIdx)));
+   go.appendChild(div("mw-go-title",T("mwTheWord")));
+   go.appendChild(div("mw-go-name",S.mwWord));
+   go.appendChild(div("mw-go-sub",T("mwHisWord")+": "+(S.mwHint!==false?S.mwSimilar:T("mwNoWord"))));
+   var mb=div("endbtns");mb.style.marginTop="18px";
+   mb.appendChild(btn("ebtn",T("mwAgain"),function(){startMrWhite(S.mwNumPlayers);}));
+   mb.appendChild(btn("ebtn out",T("endGame"),function(){endGame(g.name||"MR. WHITE");}));
+   go.appendChild(mb);
+  }
   wrap.appendChild(go);
   document.getElementById("root").appendChild(wrap);
   return;
@@ -1674,6 +1697,7 @@ function renderNomeCognome(){
  wrap.appendChild(div("nc-hint",T("nomeCognomeDesc")));
  var btns=div("endbtns");btns.style.marginTop="18px";
  btns.appendChild(btn("ebtn",T("ncNext"),function(){newNcRound();}));
+ btns.appendChild(btn("ebtn out",T("endGame"),function(){var g=curGame();endGame((g&&g.name)||"NOME E COGNOME");}));
  wrap.appendChild(btns);
  document.getElementById("root").appendChild(wrap);
 }

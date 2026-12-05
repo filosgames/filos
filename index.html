@@ -1145,12 +1145,12 @@ try {
 <script src="data-quizdata.js?v=5"></script>
 <script src="data-lingua.js?v=1"></script>
 <script src="data-adulti.js?v=7"></script>
-<script src="data-regole.js?v=14"></script>
+<script src="data-regole.js?v=15"></script>
 <script src="data-parola.js?v=1"></script>
-<script src="data-quiz.js?v=107"></script>
+<script src="data-quiz.js?v=109"></script>
 <script src="data-geo.js?v=2"></script>
 <script src="data-punti.js?v=2"></script>
-<script src="data-top10.js?v=3"></script>
+<script src="data-top10.js?v=4"></script>
 <script src="data-top10b.js?v=1"></script>
 <script src="data-cdr.js?v=23"></script>
 <script src="data-agr.js?v=12"></script>
@@ -1160,6 +1160,9 @@ try {
 <script src="data-qxr.js?v=8"></script>
 <script src="data-occhio.js?v=22"></script>
 <script src="data-tempo.js?v=13"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
+<link rel="stylesheet" href="tema.css?v=2">
+<script src="tema.js?v=2"></script>
 <script>
 
 
@@ -1451,7 +1454,7 @@ Object.assign(STRINGS.it,{
  ui_nuovo_giro:"NUOVO GIRO",
  ui_inizia_la_conversazione:" INIZIA LA CONVERSAZIONE",
  ui_cosa_hai_in_comune:"COSA HAI IN COMUNE?",
- ui_4_minuti_per_scoprirlo:"4 minuti per scoprirlo! ",
+ ui_4_minuti_per_scoprirlo:"2 minuti per scoprirlo! ",
  ui_trovate_almeno_3_cose_inaspettate:"Trovate almeno 3 cose inaspettate che avete in comune. Poi presentatele al gruppo!",
  ui_tempo_presentatevi_al_gruppo:" Tempo! Presentatevi al gruppo!",
  ui_nuova_coppia:" NUOVA COPPIA",
@@ -1787,7 +1790,7 @@ Object.assign(STRINGS.en,{
  ui_nuovo_giro:"NEW ROUND",
  ui_inizia_la_conversazione:" START TALKING",
  ui_cosa_hai_in_comune:"WHAT DO YOU HAVE IN COMMON?",
- ui_4_minuti_per_scoprirlo:"4 minutes to find out! ",
+ ui_4_minuti_per_scoprirlo:"2 minutes to find out! ",
  ui_trovate_almeno_3_cose_inaspettate:"Find at least 3 unexpected things you have in common. Then present them to the group!",
  ui_tempo_presentatevi_al_gruppo:" Time's up! Present yourselves to the group!",
  ui_nuova_coppia:" NEW PAIR",
@@ -2123,7 +2126,7 @@ Object.assign(STRINGS.es,{
  ui_nuovo_giro:"NUEVA RONDA",
  ui_inizia_la_conversazione:" EMPEZAR LA CONVERSACIÓN",
  ui_cosa_hai_in_comune:"¿QUÉ TENÉIS EN COMÚN?",
- ui_4_minuti_per_scoprirlo:"¡4 minutos para descubrirlo! ",
+ ui_4_minuti_per_scoprirlo:"¡2 minutos para descubrirlo! ",
  ui_trovate_almeno_3_cose_inaspettate:"Encontrad al menos 3 cosas inesperadas que tengáis en común. ¡Luego presentadlas al grupo!",
  ui_tempo_presentatevi_al_gruppo:" ¡Tiempo! ¡Presentaos al grupo!",
  ui_nuova_coppia:" NUEVA PAREJA",
@@ -2477,7 +2480,7 @@ var GAMES={
  amici:[
  {name:"TOP 10",players:"2+",time:"20 min",isnew:true,top10:true,rules:"Classifiche vere, con la fonte: le squadre scrivono una risposta alla volta. Il 1° posto vale 2 punti, gli altri 1; una risposta sbagliata toglie 1 punto e passa il turno.",tip:"Non serve scrivere in modo perfetto: l'app accetta piccoli errori."},
  {name:"È UN 10 MA...",players:"1+",time:"15 min",hot:true,rules:"A turno un giocatore descrive una persona usando la formula 'È un 10, ma...' aggiungendo un difetto assurdo. Gli altri devono dire se la accetterebbero comunque, motivando la risposta.",tip:"I 'ma' più assurdi e specifici sono quelli che fanno ridere di più.",starter:["È un 10, ma canta ad alta voce in tutti i posti pubblici — metro, supermercato, ascensore.","È un 10, ma risponde sempre ai messaggi dopo tre giorni esatti.","È un 10, ma parla di sé in terza persona. Sempre.","È un 10, ma ha paura dei palloncini.","È un 10, ma ogni sera racconta per filo e per segno cosa ha sognato la notte prima.","È un 10, ma non ha mai guardato un film fino alla fine in vita sua.","È un 10, ma mastica con la bocca aperta e lo trova assolutamente normale.","È un 10, ma litiga con gli sconosciuti nei commenti online ogni sera.","È un 10, ma il suo ex lo chiama ancora ogni lunedì mattina.","È un 10, ma crede che tutte le malattie si curino con lo zenzero.","È un 10, ma non sa fare una valigia — porta sempre quattro trolley per un weekend.","È un 10, ma si offende se non rispondi entro dieci minuti.","È un 10, ma ride di sé stesso così tanto che non finisce mai una storia.","È un 10, ma dorme con la luce accesa e il ventilatore anche d'inverno.","È un 10, ma è convinto di essere il migliore cuoco del mondo pur sapendo fare solo la pasta in bianco.","È un 10, ma porta le sue posate ovunque perché non si fida di quelle dei ristoranti."]},
- {name:"MR. WHITE",players:"1+",time:"20 min",hot:true,mrwhite:true,rules:"L'app sceglie una parola segreta e la assegna a tutti tranne a Mr. White, sorteggiato casualmente. A turno ognuno passa il telefono a un giocatore che tocca il proprio pulsante per vedere la parola — o scoprire di essere Mr. White. Poi si danno indizi a turno. Il gruppo vota chi è Mr. White. Se lo beccano, Mr. White ha un'ultima chance: se indovina la parola, vince lui!",tip:"Mr. White deve ascoltare gli indizi degli altri per intuire la parola e salvarsi.",words:[,
+ {name:"MR. WHITE",players:"1+",time:"20 min",hot:true,mrwhite:true,rules:"L'app sceglie una parola segreta e la assegna a tutti tranne a Mr. White, sorteggiato casualmente. A turno ognuno passa il telefono a un giocatore che tocca il proprio pulsante per vedere la parola — o scoprire di essere Mr. White. Poi si danno indizi a turno. Il gruppo vota chi è Mr. White. Se lo beccano, Mr. White ha un'ultima chance: se indovina la parola, vince lui!",tip:"Mr. White deve ascoltare gli indizi degli altri per intuire la parola e salvarsi.",words:[
  {secret:"Spiaggia",similar:"Piscina"},
  {secret:"Pizzeria",similar:"Ristorante"},
  {secret:"Aeroporto",similar:"Stazione"},
@@ -3643,7 +3646,11 @@ function renderViaggioCard(){
   S.viaggioData={dest:"",quando:"",durata:"",alloggio:"",attivita:"",cibo:"",momento:"",budget:""};
   S.screen="viaggio_plan";render();
  }));
+ // Fine gioco: come negli altri giochi si arriva alla schermata finale (voto e menu del locale)
+ var vbEnd=div("");vbEnd.style.cssText="text-align:center;margin-top:12px;";
+ vbEnd.appendChild(btn("ebtn out",T("endGame"),function(){var g=curGame();endGame((g&&g.name)||"IL VIAGGIO DEI SOGNI");}));
  body.appendChild(btns);
+ body.appendChild(vbEnd);
  wrap.appendChild(card);
  document.getElementById("root").appendChild(wrap);
 }
@@ -3858,6 +3865,8 @@ function fitTitles(){
  var r=document.getElementById('root');
  if(r&&window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(fitTitles);}).observe(r,{childList:true});
  window.addEventListener('resize',function(){requestAnimationFrame(fitTitles);});
+ // Il font dei titoli arriva dopo: quando è pronto si rimisurano i titoli (niente parole spezzate a metà)
+ try{if(document.fonts){document.fonts.ready.then(function(){fitTitles();});document.fonts.addEventListener('loadingdone',function(){fitTitles();});}}catch(e){}
 })();
 // Sfondo della pagina: dentro una categoria (lista giochi e giochi) prende una tinta più chiara del colore della categoria; in home resta il giallo
 var CATBG_OFF=["onboarding","splash","home","terms","analytics","chipaga"];
