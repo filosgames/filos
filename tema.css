@@ -309,8 +309,8 @@
 @keyframes es-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .es-ends{position:relative;height:18px;margin-top:2px;display:block;padding:0;}
 .es-ends span{position:absolute;top:0;transform:translateX(-50%);}
-.es-ends span:first-child{left:8.235%;}
-.es-ends span:last-child{left:91.765%;}
+.es-ends span:first-child{left:9.12%;}
+.es-ends span:last-child{left:90.88%;}
 .end2-rate{text-align:center;}
 .end2-rate .ew-word{margin:4px 0 0;}
 @media (prefers-reduced-motion:reduce){.es.idle .es-svg circle{animation:none;}}

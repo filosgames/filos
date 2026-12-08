@@ -5358,7 +5358,7 @@ function endHaptic(){
 var ES_UID=0;
 function endSlider(sel,onPick){
  var EW=endWheelTxt(),N=4,NS="http://www.w3.org/2000/svg";
- var W=340,H=96,CY=48,TH=56,BR=22,X0=TH/2,X1=W-TH/2,STEP=(X1-X0)/(N-1);
+ var W=340,H=100,CY=50,TH=62,BR=27,X0=TH/2,X1=W-TH/2,STEP=(X1-X0)/(N-1);
  function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
  var box=div("es"),fid="esgoo"+(++ES_UID);
  var svg=mk("svg",{viewBox:"0 0 "+W+" "+H,"class":"es-svg",role:"slider",tabindex:"0","aria-label":EW.hint,"aria-valuemin":"0","aria-valuemax":String(N-1)});
@@ -5382,7 +5382,7 @@ function endSlider(sel,onPick){
  function draw(){
   var stretch=Math.min(16,Math.abs(st.v)*10);
   blob.setAttribute("cx",st.x.toFixed(1));blob.setAttribute("rx",(TH/2+st.amp+stretch).toFixed(1));blob.setAttribute("ry",(TH/2+st.amp*.9).toFixed(1));
-  ball.setAttribute("cx",st.x.toFixed(1));ball.setAttribute("r",(BR*(1+st.amp/40)).toFixed(1));
+  ball.setAttribute("cx",st.x.toFixed(1)); // la palla resta sempre grande
  }
  function tick(){
   raf=0;var moving=false;
