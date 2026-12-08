@@ -1175,3 +1175,4 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 .hv-c .home-duo .season-name{font-size:22px;}
 .hv-c .home-ico{display:flex;position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--c) 30%,#fff);align-items:center;justify-content:center;}
 .hv-c .home-ico svg{width:18px;height:18px;}
+.ev-priv{display:flex;flex-direction:column;gap:12px;padding:10px 16px 40px;max-width:640px;margin:0 auto;}

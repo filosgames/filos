@@ -6113,6 +6113,7 @@ function renderAnalytics(){
   {id:"menu",label:T("ui_menu")},
   {id:"report",label:T("tabReport")},
   {id:"speciali",label:T("tabSerate")},
+  {id:"eventi",label:(typeof evT==="function"?evT("title"):"Eventi")},
   {id:"admin",label:T("tabAdmin")}
  ];
  TAB_DEFS.forEach(function(td){
@@ -6474,6 +6475,9 @@ function renderAnalytics(){
  // ═══════════════════════════════════════════════
  // TAB ADMIN
  // ═══════════════════════════════════════════════
+ } else if(S.settingsTab==="eventi"){
+  var evBox=div("ev-priv");page.appendChild(evBox);
+  if(typeof evRenderMgr==="function")evRenderMgr(evBox);
  } else if(S.settingsTab==="admin"){
   if(!fbDB){
    section(T("ui_stato"),[row("","#ff3b30",T("ui_firebase_non_disponibile"),T("ui_controlla_la_connessione"),"","")]);

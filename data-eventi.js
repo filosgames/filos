@@ -25,6 +25,7 @@ var EV_TXT={
   fDesc:"Descrizione breve",fLink:"Link (facoltativo)",fLinkPH:"https://…",fImg:"Locandina: foto o PDF (facoltativa)",fImgBtn:"Scegli la locandina",fImgDel:"Togli la locandina",
   send:"Invia per l'approvazione",publish:"Pubblica subito",sent:"Evento inviato! Lo vedranno tutti appena Filòs lo approva.",published:"Evento pubblicato!",
   eTitle:"Scrivi il titolo",eDate:"Scegli una data di oggi o dei prossimi giorni",ePlace:"Scrivi il luogo",eTown:"Scrivi il comune",eProv:"Scegli la provincia",eLink:"Il link deve iniziare con https://",eImg:"Questa locandina non si può usare: prova con un'altra immagine o PDF",
+ pubList:"Eventi pubblicati",noAcct:"Per proporre eventi il locale deve avere email e password: aggiungile da questa area.",
   map:"Mappa",list:"Elenco",tap:"Tocca un punto per vedere le locandine",here:"Sei qui",close:"Chiudi",zoom:"Tocca per ingrandire",nPts:"eventi",
   eTownL:"Scegli un comune del Veneto dall'elenco",readPdf:"Preparo la locandina…",fTownPH:"Inizia a scrivere…",
   relogin:"Per continuare entra di nuovo con l'email e la password del locale.",login:"Accedi",back:"Indietro",cancel:"Annulla",busy:"Un momento…",err:"Non è stato possibile salvare: riprova"},
@@ -38,6 +39,7 @@ var EV_TXT={
   fDesc:"Short description",fLink:"Link (optional)",fLinkPH:"https://…",fImg:"Poster: photo or PDF (optional)",fImgBtn:"Choose the poster",fImgDel:"Remove the poster",
   send:"Send for approval",publish:"Publish now",sent:"Event sent! Everyone will see it as soon as Filòs approves it.",published:"Event published!",
   eTitle:"Type the title",eDate:"Choose today or a coming date",ePlace:"Type the place",eTown:"Type the town",eProv:"Choose the province",eLink:"The link must start with https://",eImg:"This poster can't be used: try another image or PDF",
+ pubList:"Published events",noAcct:"To suggest events the venue needs an email and password: add them from this area.",
   map:"Map",list:"List",tap:"Tap a point to see the posters",here:"You are here",close:"Close",zoom:"Tap to zoom",nPts:"events",
   eTownL:"Choose a town in Veneto from the list",readPdf:"Preparing the poster…",fTownPH:"Start typing…",
   relogin:"To continue, sign in again with the venue's email and password.",login:"Sign in",back:"Back",cancel:"Cancel",busy:"Just a moment…",err:"Couldn't save: try again"},
@@ -51,6 +53,7 @@ var EV_TXT={
   fDesc:"Descripción breve",fLink:"Enlace (opcional)",fLinkPH:"https://…",fImg:"Cartel: foto o PDF (opcional)",fImgBtn:"Elegir el cartel",fImgDel:"Quitar el cartel",
   send:"Enviar para aprobación",publish:"Publicar ya",sent:"¡Evento enviado! Lo verán todos en cuanto Filòs lo apruebe.",published:"¡Evento publicado!",
   eTitle:"Escribe el título",eDate:"Elige hoy o una fecha próxima",ePlace:"Escribe el lugar",eTown:"Escribe el municipio",eProv:"Elige la provincia",eLink:"El enlace debe empezar por https://",eImg:"Este cartel no se puede usar: prueba con otra imagen o PDF",
+ pubList:"Eventos publicados",noAcct:"Para proponer eventos el local necesita email y contraseña: añádelos desde esta área.",
   map:"Mapa",list:"Lista",tap:"Toca un punto para ver los carteles",here:"Estás aquí",close:"Cerrar",zoom:"Toca para ampliar",nPts:"eventos",
   eTownL:"Elige un municipio del Véneto de la lista",readPdf:"Preparando el cartel…",fTownPH:"Empieza a escribir…",
   relogin:"Para continuar, entra otra vez con el email y la contraseña del local.",login:"Entrar",back:"Atrás",cancel:"Cancelar",busy:"Un momento…",err:"No se ha podido guardar: inténtalo de nuevo"}
@@ -107,6 +110,7 @@ function evOpen(){S.evMode="list";S.evFilter=S.evFilter||"";S.evPick="";S.screen
 function renderEventi(){
  if(S.evMode==="form"){evRenderForm();return;}
  if(S.evMode==="approve"){evRenderApprove();return;}
+ if(S.evMode==="published"){evRenderPublished();return;}
  clr();addBackArrow(goHome);
  var w=div("ev-wrap");document.getElementById("root").appendChild(w);
  w.appendChild(el("h2","ev-title",evT("screen")));
@@ -128,7 +132,6 @@ function renderEventi(){
  });
  w.appendChild(chips);
  var listBox=div(view==="map"?"ev-mapbox":"ev-list");w.appendChild(listBox);
- var mgr=div("ev-mgr");w.appendChild(mgr);
  var fill=function(){if(view==="map")evFillMap(listBox);else evFillList(listBox);};
  // gli eventi si ricaricano al massimo ogni minuto (cambiare filtro o vista non li richiede di nuovo)
  if(S.evCache&&S.evCacheAt&&Date.now()-S.evCacheAt<60000)fill();
@@ -137,7 +140,6 @@ function renderEventi(){
   evGetPublic().then(function(obj){S.evCache=obj||{};S.evCacheAt=Date.now();if(listBox.isConnected)fill();},
    function(){listBox.innerHTML="";listBox.appendChild(div("ev-empty",evT("offline")));});
  }
- evRenderMgr(mgr);
 }
 function evFiltered(){var f=S.evFilter||"";return evList(S.evCache).filter(function(e){return !f||e.p===f;});}
 function evFillList(listBox){
@@ -257,15 +259,15 @@ function evCard(e,vp,actions){
  b.appendChild(div("ev-where",(e.l?e.l+" · ":"")+e.c+" ("+e.p+")"));
  if(e.x)b.appendChild(div("ev-desc",e.x));
  if(e.u){var a=document.createElement("a");a.className="ev-link";a.href=e.u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=evT("link");b.appendChild(a);}
- if(S.evSuper&&!actions){var rm=document.createElement("button");rm.type="button";rm.className="ev-small danger";rm.textContent=evT("remove");
-  rm.onclick=function(){if(!confirmSafe(evT("removeQ")))return;acctToken().then(function(s){return acctDb("DELETE","filos_ev/"+e.id,s.idToken);}).then(function(){delete S.evCache[e.id];var ov=document.querySelector(".ev-ov");if(ov)ov.remove();renderEventi();},function(){alert(evT("err"));});};b.appendChild(rm);}
  if(actions)b.appendChild(actions);
  return c;
 }
-// Parte per i gestori (e per Filòs)
+// Parte per i gestori (e per Filòs): sta nell'area privata del locale, scheda «Eventi»
+function evBack(){S.evMode="list";S.screen="analytics";S.settingsTab="eventi";render();window.scrollTo(0,0);}
+function evGoMode(m){S.evMode=m;S.screen="eventi";render();window.scrollTo(0,0);}
 function evRenderMgr(box){
- if(!acctHas())return;
- box.appendChild(div("ev-mgr-t",evT("mgr")));
+ box.appendChild(div("ev-mgr-t",evT("screen")));
+ if(!acctHas()){box.appendChild(div("ev-hint ev-relog",evT("noAcct")));return;}
  // telefoni entrati prima di questo aggiornamento: serve un nuovo accesso con email e password
  if(!acLS("filos_acct_rt")){
   box.appendChild(div("ev-hint ev-relog",evT("relogin")));
@@ -274,7 +276,7 @@ function evRenderMgr(box){
   box.appendChild(lg);return;
  }
  var go=document.createElement("button");go.type="button";go.className="ebtn ev-go";go.textContent=evT("propose");
- go.onclick=function(){S.evMode="form";S.evDraft=null;renderEventi();window.scrollTo(0,0);};box.appendChild(go);
+ go.onclick=function(){S.evDraft=null;evGoMode("form");};box.appendChild(go);
  // provincia del locale (profilo)
  var v=getPubCode();
  if(v){
@@ -292,8 +294,9 @@ function evRenderMgr(box){
  evCheckSuper().then(function(sup){
   if(sup){
    var ap=document.createElement("button");ap.type="button";ap.className="ebtn out ev-go";ap.textContent=evT("toApprove");
-   ap.onclick=function(){S.evMode="approve";renderEventi();window.scrollTo(0,0);};box.insertBefore(ap,mine);
-   var lb=document.querySelector(".ev-list");if(S.evCache&&lb)evFillList(lb);
+   ap.onclick=function(){evGoMode("approve");};box.insertBefore(ap,mine);
+   var pl=document.createElement("button");pl.type="button";pl.className="ebtn out ev-go";pl.textContent=evT("pubList");
+   pl.onclick=function(){evGoMode("published");};box.insertBefore(pl,mine);
   }
  });
  acctToken().then(function(s){
@@ -302,8 +305,9 @@ function evRenderMgr(box){
    mine.appendChild(div("ev-mgr-t",evT("mine")));
    ids.sort().reverse().slice(0,10).forEach(function(id){
     var row=div("ev-mine-row");mine.appendChild(row);
-    var pub=S.evCache&&S.evCache[id];
-    var p=pub?Promise.resolve(pub):acctDb("GET","filos_evp/"+id,s.idToken).catch(function(){return null;});
+    var pub=null;
+    var p=acctFetch(ACCT_CFG.db+"/filos_ev/"+encodeURIComponent(id)+".json",{method:"GET"}).catch(function(){return null;})
+     .then(function(x){if(x){pub=x;return null;}return acctDb("GET","filos_evp/"+id,s.idToken).catch(function(){return null;});});
     p.then(function(e){
      var st=pub?evT("approved"):(e?evT("pending"):evT("refused"));var src=pub||e;
      row.appendChild(el("span","ev-mine-n",(src&&src.t)||id));row.appendChild(el("span","ev-mine-s"+(pub?" ok":(e?"":" no")),st));
@@ -316,7 +320,7 @@ function evRenderMgr(box){
 function evField(label,input,hint){var f=div("ac-field");f.appendChild(el("label","ac-lbl",label));f.appendChild(input);if(hint)f.appendChild(div("ac-hint",hint));return f;}
 function evInput(type,ph,max){var i=document.createElement("input");i.type=type;i.className="ac-in";if(ph)i.placeholder=ph;if(max)i.maxLength=max;return i;}
 function evRenderForm(){
- clr();addBackArrow(function(){S.evMode="list";renderEventi();});
+ clr();addBackArrow(evBack);
  var w=div("ac-wrap ev-form");document.getElementById("root").appendChild(w);
  w.appendChild(div("ac-title",evT("formTitle")));
  if(!acctHas()){w.appendChild(div("ac-sub",evT("relogin")));return;}
@@ -366,7 +370,7 @@ function evRenderForm(){
    return acctDb("PUT","filos_evp/"+id,s.idToken,e).then(function(){return acctDb("PUT","filos_evu/"+s.localId+"/"+id,s.idToken,true);});
   }).then(function(){
    f.set(sup?evT("published"):evT("sent"),true);b.textContent=old;
-   setTimeout(function(){S.evMode="list";renderEventi();window.scrollTo(0,0);},1600);
+   setTimeout(evBack,1600);
   },function(err){
    busy=false;b.disabled=false;b.textContent=old;
    if(err&&err.code==="RELOGIN"){f.set(evT("relogin"));var a=document.createElement("button");a.type="button";a.className="ac-link";a.textContent=evT("login");
@@ -374,7 +378,7 @@ function evRenderForm(){
    f.set(err&&err.code==="NET"?acT("eNet"):evT("err"));
   });
  };
- var cn=document.createElement("button");cn.type="button";cn.className="ac-link";cn.textContent=evT("cancel");cn.onclick=function(){S.evMode="list";renderEventi();};w.appendChild(cn);
+ var cn=document.createElement("button");cn.type="button";cn.className="ac-link";cn.textContent=evT("cancel");cn.onclick=evBack;w.appendChild(cn);
 }
 // Rimpicciolisce la locandina (lato lungo 1200 px, JPEG) per non appesantire l'app.
 // Se è un PDF, si usa la prima pagina (PDF.js si carica solo in quel momento).
@@ -422,9 +426,26 @@ function evShrink(fl,cb){
  rd.onload=function(){var im=new Image();im.onerror=function(){end(null);};im.onload=function(){end(evCanvasToJpeg(im,im.naturalWidth||im.width,im.naturalHeight||im.height));};im.src=rd.result;};
  rd.readAsDataURL(fl);
 }
+// Filòs: eventi pubblicati, con «Togli»
+function evRenderPublished(){
+ clr();addBackArrow(evBack);
+ var w=div("ev-wrap");document.getElementById("root").appendChild(w);
+ w.appendChild(el("h2","ev-title",evT("pubList")));
+ var box=div("ev-list");w.appendChild(box);box.appendChild(div("ev-empty",evT("loading")));
+ evGetPublic().then(function(obj){
+  S.evCache=obj||{};S.evCacheAt=Date.now();box.innerHTML="";
+  var list=evList(S.evCache);if(!list.length){box.appendChild(div("ev-empty","—"));return;}
+  list.forEach(function(e){
+   var act=div("ev-act"),rm=document.createElement("button");rm.type="button";rm.className="ev-small danger";rm.textContent=evT("remove");act.appendChild(rm);
+   var card=evCard(e,"",act);box.appendChild(card);
+   rm.onclick=function(){if(!confirmSafe(evT("removeQ")))return;rm.disabled=true;
+    acctToken().then(function(s){return acctDb("DELETE","filos_ev/"+e.id,s.idToken);}).then(function(){delete S.evCache[e.id];card.remove();},function(){rm.disabled=false;alert(evT("err"));});};
+  });
+ },function(){box.innerHTML="";box.appendChild(div("ev-empty",evT("offline")));});
+}
 // Filòs: eventi da approvare
 function evRenderApprove(){
- clr();addBackArrow(function(){S.evMode="list";renderEventi();});
+ clr();addBackArrow(evBack);
  var w=div("ev-wrap");document.getElementById("root").appendChild(w);
  w.appendChild(el("h2","ev-title",evT("toApprove")));
  var box=div("ev-list");w.appendChild(box);box.appendChild(div("ev-empty",evT("loading")));
