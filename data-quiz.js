@@ -229,7 +229,7 @@ function nfcPublish(venue,cb){
 // Su Firebase: filos_pub/{locale}/p = {name, logo, url, txt, resetAt, at, menu, offer}  (leggibile da tutti)
 //              filos_pub/{locale}/k = chiave del gestore (non leggibile: serve alle regole per permettere la scrittura)
 // Sul telefono si tengono in memoria solo i campi piccoli (il menu con le foto si carica a fine partita).
-var PUB_SMALL=["name","logo","url","txt","resetAt","at","geo"];
+var PUB_SMALL=["name","logo","url","txt","resetAt","at","geo","prov"];
 function pubSmall(p){if(!p||typeof p!=="object")return null;var o={};PUB_SMALL.forEach(function(k){if(p[k]!==undefined&&p[k]!==null)o[k]=p[k];});return o;}
 function pubProfileCached(v){if(!v)return null;try{var x=JSON.parse(localStorage.getItem("filos_pubp_"+v)||"null");return x&&typeof x==="object"?x:null;}catch(e){return null;}}
 function pubProfileCache(v,p){try{p=pubSmall(p);if(p)localStorage.setItem("filos_pubp_"+v,JSON.stringify(p));else localStorage.removeItem("filos_pubp_"+v);}catch(e){}}
@@ -271,6 +271,7 @@ function pubProfileSave2(v,p,cb){
  function pick(k){return p[k]!==undefined?p[k]:base[k];}
  var clean={name:String(pick("name")||"").slice(0,60),logo:String(pick("logo")||""),url:String(pick("url")||"").slice(0,300),txt:String(pick("txt")||"").slice(0,60),resetAt:+pick("resetAt")||0,at:Date.now()};
  // Centro del locale per giocare solo lì (null = controllo tolto)
+ var _pv=String(pick("prov")||"");if(/^(BL|PD|RO|TV|VE|VR|VI)$/.test(_pv))clean.prov=_pv;
  var _g=pick("geo");if(_g&&typeof _g==="object"&&isFinite(+_g.lat)&&isFinite(+_g.lng)&&Math.abs(+_g.lat)<=90&&Math.abs(+_g.lng)<=180)clean.geo={lat:+_g.lat,lng:+_g.lng,r:Math.min(1000,Math.max(30,+_g.r||100))};
  // Sul telefono del gestore si pubblicano insieme anche menu e proposta del momento
  if(v===nfcCleanVenue(getPubCode())){
@@ -675,13 +676,16 @@ function renderHome(){
   st.appendChild(el("span","season-name",seasonL(SEASON.name)));
   var _sT=(LANG==="en"&&typeof GAMES_EN!=="undefined"&&GAMES_EN.stagione)?GAMES_EN:(LANG==="es"&&typeof GAMES_ES!=="undefined"&&GAMES_ES.stagione)?GAMES_ES:GAMES;
   var _sn=(_sT.stagione||[]).filter(function(g){return !g.hidden;}).length;
-  st.appendChild(el("span","season-sub",seasonL(SEASON.sub)+(_sn?" \u00b7 "+_sn+" "+seasonL({it:"giochi",en:"games",es:"juegos"}):"")));
+  st.appendChild(el("span","season-sub",_sn?_sn+" "+seasonL({it:"giochi a tema",en:"themed games",es:"juegos temáticos"}):seasonL(SEASON.sub)));
   sb.appendChild(st);
   if(SEASON.img){var si=document.createElement("img");si.src=SEASON.img;si.alt="";si.draggable=false;si.className="season-img";sb.appendChild(si);}
   sb.appendChild(div("season-go"));
   sb.onclick=function(){S.cat="stagione";S.screen="games";render();};
-  wrap.appendChild(sb);
- }
+  // Di stagione ed Eventi affiancati, metà e metà
+  var duo=div("home-duo");duo.appendChild(sb);
+  if(typeof evHomeTile==="function")duo.appendChild(evHomeTile());
+  wrap.appendChild(duo);
+ } else if(typeof evHomeTile==="function"){var duo2=div("home-duo");duo2.appendChild(evHomeTile());wrap.appendChild(duo2);}
  for(var i=0;i<CATS.length;i++){
  if(CATS[i].season)continue;
  (function(cat,idx){

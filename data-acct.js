@@ -126,6 +126,13 @@ function acctClaimCode(code,s){
   return acctDb("PUT","filos_actu/"+s.localId,s.idToken,code);
  }).catch(function(e){if(e.code==="NET")throw e;throw acctErr("CODE");});
 }
+// Gettone valido per le operazioni dell'account (si rinnova da solo; se manca serve di nuovo email e password)
+function acctToken(){
+ var rt=acLS("filos_acct_rt");if(!rt||!acctHas())return Promise.reject(acctErr("RELOGIN"));
+ return acctFetch("https://securetoken.googleapis.com/v1/token?key="+ACCT_CFG.key,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(rt)})
+  .then(function(j){if(!j||!j.id_token)throw acctErr("RELOGIN");if(j.refresh_token)acLS("filos_acct_rt",j.refresh_token);return {idToken:j.id_token,localId:j.user_id||acLS("filos_acct_uid")};})
+  .catch(function(e){if(e.code==="NET")throw e;throw acctErr("RELOGIN");});
+}
 // Messaggio per l'utente
 function acctMsg(e){
  var c=String((e&&e.code)||e||"");
@@ -146,7 +153,7 @@ function acctIsOff(e){var c=String((e&&e.code)||"");return c.indexOf("OPERATION_
 
 // Salva sul telefono il locale dell'account (da qui in poi il telefono è del gestore)
 function acctKeep(s,email,rec){
- acLS("filos_acct_uid",s.localId);acLS("filos_acct_email",email);
+ acLS("filos_acct_uid",s.localId);acLS("filos_acct_email",email);if(s.refreshToken)acLS("filos_acct_rt",s.refreshToken);
  acLS("filos_nfc_owner_key",rec.k);acLS("filos_pub_code",rec.v);
  if(rec.n)acLS("filos_pub_name",rec.n);
  try{FILOS_PUB_CODE=rec.v;}catch(e){}
@@ -330,7 +337,7 @@ function acctDecorate(){
   var bar=div("ac-bar");bar.appendChild(el("span","ac-bar-t",acT("account")+": "+acLS("filos_acct_email")));
   var lo=document.createElement("button");lo.type="button";lo.className="ac-bar-b";lo.textContent=acT("logout");
   lo.onclick=function(){if(!confirmSafe(acT("logoutQ")))return;
-   ["filos_acct_uid","filos_acct_email","filos_nfc_owner_key","filos_pub_code","filos_pub_name","filos_pin_h","filos_nfc_master_token","filos_nfc_master_venue"].forEach(function(k){acLS(k,null);});
+   ["filos_acct_uid","filos_acct_email","filos_acct_rt","filos_nfc_owner_key","filos_pub_code","filos_pub_name","filos_pin_h","filos_nfc_master_token","filos_nfc_master_venue"].forEach(function(k){acLS(k,null);});
    try{FILOS_PUB_CODE="";}catch(e){}
    S.pinOK=false;S.acctScreen=null;goHome();};
   bar.appendChild(lo);root.insertBefore(bar,root.firstChild);

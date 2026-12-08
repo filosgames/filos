@@ -816,7 +816,7 @@ button:disabled{opacity:0.35!important;transform:none;}
 #cdr-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translate(-50%,20px);background:rgba(28,28,30,0.92);color:#fff;font-size:15px;font-weight:600;padding:11px 18px;border-radius:999px;opacity:0;transition:all .25s;pointer-events:none;z-index:9999;}
 #cdr-toast.on{opacity:1;transform:translate(-50%,0);}
 </style>
-<link rel="stylesheet" href="stile.css?v=94">
+<link rel="stylesheet" href="stile.css?v=95">
 
 <!-- Firebase SDK (bundled) -->
 <script>
@@ -1156,7 +1156,7 @@ try {
 <script src="data-adulti.js?v=7"></script>
 <script src="data-regole.js?v=15"></script>
 <script src="data-parola.js?v=1"></script>
-<script src="data-quiz.js?v=114"></script>
+<script src="data-quiz.js?v=115"></script>
 <script src="data-geo.js?v=2"></script>
 <script src="data-punti.js?v=2"></script>
 <script src="data-top10.js?v=6"></script>
@@ -1170,7 +1170,8 @@ try {
 <script src="data-occhio.js?v=22"></script>
 <script src="data-tempo.js?v=13"></script>
 <script src="data-natale.js?v=2"></script>
-<script src="data-acct.js?v=1"></script>
+<script src="data-acct.js?v=2"></script>
+<script src="data-eventi.js?v=1"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
 <link rel="stylesheet" href="tema.css?v=6">
 <script src="tema.js?v=5"></script>
@@ -3970,6 +3971,7 @@ else if(S.screen==="specchio")renderSpecchio();
  else if(S.screen==="intesa")renderIntesa();
  else if(S.screen==="intesa_end")renderIntesaEnd();
  else if(S.screen==="mrwhite")renderMrWhite();
+ else if(S.screen==="eventi"&&typeof renderEventi==="function")renderEventi();
  else if(S.screen==="sc_setup")renderScSetup();
  else if(S.screen==="sc_play")renderScPlay();
  else if(S.screen==="sc_rank")renderScRank();
