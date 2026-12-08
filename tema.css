@@ -297,3 +297,5 @@
 .end2-rate .ew-word{margin:6px 0 12px;}
 @media (prefers-reduced-motion:reduce){.es.idle .es-range::-webkit-slider-thumb{animation:none;}}
 .fl-theme .end2-offer{background:#fff!important;}
+.fl-theme .end2-rate,.end2-rate{background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;}
+.es-bar{background:rgba(255,255,255,.55);}
