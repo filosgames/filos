@@ -202,7 +202,7 @@
 .fl-theme .cb::before{display:none!important;}
 .fl-theme .cb:hover,.fl-theme .cb:active,.fl-theme .cb:focus{box-shadow:0 0 0 2px #172038!important;}
 /* ── Categorie senza bordo, colori tenui e freccia dello stesso colore più acceso (08/12/2026) ── */
-.fl-theme .c-amici{--cb:#F3CC88;--ca:#E3AE52;}
+.fl-theme .c-amici{--cb:#F7E394;--ca:#E9C94A;}
 .fl-theme .c-coppia{--cb:#F6C3D6;--ca:#E991B3;}
 .fl-theme .c-bambini{--cb:#BFE7D9;--ca:#7FCBB2;}
 .fl-theme .c-indovinelli{--cb:#D2BFF4;--ca:#A98BE6;}
