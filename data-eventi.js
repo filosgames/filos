@@ -517,7 +517,8 @@ function evCrop(src,sw,sh,cb){
  bt.appendChild(no);bt.appendChild(ok);
  var FW=0,FH=0,minS=1,sc=1,ox=0,oy=0,dpr=Math.min(2,window.devicePixelRatio||1);
  function layout(){
-  FW=Math.min(fr.parentNode.clientWidth-40,380);FH=Math.round(FW*1.25);
+  // la cornice deve stare nello schermo insieme a titolo, cursore e pulsanti anche sui telefoni bassi
+  FW=Math.max(180,Math.min(fr.parentNode.clientWidth-40,380,Math.floor((window.innerHeight-290)/1.25)));FH=Math.round(FW*1.25);
   fr.style.width=FW+"px";fr.style.height=FH+"px";cv.width=Math.round(FW*dpr);cv.height=Math.round(FH*dpr);cv.style.width=FW+"px";cv.style.height=FH+"px";
   minS=Math.max(FW/sw,FH/sh);if(sc<minS)sc=minS;clamp();draw();
  }

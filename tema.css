@@ -452,3 +452,4 @@
 .mc{margin:4px calc(50% - 50vw) 0!important;width:100vw;}
 .end2,.end2-shop,.endscreen{overflow:visible!important;}
 body{overflow-x:hidden;}
+.ev-crop{overflow-y:auto;justify-content:safe center;}
