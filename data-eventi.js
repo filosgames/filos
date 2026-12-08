@@ -266,6 +266,13 @@ function evCard(e,vp,actions){
 function evRenderMgr(box){
  if(!acctHas())return;
  box.appendChild(div("ev-mgr-t",evT("mgr")));
+ // telefoni entrati prima di questo aggiornamento: serve un nuovo accesso con email e password
+ if(!acLS("filos_acct_rt")){
+  box.appendChild(div("ev-hint ev-relog",evT("relogin")));
+  var lg=document.createElement("button");lg.type="button";lg.className="ebtn ev-go";lg.textContent=evT("login");
+  lg.onclick=function(){S.acctScreen="login";S.acctEmail=acLS("filos_acct_email");S.evSuper=undefined;S.screen="analytics";render();};
+  box.appendChild(lg);return;
+ }
  var go=document.createElement("button");go.type="button";go.className="ebtn ev-go";go.textContent=evT("propose");
  go.onclick=function(){S.evMode="form";S.evDraft=null;renderEventi();window.scrollTo(0,0);};box.appendChild(go);
  // provincia del locale (profilo)
@@ -286,7 +293,7 @@ function evRenderMgr(box){
   if(sup){
    var ap=document.createElement("button");ap.type="button";ap.className="ebtn out ev-go";ap.textContent=evT("toApprove");
    ap.onclick=function(){S.evMode="approve";renderEventi();window.scrollTo(0,0);};box.insertBefore(ap,mine);
-   if(S.evCache)evFillList(document.querySelector(".ev-list"));
+   var lb=document.querySelector(".ev-list");if(S.evCache&&lb)evFillList(lb);
   }
  });
  acctToken().then(function(s){
