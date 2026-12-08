@@ -270,3 +270,11 @@
 .end2-menu .menu-tab.on,.fl-theme .end2-menu .menu-tab.on{background:var(--f-chip,#FFBE00)!important;border-color:transparent!important;}
 .end2-menu .menu-tab{border-color:transparent!important;}
 @media (prefers-reduced-motion:reduce){.ew-needle,.ew-seg path{transition:none;}}
+/* ruota: parole lungo l'arco, più grandi e tutte uguali */
+.ew-lbl{font-size:16px!important;font-weight:800;letter-spacing:.2px;fill:#172038;}
+.ew-seg.off{opacity:1!important;}
+.ew-seg .ew-fill{transition:opacity .2s;}
+.ew-seg.off .ew-fill{opacity:.5;}
+.ew-seg.on path.ew-fill{transform:scale(1.03);}
+.ew-seg path:not(.ew-fill){transform:none!important;}
+.ew-word{font-size:28px;}

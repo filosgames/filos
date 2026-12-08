@@ -5292,7 +5292,7 @@ function renderGame(){
  document.getElementById("root").appendChild(panel);
 }
 
-var EW_STARS=[2,3,4,5];
+var EW_STARS=[2,3,4,5],EW_UID=0;
 function endLevelOf(st){return st>=5?3:st>=4?2:st>=3?1:0;}
 function endWheelTxt(){
  var L=(typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";
@@ -5302,7 +5302,7 @@ function endWheelTxt(){
 }
 // Porzione di ruota con 4 spicchi nelle sfumature della categoria e una lancetta; si tocca o si trascina
 function endWheel(sel,onPick){
- var NS="http://www.w3.org/2000/svg",W=320,H=184,cx=160,cy=176,R1=152,R0=70,SPAN=164,N=4,GAP=1.6;
+ var NS="http://www.w3.org/2000/svg",W=320,H=184,cx=160,cy=176,R1=158,R0=70,SPAN=164,N=4,GAP=1.6;
  var EW=endWheelTxt();
  function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
  function pt(r,deg){var t=deg*Math.PI/180;return [cx+r*Math.sin(t),cy-r*Math.cos(t)];}
@@ -5315,8 +5315,12 @@ function endWheel(sel,onPick){
  for(var i=0;i<N;i++){(function(i){
   var a0=start+i*step+GAP/2,a1=start+(i+1)*step-GAP/2,mid=(a0+a1)/2;
   var g=mk("g",{"class":"ew-seg",role:"radio",tabindex:"0","aria-label":EW.w[i],"aria-checked":i===sel?"true":"false"});
-  g.appendChild(mk("path",{d:arc(a0,a1),fill:flTone(tones[i])}));
-  var lp=pt((R0+R1)/2,mid),tx=mk("text",{x:lp[0].toFixed(1),y:(lp[1]+5).toFixed(1),"text-anchor":"middle","class":"ew-lbl"});tx.textContent=EW.w[i];g.appendChild(tx);
+  g.appendChild(mk("path",{d:arc(a0,a1),fill:flTone(tones[i]),"class":"ew-fill"}));
+  // parola scritta lungo l'arco, al centro dello spicchio
+  var rl=R1-30,t0=pt(rl,a0),t1=pt(rl,a1),pid="ewp"+(++EW_UID);
+  g.appendChild(mk("path",{id:pid,d:"M"+t0[0].toFixed(1)+" "+t0[1].toFixed(1)+"A"+rl+" "+rl+" 0 0 1 "+t1[0].toFixed(1)+" "+t1[1].toFixed(1),fill:"none",stroke:"none"}));
+  var tx=mk("text",{"class":"ew-lbl"}),tp=mk("textPath",{href:"#"+pid,startOffset:"50%","text-anchor":"middle"});
+  tp.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href","#"+pid);tp.textContent=EW.w[i];tx.appendChild(tp);g.appendChild(tx);
   g.addEventListener("click",function(){pick(i);});
   g.addEventListener("keydown",function(k){if(k.key==="Enter"||k.key===" "){k.preventDefault();pick(i);}if(k.key==="ArrowRight"&&i<N-1){k.preventDefault();pick(i+1);segs[i+1].focus();}if(k.key==="ArrowLeft"&&i>0){k.preventDefault();pick(i-1);segs[i-1].focus();}});
   svg.appendChild(g);segs.push(g);
