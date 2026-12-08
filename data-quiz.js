@@ -5296,9 +5296,9 @@ var EW_STARS=[2,3,4,5],EW_UID=0;
 function endLevelOf(st){return st>=5?3:st>=4?2:st>=3?1:0;}
 function endWheelTxt(){
  var L=(typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";
- return {it:{w:["Meh","Ci sta","Bello!","Da rifare!"],hint:"Tocca la ruota per dire com'è andata",menuAll:"Vedi tutto il menu",menuOpen:"Vedi il menu",menuClose:"Chiudi il menu"},
-  en:{w:["Meh","It's OK","Nice!","Again!"],hint:"Tap the wheel to say how it went",menuAll:"See the full menu",menuOpen:"See the menu",menuClose:"Close the menu"},
-  es:{w:["Meh","Está bien","¡Genial!","¡Otra vez!"],hint:"Toca la rueda para decir qué tal",menuAll:"Ver toda la carta",menuOpen:"Ver la carta",menuClose:"Cerrar la carta"}}[L];
+ return {it:{w:["Mah","Ci sta","Bello","Figo!"],hint:"Trascina la palla per dire com'è andata",menuAll:"Vedi tutto il menu",menuOpen:"Vedi il menu",menuClose:"Chiudi il menu"},
+  en:{w:["Meh","It's OK","Nice","Awesome!"],hint:"Drag the ball to say how it went",menuAll:"See the full menu",menuOpen:"See the menu",menuClose:"Close the menu"},
+  es:{w:["Bah","Está bien","Bonito","¡Genial!"],hint:"Arrastra la bola para decir qué tal",menuAll:"Ver toda la carta",menuOpen:"Ver la carta",menuClose:"Cerrar la carta"}}[L];
 }
 // Porzione di ruota con 4 spicchi nelle sfumature della categoria e una lancetta; si tocca o si trascina
 function endWheel(sel,onPick){
@@ -5342,6 +5342,38 @@ function endWheel(sel,onPick){
  draw();
  return box;
 }
+// Vibrazione breve: Android con navigator.vibrate; su iPhone (iOS 18 o più) col piccolo «clic» dell'interruttore di sistema
+var EW_HAP=null;
+function endHaptic(){
+ try{if(navigator.vibrate&&navigator.vibrate(18))return;}catch(e){}
+ try{
+  if(!EW_HAP){var lb=document.createElement("label");lb.setAttribute("aria-hidden","true");lb.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+   var ip=document.createElement("input");ip.type="checkbox";ip.setAttribute("switch","");ip.tabIndex=-1;lb.appendChild(ip);document.body.appendChild(lb);EW_HAP=lb;}
+  EW_HAP.click();
+ }catch(e){}
+}
+// Barra con la palla da trascinare: 4 posizioni (Mah · Ci sta · Bello · Figo!), la parola sopra, vibra a ogni scatto
+function endSlider(sel,onPick){
+ var EW=endWheelTxt(),N=4,box=div("es");
+ var word=null;
+ var bar=div("es-bar");box.appendChild(bar);
+ var fill=div("es-fill");bar.appendChild(fill);
+ var inp=document.createElement("input");inp.type="range";inp.min="0";inp.max=String(N-1);inp.step="1";inp.className="es-range";
+ inp.setAttribute("aria-label",EW.hint);inp.value=String(sel>=0?sel:1);bar.appendChild(inp);
+ if(sel<0)box.classList.add("idle");
+ var ends=div("es-ends");ends.appendChild(el("span","",EW.w[0]));ends.appendChild(el("span","",EW.w[N-1]));box.appendChild(ends);
+ bar.style.setProperty("--es-a",flTone(1));bar.style.setProperty("--es-b",flTone(.28));
+ function paint(){var v=+inp.value;fill.style.width=(v/(N-1)*100)+"%";inp.setAttribute("aria-valuetext",EW.w[v]);}
+ var last=sel;
+ function commit(){var v=+inp.value;box.classList.remove("idle");paint();if(v!==last){last=v;endHaptic();onPick(v);}}
+ inp.addEventListener("input",commit);
+ inp.addEventListener("change",commit);
+ // un tocco sulla palla senza spostarla vale come scelta della posizione in cui si trova
+ inp.addEventListener("pointerup",function(){if(last<0)commit();});
+ inp.addEventListener("keyup",function(k){if(last<0&&(k.key==="Enter"||k.key===" "))commit();});
+ paint();
+ return box;
+}
 function renderEnd(){
  clr();
  // «Indietro» sta in basso, accanto a «Gioca ancora» (il tasto indietro del telefono porta comunque ai giochi)
@@ -5365,12 +5397,12 @@ function renderEnd(){
   a.addEventListener("click",function(){fbStat("links",{ts:Date.now()});});
   follow.appendChild(a);
  }
- // Ruota a 4 spicchi: Meh · Ci sta · Bello! · Da rifare! (si salva come 2, 3, 4 o 5 stelle)
- rate.appendChild(endWheel(S.stars?endLevelOf(S.stars):-1,function(lv){
+ // Barra con la palla: Mah · Ci sta · Bello · Figo! (si salva come 2, 3, 4 o 5 stelle)
+ rate.appendChild(rMsg);rate.appendChild(endSlider(S.stars?endLevelOf(S.stars):-1,function(lv){
   var n=EW_STARS[lv];if(!S.stars)logRating(S.lastGame,n);S.stars=n;
   rMsg.textContent=EW.w[lv];rMsg.className="ew-word";showFollow();
  }));
- rate.appendChild(rMsg);rate.appendChild(follow);
+ rate.appendChild(follow);
  if(S.stars)showFollow();
  // Proposta del momento e menu (del locale; sul telefono del gestore i suoi)
  var shop=div("end2-shop");screen.appendChild(shop);

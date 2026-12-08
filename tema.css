@@ -278,3 +278,22 @@
 .ew-seg.on path.ew-fill{transform:scale(1.03);}
 .ew-seg path:not(.ew-fill){transform:none!important;}
 .ew-word{font-size:28px;}
+/* Fine gioco: barra con la palla (08/12/2026) */
+.es{max-width:360px;margin:6px auto 4px;padding:0 6px;}
+.es-bar{position:relative;height:44px;border-radius:999px;background:var(--es-b,#F3EFE4);}
+.es-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--es-a,#E9C94A);min-width:44px;transition:width .18s var(--fl-ease,ease);}
+.es.idle .es-fill{width:0!important;opacity:0;}
+.es-range{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:pointer;touch-action:none;}
+.es-range:focus{outline:none;}
+.es-range::-webkit-slider-runnable-track{height:44px;background:transparent;border:none;}
+.es-range::-moz-range-track{height:44px;background:transparent;border:none;}
+.es-range::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:4px;border-radius:50%;background:#fff;border:none;box-shadow:0 3px 10px rgba(23,32,56,.22);transition:transform .15s;}
+.es-range::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 3px 10px rgba(23,32,56,.22);}
+.es-range:active::-webkit-slider-thumb{transform:scale(1.12);}
+.es-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #172038;}
+.es.idle .es-range::-webkit-slider-thumb{box-shadow:0 3px 10px rgba(23,32,56,.22),0 0 0 6px rgba(255,255,255,.6);animation:es-pulse 1.6s ease-in-out infinite;}
+@keyframes es-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.es-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7A7F8E;padding:0 4px;}
+.end2-rate .ew-word{margin:6px 0 12px;}
+@media (prefers-reduced-motion:reduce){.es.idle .es-range::-webkit-slider-thumb{animation:none;}}
+.fl-theme .end2-offer{background:#fff!important;}
