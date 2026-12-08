@@ -816,7 +816,7 @@ button:disabled{opacity:0.35!important;transform:none;}
 #cdr-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translate(-50%,20px);background:rgba(28,28,30,0.92);color:#fff;font-size:15px;font-weight:600;padding:11px 18px;border-radius:999px;opacity:0;transition:all .25s;pointer-events:none;z-index:9999;}
 #cdr-toast.on{opacity:1;transform:translate(-50%,0);}
 </style>
-<link rel="stylesheet" href="stile.css?v=90">
+<link rel="stylesheet" href="stile.css?v=91">
 
 <!-- Firebase SDK (bundled) -->
 <script>
@@ -1150,16 +1150,16 @@ try {
 <script src="data-ag.js?v=4"></script>
 <script src="data-qv.js?v=4"></script>
 <script src="data-sp.js?v=7"></script>
-<script src="data-cats.js?v=32"></script>
+<script src="data-cats.js?v=33"></script>
 <script src="data-quizdata.js?v=5"></script>
 <script src="data-lingua.js?v=1"></script>
 <script src="data-adulti.js?v=7"></script>
 <script src="data-regole.js?v=15"></script>
 <script src="data-parola.js?v=1"></script>
-<script src="data-quiz.js?v=113"></script>
+<script src="data-quiz.js?v=114"></script>
 <script src="data-geo.js?v=2"></script>
 <script src="data-punti.js?v=2"></script>
-<script src="data-top10.js?v=4"></script>
+<script src="data-top10.js?v=5"></script>
 <script src="data-top10b.js?v=1"></script>
 <script src="data-cdr.js?v=23"></script>
 <script src="data-agr.js?v=12"></script>
@@ -1169,9 +1169,10 @@ try {
 <script src="data-qxr.js?v=8"></script>
 <script src="data-occhio.js?v=22"></script>
 <script src="data-tempo.js?v=13"></script>
+<script src="data-natale.js?v=1"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
 <link rel="stylesheet" href="tema.css?v=5">
-<script src="tema.js?v=4"></script>
+<script src="tema.js?v=5"></script>
 <script>
 
 
@@ -4622,6 +4623,7 @@ try{if(typeof applyAdulti==="function")applyAdulti();}catch(e){}
  });
 })();
 
+try{if(typeof nataleInstall==="function")nataleInstall();}catch(e){}
 try{if(typeof applyRegole==="function")applyRegole();}catch(e){}
 
 // Avvia subito il listener se il nome esiste già

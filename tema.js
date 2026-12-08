@@ -100,7 +100,8 @@ function titles(){
   [].forEach.call(document.querySelectorAll("#root .dtitle,#root .gn,#root .cn,#root .sec-title,#root .quiz-title,#root .home-title"),function(el){
    if(el._flT)return;el._flT=true;
    var t=(el.firstChild&&el.firstChild.nodeType===3)?el.firstChild.nodeValue.trim():"";
-   for(var i=0;i<KEEP.length;i++){if(KEEP[i][0].test(t)){el.firstChild.nodeValue=KEEP[i][1];el.classList.add("fl-keep");}}
+   var K=KEEP.concat(window.FL_KEEP||[]); // FL_KEEP: nomi aggiunti da altri file (es. giochi di stagione)
+   for(var i=0;i<K.length;i++){if(K[i][0].test(t)){el.firstChild.nodeValue=K[i][1];el.classList.add("fl-keep");}}
   });
  }catch(e){}
 }

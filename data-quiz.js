@@ -377,7 +377,7 @@ function getCatById(id){for(var i=0;i<CATS.length;i++){if(CATS[i].id===id)return
 function gameTable(){var t=(LANG==="en"&&typeof GAMES_EN!=="undefined")?GAMES_EN:(LANG==="es"&&typeof GAMES_ES!=="undefined")?GAMES_ES:null;return (t&&S.cat&&t[S.cat])?t:GAMES;}
 // Gioco selezionato: S.game è la posizione nella lista completa della lingua attiva
 // Domande di ANNO GIUSTO nella lingua attiva
-function agData(){return (LANG==="en"&&typeof ANNO_GIUSTO_DATA_EN!=="undefined")?ANNO_GIUSTO_DATA_EN:(LANG==="es"&&typeof ANNO_GIUSTO_DATA_ES!=="undefined")?ANNO_GIUSTO_DATA_ES:ANNO_GIUSTO_DATA;}
+function agData(){if(S.agDeck==="natale"&&typeof agNataleData==="function")return agNataleData();return (LANG==="en"&&typeof ANNO_GIUSTO_DATA_EN!=="undefined")?ANNO_GIUSTO_DATA_EN:(LANG==="es"&&typeof ANNO_GIUSTO_DATA_ES!=="undefined")?ANNO_GIUSTO_DATA_ES:ANNO_GIUSTO_DATA;}
 function curGame(){if(S.game===null||S.game===undefined||!S.cat)return null;var l=gameTable()[S.cat]||[];return l[S.game]||null;}
 function resetIdle(){clearTimeout(idleTimer);if(S.screen==="home"||S.screen==="onboarding")return;idleTimer=setTimeout(function(){S.screen="home";S.cat=null;S.game=null;render();},IDLE_MS);}
 document.addEventListener("touchstart",resetIdle);
@@ -667,7 +667,23 @@ function renderHome(){
  // challenge rimosso
 
  var grid1=div("cgrid"),grid2=div("cgrid"),gridM=div("cgrid-mobile");
+ // Di stagione (Natale, poi le altre feste): riquadro largo sopra le categorie
+ if(typeof SEASON!=="undefined"&&getCatById("stagione")){
+  var sb=document.createElement("button");sb.type="button";sb.className="season-cb";sb.style.setProperty("--c",SEASON.color);
+  var st=div("season-txt");
+  st.appendChild(el("span","season-tag",seasonL(SEASON.label)));
+  st.appendChild(el("span","season-name",seasonL(SEASON.name)));
+  var _sT=(LANG==="en"&&typeof GAMES_EN!=="undefined"&&GAMES_EN.stagione)?GAMES_EN:(LANG==="es"&&typeof GAMES_ES!=="undefined"&&GAMES_ES.stagione)?GAMES_ES:GAMES;
+  var _sn=(_sT.stagione||[]).filter(function(g){return !g.hidden;}).length;
+  st.appendChild(el("span","season-sub",seasonL(SEASON.sub)+(_sn?" \u00b7 "+_sn+" "+seasonL({it:"giochi",en:"games",es:"juegos"}):"")));
+  sb.appendChild(st);
+  if(SEASON.img){var si=document.createElement("img");si.src=SEASON.img;si.alt="";si.draggable=false;si.className="season-img";sb.appendChild(si);}
+  sb.appendChild(div("season-go"));
+  sb.onclick=function(){S.cat="stagione";S.screen="games";render();};
+  wrap.appendChild(sb);
+ }
  for(var i=0;i<CATS.length;i++){
+ if(CATS[i].season)continue;
  (function(cat,idx){
  var avail=isAvail(cat);
  function makeCb(){
@@ -841,11 +857,13 @@ function gameHasLaunch(g){
  if(g.questions&&g.questions.length)return true; // regole → «Inizia» → domande
  for(var i=0;i<GAME_LAUNCH_FLAGS.length;i++)if(g[GAME_LAUNCH_FLAGS[i]])return true;
  var gname=g._it||g.name;
- if((S.cat==="cultura"||g.lingua)&&QUIZ_DATA[gname])return true;
+ if((S.cat==="cultura"||S.cat==="stagione"||g.lingua)&&QUIZ_DATA[gname])return true;
  return !!spDeck(g.name,g._it);
 }
 function gameLaunch(g){
  var gname=g._it||g.name; // nome italiano: chiave di QUIZ_DATA
+ // Versioni «di stagione»: domande della festa (es. Natale) al posto di quelle normali
+ S.agDeck=(g.annogiusto&&g.deck)||null;
  // Tra amici e Cultura: si sceglie se giocare con un telefono solo o ognuno col suo
  if(!S._tableLocal&&typeof rlTableKind==="function"&&rlTableKind(g)){S.tableGame=g;S.screen="table_choice";render();return;}
  if(g.quizzone){
@@ -866,7 +884,7 @@ function gameLaunch(g){
  if(g.mrwhite){
  S.mwStep=1;S.screen="mrwhite_setup";render();return;
  }
- if(g.top10){t10Start();return;}
+ if(g.top10){if(!T10)T10={names:[]};T10.deck=g.deck||null;t10Start();return;}
  if(g.bugia||g.sincronia)return; // solo regole: si gioca a voce
  if(g.questions&&g.questions.length){S.qCardKey=(g._it||g.name);S.qCardIdx=0;S.qOrder=null;S.screen="qplay";render();return;}
  if(g.intesa){
@@ -964,7 +982,7 @@ function gameLaunch(g){
  if(g.traditore){
  S.screen="traditore_setup";render();return;
  }
- if((S.cat==="cultura"||g.lingua)&&QUIZ_DATA[gname]){
+ if((S.cat==="cultura"||S.cat==="stagione"||g.lingua)&&QUIZ_DATA[gname]){
  S.quizGame=gname;S.quizLevel=null;S.quizStep=1;S.screen="quizlevel";render();
  } else if(spDeck(g.name,g._it)){
  S.starterGame=g.name;S.starterGameIt=g._it;S.starterIdx=0;S.screen="starter";render();
@@ -4683,7 +4701,7 @@ function startAnnoGiusto(players){
  S.agTotalRounds=10;S.agMain=10;S.agTb=null;
  // Prima le domande mai uscite su questo telefono (si ricordano per numero: stesso ordine in tutte le lingue)
  var _all=[];for(var i=0;i<agData().length;i++)_all.push(i);
- S.agQIdx=freshPick("ag_local",_all,10);
+ S.agQIdx=freshPick("ag_local"+(S.agDeck?"_"+S.agDeck:""),_all,10);
  S.agQuestions=S.agQIdx.map(function(k){return agData()[k];});
  S.agAnswers={};
  S.agCurrentPlayerIdx=0;
@@ -4703,7 +4721,7 @@ function agTbTop(){
  return group.filter(function(p){return (S.agScores[p]||0)===best;});
 }
 function agStartTb(top){
- var n=agData().length;var hard=[];for(var i=84;i<=Math.min(151,n-1);i++)hard.push(i);
+ var n=agData().length;var hard=[];if(S.agDeck){for(var i=0;i<n;i++)hard.push(i);}else{for(var i=84;i<=Math.min(151,n-1);i++)hard.push(i);}
  var add=freshPick("ag_local_hard",hard,3,S.agQIdx||[]);if(!add.length)return false;
  S.agTb={f:S.agQuestions.length,p:top.slice()};
  add.forEach(function(k){S.agQIdx.push(k);S.agQuestions.push(agData()[k]);});

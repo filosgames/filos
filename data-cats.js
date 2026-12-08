@@ -21,7 +21,7 @@ var CATS=[
 ];
 
 
-function getCatName(id){var m={amici:'catAmici',coppia:'catCoppia',bambini:'catBambini',indovinelli:'catIndovinelli',azione:'catAzione',creativi:'catCreativi',cultura:'catCultura',adulti:'catAdulti',relax:'catRelax',solitario:'catSolitario'};return T(m[id])||id;}
+function getCatName(id){if(id==="stagione"&&typeof SEASON!=="undefined")return seasonL(SEASON.name);var m={amici:'catAmici',coppia:'catCoppia',bambini:'catBambini',indovinelli:'catIndovinelli',azione:'catAzione',creativi:'catCreativi',cultura:'catCultura',adulti:'catAdulti',relax:'catRelax',solitario:'catSolitario'};return T(m[id])||id;}
 // Colori delle categorie: pastelli diversi per ogni categoria, testo scuro sopra (cultura in pervinca)
 var CAT_PASTEL={amici:"#F6E0CF",coppia:"#F5DADF",bambini:"#D8F0E6",indovinelli:"#E8E0F5",azione:"#F8D9D3",creativi:"#DCEBDD",cultura:"#DCE3F7",adulti:"#EEDCEB",relax:"#D9ECF7",solitario:"#E8E8EE"};
 

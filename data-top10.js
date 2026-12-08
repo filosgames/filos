@@ -131,7 +131,8 @@ function t10Strings(){
 function t10T(k,o){t10Strings();var s=T(k);o=o||{};for(var x in o)s=s.split("{"+x+"}").join(o[x]);return s;}
 function t10L(){return (typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";}
 function t10Pts(n){return n+" "+(n===1||n===-1?t10T("t10Pt1"):t10T("t10PtN"));}
-function t10Shuffle(){var a=TOP10.map(function(_,i){return i;});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+// Classifiche del gioco scelto: quelle normali, oppure solo quelle della festa (es. TOP 10 di Natale)
+function t10Shuffle(){var dk=(T10&&T10.deck)||null;var a=[];TOP10.forEach(function(c,i){if((c.deck||null)===dk)a.push(i);});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function t10Card(i){
  var c=TOP10[i],L=t10L();if(!c)return null;
  var l=Array.isArray(c.l)?c.l:(c.l[L]||c.l.it);

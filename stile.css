@@ -1035,3 +1035,15 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 .fl-scores-lbl{font-size:13px;font-weight:700;color:#7A808A;}
 .fl-score{display:flex;justify-content:space-between;font-size:15px;color:#172038;}
 .fl-score span:last-child{font-weight:800;}
+
+/* 37. DI STAGIONE: riquadro largo sopra le categorie (Natale, poi le altre feste) */
+.season-cb{--c:#E0483E;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:118px;margin:0 0 14px;padding:18px 18px 18px 20px;border:none;border-radius:28px;background:color-mix(in srgb,var(--c) 40%,#fff);box-shadow:0 0 0 1.5px #172038;text-align:left;cursor:pointer;font:inherit;color:#172038;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,.8,.2,1);overflow:hidden;}
+.season-cb:active{transform:scale(.98);}
+.season-cb:focus-visible{outline:3px solid #172038;outline-offset:3px;}
+.season-txt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1;min-width:0;}
+.season-tag{display:inline-block;background:#172038;color:#fff;font-size:12px;font-weight:800;letter-spacing:.2px;border-radius:999px;padding:4px 10px;}
+.season-name{font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-.6px;margin-top:4px;overflow-wrap:anywhere;}
+.season-sub{font-size:14px;font-weight:600;color:#3A4260;}
+.season-img{width:110px;height:auto;max-height:110px;object-fit:contain;flex-shrink:0;}
+.season-go{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:#172038 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat;align-self:flex-end;}
+@media (min-width:700px){.season-cb{min-height:132px;}.season-name{font-size:34px;}}
