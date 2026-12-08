@@ -5316,11 +5316,8 @@ function endWheel(sel,onPick){
   var a0=start+i*step+GAP/2,a1=start+(i+1)*step-GAP/2,mid=(a0+a1)/2;
   var g=mk("g",{"class":"ew-seg",role:"radio",tabindex:"0","aria-label":EW.w[i],"aria-checked":i===sel?"true":"false"});
   g.appendChild(mk("path",{d:arc(a0,a1),fill:flTone(tones[i]),"class":"ew-fill"}));
-  // parola scritta lungo l'arco, al centro dello spicchio
-  var rl=R1-30,t0=pt(rl,a0),t1=pt(rl,a1),pid="ewp"+(++EW_UID);
-  g.appendChild(mk("path",{id:pid,d:"M"+t0[0].toFixed(1)+" "+t0[1].toFixed(1)+"A"+rl+" "+rl+" 0 0 1 "+t1[0].toFixed(1)+" "+t1[1].toFixed(1),fill:"none",stroke:"none"}));
-  var tx=mk("text",{"class":"ew-lbl"}),tp=mk("textPath",{href:"#"+pid,startOffset:"50%","text-anchor":"middle"});
-  tp.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href","#"+pid);tp.textContent=EW.w[i];tx.appendChild(tp);g.appendChild(tx);
+  // parola dritta al centro dello spicchio
+  var lp=pt(R1-40,mid),tx=mk("text",{x:lp[0].toFixed(1),y:(lp[1]+6).toFixed(1),"text-anchor":"middle","class":"ew-lbl"});tx.textContent=EW.w[i];g.appendChild(tx);
   g.addEventListener("click",function(){pick(i);});
   g.addEventListener("keydown",function(k){if(k.key==="Enter"||k.key===" "){k.preventDefault();pick(i);}if(k.key==="ArrowRight"&&i<N-1){k.preventDefault();pick(i+1);segs[i+1].focus();}if(k.key==="ArrowLeft"&&i>0){k.preventDefault();pick(i-1);segs[i-1].focus();}});
   svg.appendChild(g);segs.push(g);
