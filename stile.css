@@ -956,6 +956,9 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 .t10-teams{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
 .t10-team{display:inline-flex;align-items:center;gap:6px;background:#F0F3F6;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;color:#5B6470;max-width:100%;overflow-wrap:anywhere;border:2px solid transparent;}
 .t10-team b{color:var(--f-ink,#1A1D21);font-weight:900;}
+.t10-lives{color:#E5484D;font-size:13px;letter-spacing:1px;margin-left:2px;}
+.t10-team.out{opacity:.45;text-decoration:line-through;}
+.t10-team.out .t10-lives{text-decoration:none;}
 .t10-team.on{background:#fff;border-color:var(--f-ink,#1A1D21);color:var(--f-ink,#1A1D21);}
 .t10-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 .t10-turn{font-size:18px;font-weight:800;color:var(--f-ink,#1A1D21);overflow-wrap:anywhere;}

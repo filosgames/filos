@@ -334,7 +334,7 @@ function nataleInstall(){
     rules:"L'app mostra una curiosità sul Natale. Ognuno dice se secondo lui è vera o falsa, poi si scopre la risposta con la spiegazione.",
     tip:"Le curiosità più strane sono spesso vere."},
    {name:"TOP 10 DI NATALE",_it:"TOP 10 DI NATALE",players:"2+",time:"20 min",isnew:true,top10:true,deck:"natale",
-    rules:"Come TOP 10, ma con classifiche vere di Natale: canzoni e film. Si gioca a squadre: la squadra di turno scrive una risposta. Se è in classifica prende punti (2 per il primo posto, 1 per gli altri) e continua; se non c'è perde un punto e il turno passa.",
+    rules:"Come TOP 10, ma con classifiche vere di Natale: canzoni e film. Si gioca a squadre e si risponde una volta a testa. Risposta giusta: punti (2 per il primo posto, 1 per gli altri). Risposta sbagliata: una vita in meno, e ogni squadra ha 3 vite per classifica. Una partita è fatta di 3 classifiche.",
     tip:"Basta il titolo della canzone o il nome del cantante."}
   ],
   en:[
@@ -348,7 +348,7 @@ function nataleInstall(){
     rules:"The app shows a Christmas fact. Everyone says whether they think it's true or false, then the answer is revealed with the explanation.",
     tip:"The strangest facts are often true."},
    {name:"CHRISTMAS TOP 10",_it:"TOP 10 DI NATALE",players:"2+",time:"20 min",isnew:true,top10:true,deck:"natale",
-    rules:"Like TOP 10, but with real Christmas rankings: songs and films. Play in teams: the team whose turn it is types an answer. If it's in the ranking they score (2 points for first place, 1 for the others) and keep going; if not, they lose a point and the turn passes.",
+    rules:"Like TOP 10, but with real Christmas rankings: songs and films. Play in teams, one answer each. Right answer: points (2 for first place, 1 for the others). Wrong answer: one life less, and each team has 3 lives per ranking. A game is made of 3 rankings.",
     tip:"The song title or the singer's name is enough."}
   ],
   es:[
@@ -362,7 +362,7 @@ function nataleInstall(){
     rules:"La app muestra una curiosidad sobre la Navidad. Cada uno dice si cree que es verdadera o falsa, y luego se descubre la respuesta con la explicación.",
     tip:"Las curiosidades más raras suelen ser verdad."},
    {name:"TOP 10 DE NAVIDAD",_it:"TOP 10 DI NATALE",players:"2+",time:"20 min",isnew:true,top10:true,deck:"natale",
-    rules:"Como TOP 10, pero con rankings reales de Navidad: canciones y películas. Se juega por equipos: el equipo al que le toca escribe una respuesta. Si está en el ranking suma puntos (2 por el primer puesto, 1 por los demás) y sigue; si no, pierde un punto y pasa el turno.",
+    rules:"Como TOP 10, pero con clasificaciones reales de Navidad: canciones y películas. Se juega por equipos, una respuesta cada uno. Acierto: puntos (2 por el primer puesto, 1 por los demás). Fallo: una vida menos, y cada equipo tiene 3 vidas por clasificación. Una partida tiene 3 clasificaciones.",
     tip:"Basta con el título de la canción o el nombre del cantante."}
   ]
  };
@@ -385,9 +385,9 @@ if(typeof REGOLE!=="undefined"){
   en:["1. Write the players' names and choose the level.\n2. The app shows a Christmas fact.\n3. Everyone says whether they think it's true or false.\n4. Reveal the answer and the explanation: whoever got it right scores a point.","The strangest facts are often true."],
   es:["1. Escribid los nombres de los jugadores y elegid el nivel.\n2. La app muestra una curiosidad sobre la Navidad.\n3. Cada uno dice si cree que es verdadera o falsa.\n4. Descubrid la respuesta y la explicación: quien acierta gana un punto.","Las curiosidades más raras suelen ser verdad."]};
  REGOLE["stagione|TOP 10 DI NATALE"]={f:"top10",p:"2+",
-  it:["1. Fate da 2 a 4 squadre.\n2. L'app mostra una classifica vera di Natale (canzoni o film).\n3. A turno, ogni squadra scrive una voce e tocca «Rispondi».\n4. Giusta: 1 punto (il 1° posto vale 2) e rispondete ancora. Sbagliata: -1 punto e tocca agli altri.\n5. Finite le 10 voci (o con «Mostra le mancanti») si passa alla classifica dopo.\nVince chi ha più punti.","Basta il titolo della canzone o il nome del cantante."],
-  en:["1. Make 2 to 4 teams.\n2. The app shows a real Christmas ranking (songs or films).\n3. Taking turns, each team types an entry and taps \"Answer\".\n4. Right: 1 point (1st place is worth 2) and you answer again. Wrong: -1 point and it's the others' turn.\n5. When all 10 are out (or with \"Show the missing ones\") you move to the next ranking.\nMost points wins.","The song title or the singer's name is enough."],
-  es:["1. Haced de 2 a 4 equipos.\n2. La app muestra una clasificación real de Navidad (canciones o películas).\n3. Por turnos, cada equipo escribe una respuesta y toca «Responder».\n4. Acierto: 1 punto (el 1.º vale 2) y respondéis otra vez. Fallo: -1 punto y les toca a los otros.\n5. Cuando salen las 10 (o con «Mostrar los que faltan») se pasa a la siguiente.\nGana quien tenga más puntos.","Basta con el título de la canción o el nombre del cantante."]};
+  it:["1. Fate da 2 a 4 squadre. Una partita è fatta di 3 classifiche.\n2. L'app mostra una classifica vera (di Natale: canzoni o film).\n3. Si risponde una volta a testa: la squadra di turno scrive una voce e tocca «Rispondi», poi tocca alla squadra dopo.\n4. Giusta: 1 punto (il 1° posto vale 2). Sbagliata: la squadra perde una vita. Ogni squadra ha 3 vite per classifica: chi le finisce è fuori da quella classifica.\n5. La classifica finisce quando resta una sola squadra, quando escono tutte e 10 le voci o con «Mostra le mancanti».\nDopo 3 classifiche vince chi ha più punti.","Basta il titolo della canzone o il nome del cantante."],
+  en:["1. Make 2 to 4 teams. A game is made of 3 rankings.\n2. The app shows a real Christmas ranking (songs or films).\n3. One answer each: the team whose turn it is types an entry and taps \"Answer\", then it's the next team's turn.\n4. Right: 1 point (1st place is worth 2). Wrong: the team loses a life. Each team has 3 lives per ranking: whoever runs out is out of that ranking.\n5. The ranking ends when only one team is left, when all 10 are out or with \"Show the missing ones\".\nAfter 3 rankings, most points wins.","The song title or the singer's name is enough."],
+  es:["1. Haced de 2 a 4 equipos. Una partida tiene 3 clasificaciones.\n2. La app muestra una clasificación real de Navidad (canciones o películas).\n3. Una respuesta cada uno: el equipo al que le toca escribe una respuesta y toca «Responder», y luego le toca al siguiente equipo.\n4. Acierto: 1 punto (el 1.º vale 2). Fallo: el equipo pierde una vida. Cada equipo tiene 3 vidas por clasificación: quien se queda sin vidas queda fuera de esa clasificación.\n5. La clasificación termina cuando queda un solo equipo, cuando salen las 10 o con «Mostrar los que faltan».\nTras 3 clasificaciones gana quien tenga más puntos.","Basta con el título de la canción o el nombre del cantante."]};
 }
 // Domande di Anno giusto di Natale nella lingua attiva
 function agNataleData(){return (LANG==="en")?NATALE_AG_EN:(LANG==="es")?NATALE_AG_ES:NATALE_AG_IT;}

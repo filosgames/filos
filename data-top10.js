@@ -115,18 +115,18 @@ var TOP10_A=[
 // Regole (stesso formato di data-regole.js)
 if(typeof REGOLE!=="undefined")REGOLE["amici|TOP 10"]={
  f:"top10",p:"2+",
- it:["1. Fate da 2 a 4 squadre.\n2. L'app mostra una classifica vera (es. «Le 10 città italiane più popolose»).\n3. A turno, ogni squadra scrive una voce e tocca «Rispondi».\n4. Giusta: 1 punto (il 1° posto vale 2) e rispondete ancora. Sbagliata: -1 punto e tocca agli altri.\n5. Finite le 10 voci (o con «Mostra le mancanti») si passa alla classifica dopo.\nVince chi ha più punti.","Non serve scrivere in modo perfetto: l'app accetta piccoli errori, accenti mancanti e nomi in inglese o spagnolo."],
- en:["1. Make 2 to 4 teams.\n2. The app shows a real ranking (e.g. \"The 10 most populated cities in Italy\").\n3. Taking turns, each team types an entry and taps \"Answer\".\n4. Right: 1 point (1st place is worth 2) and you answer again. Wrong: -1 point and it's the others' turn.\n5. When all 10 are out (or with \"Show the missing ones\") you move to the next ranking.\nMost points wins.","No need to type perfectly: the app accepts small typos, missing accents and names in Italian or Spanish."],
- es:["1. Haced de 2 a 4 equipos.\n2. La app muestra una clasificación real (p. ej. «Las 10 ciudades italianas más pobladas»).\n3. Por turnos, cada equipo escribe una respuesta y toca «Responder».\n4. Acierto: 1 punto (el 1.º vale 2) y respondéis otra vez. Fallo: -1 punto y les toca a los otros.\n5. Cuando salen las 10 (o con «Mostrar los que faltan») se pasa a la siguiente.\nGana quien tenga más puntos.","No hace falta escribir perfecto: la app acepta pequeños errores, tildes que faltan y nombres en italiano o inglés."]
+ it:["1. Fate da 2 a 4 squadre. Una partita è fatta di 3 classifiche.\n2. L'app mostra una classifica vera (es. «Le 10 città italiane più popolose»).\n3. Si risponde una volta a testa: la squadra di turno scrive una voce e tocca «Rispondi», poi tocca alla squadra dopo.\n4. Giusta: 1 punto (il 1° posto vale 2). Sbagliata: la squadra perde una vita. Ogni squadra ha 3 vite per classifica: chi le finisce è fuori da quella classifica.\n5. La classifica finisce quando resta una sola squadra, quando escono tutte e 10 le voci o con «Mostra le mancanti».\nDopo 3 classifiche vince chi ha più punti.","Non serve scrivere in modo perfetto: l'app accetta piccoli errori, accenti mancanti e nomi in inglese o spagnolo."],
+ en:["1. Make 2 to 4 teams. A game is made of 3 rankings.\n2. The app shows a real ranking (e.g. \"The 10 most populated cities in Italy\").\n3. One answer each: the team whose turn it is types an entry and taps \"Answer\", then it's the next team's turn.\n4. Right: 1 point (1st place is worth 2). Wrong: the team loses a life. Each team has 3 lives per ranking: whoever runs out is out of that ranking.\n5. The ranking ends when only one team is left, when all 10 are out or with \"Show the missing ones\".\nAfter 3 rankings, most points wins.","No need to type perfectly: the app accepts small typos, missing accents and names in Italian or Spanish."],
+ es:["1. Haced de 2 a 4 equipos. Una partida tiene 3 clasificaciones.\n2. La app muestra una clasificación real (p. ej. «Las 10 ciudades italianas más pobladas»).\n3. Una respuesta cada uno: el equipo al que le toca escribe una respuesta y toca «Responder», y luego le toca al siguiente equipo.\n4. Acierto: 1 punto (el 1.º vale 2). Fallo: el equipo pierde una vida. Cada equipo tiene 3 vidas por clasificación: quien se queda sin vidas queda fuera de esa clasificación.\n5. La clasificación termina cuando queda un solo equipo, cuando salen las 10 o con «Mostrar los que faltan».\nTras 3 clasificaciones gana quien tenga más puntos.","No hace falta escribir perfecto: la app acepta pequeños errores, tildes que faltan y nombres en italiano o inglés."]
 };
 
 var T10=null;
 var T10_COL=["#FFBE00","#4F8EF7","#E5484D","#30A46C"];
 function t10Strings(){
  if(typeof STRINGS==="undefined"||STRINGS.it.t10Answer)return;
- Object.assign(STRINGS.it,{t10Count:"Classifica {n} di {t}",t10Src:"Secondo {s}",t10Turn:"Tocca a: {n}",t10PH:"Scrivi la risposta",t10Answer:"Rispondi",t10Hit:"«{a}» è al {p}° posto! +{pt}",t10Miss:"«{a}» non è in classifica. −1. Tocca a {n}",t10Dup:"«{a}» è già stata indovinata. Prova un'altra risposta",t10Missing:"Mostra le mancanti",t10Complete:"Classifica completata!",t10Closed:"Ecco le voci mancanti",t10Next:"Prossima classifica",t10Scores:"Punteggi",t10Done:"Avete giocato tutte le classifiche!",t10Back:"Torna alla partita",t10End:"Fine gioco",t10Win:"Vince {n}!",t10Tie:"Parità tra {n}!",t10Pt1:"punto",t10PtN:"punti",t10Played:"Classifiche giocate: {n}",t10Pos:"{p}°"});
- Object.assign(STRINGS.en,{t10Count:"Ranking {n} of {t}",t10Src:"According to {s}",t10Turn:"Turn: {n}",t10PH:"Type your answer",t10Answer:"Answer",t10Hit:"\"{a}\" is number {p}! +{pt}",t10Miss:"\"{a}\" is not in the ranking. −1. {n}'s turn",t10Dup:"\"{a}\" has already been found. Try another answer",t10Missing:"Show the missing ones",t10Complete:"Ranking complete!",t10Closed:"Here are the missing ones",t10Next:"Next ranking",t10Scores:"Scores",t10Done:"You've played all the rankings!",t10Back:"Back to the game",t10End:"End game",t10Win:"{n} wins!",t10Tie:"Tie between {n}!",t10Pt1:"point",t10PtN:"points",t10Played:"Rankings played: {n}",t10Pos:"#{p}"});
- Object.assign(STRINGS.es,{t10Count:"Clasificación {n} de {t}",t10Src:"Según {s}",t10Turn:"Le toca a: {n}",t10PH:"Escribe la respuesta",t10Answer:"Responder",t10Hit:"¡«{a}» está en el puesto {p}! +{pt}",t10Miss:"«{a}» no está en la clasificación. −1. Le toca a {n}",t10Dup:"«{a}» ya se ha adivinado. Prueba otra respuesta",t10Missing:"Mostrar los que faltan",t10Complete:"¡Clasificación completada!",t10Closed:"Estos son los que faltaban",t10Next:"Siguiente clasificación",t10Scores:"Puntuaciones",t10Done:"¡Habéis jugado todas las clasificaciones!",t10Back:"Volver a la partida",t10End:"Fin del juego",t10Win:"¡Gana {n}!",t10Tie:"¡Empate entre {n}!",t10Pt1:"punto",t10PtN:"puntos",t10Played:"Clasificaciones jugadas: {n}",t10Pos:"{p}.º"});
+ Object.assign(STRINGS.it,{t10Count:"Classifica {n} di {t}",t10Src:"Secondo {s}",t10Turn:"Tocca a: {n}",t10PH:"Scrivi la risposta",t10Answer:"Rispondi",t10Hit:"«{a}» è al {p}° posto! +{pt}",t10Miss:"«{a}» non è in classifica: {n} perde una vita.",t10Out:"{n} ha finito le vite ed è fuori da questa classifica.",t10RoundWin:"{n} vince la classifica!",t10LivesA:"{n} vite",t10Dup:"«{a}» è già stata indovinata. Prova un'altra risposta",t10Missing:"Mostra le mancanti",t10Complete:"Classifica completata!",t10Closed:"Ecco le voci mancanti",t10Next:"Prossima classifica",t10Scores:"Punteggi",t10Done:"Partita finita: avete giocato le 3 classifiche!",t10Back:"Torna alla partita",t10End:"Fine gioco",t10Win:"Vince {n}!",t10Tie:"Parità tra {n}!",t10Pt1:"punto",t10PtN:"punti",t10Played:"Classifiche giocate: {n}",t10Pos:"{p}°"});
+ Object.assign(STRINGS.en,{t10Count:"Ranking {n} of {t}",t10Src:"According to {s}",t10Turn:"Turn: {n}",t10PH:"Type your answer",t10Answer:"Answer",t10Hit:"\"{a}\" is number {p}! +{pt}",t10Miss:"\"{a}\" is not in the ranking: {n} loses a life.",t10Out:"{n} has run out of lives and is out of this ranking.",t10RoundWin:"{n} wins the ranking!",t10LivesA:"{n} lives",t10Dup:"\"{a}\" has already been found. Try another answer",t10Missing:"Show the missing ones",t10Complete:"Ranking complete!",t10Closed:"Here are the missing ones",t10Next:"Next ranking",t10Scores:"Scores",t10Done:"Game over: you've played all 3 rankings!",t10Back:"Back to the game",t10End:"End game",t10Win:"{n} wins!",t10Tie:"Tie between {n}!",t10Pt1:"point",t10PtN:"points",t10Played:"Rankings played: {n}",t10Pos:"#{p}"});
+ Object.assign(STRINGS.es,{t10Count:"Clasificación {n} de {t}",t10Src:"Según {s}",t10Turn:"Le toca a: {n}",t10PH:"Escribe la respuesta",t10Answer:"Responder",t10Hit:"¡«{a}» está en el puesto {p}! +{pt}",t10Miss:"«{a}» no está en la clasificación: {n} pierde una vida.",t10Out:"{n} se ha quedado sin vidas y queda fuera de esta clasificación.",t10RoundWin:"¡{n} gana la clasificación!",t10LivesA:"{n} vidas",t10Dup:"«{a}» ya se ha adivinado. Prueba otra respuesta",t10Missing:"Mostrar los que faltan",t10Complete:"¡Clasificación completada!",t10Closed:"Estos son los que faltaban",t10Next:"Siguiente clasificación",t10Scores:"Puntuaciones",t10Done:"Fin de la partida: ¡habéis jugado las 3 clasificaciones!",t10Back:"Volver a la partida",t10End:"Fin del juego",t10Win:"¡Gana {n}!",t10Tie:"¡Empate entre {n}!",t10Pt1:"punto",t10PtN:"puntos",t10Played:"Clasificaciones jugadas: {n}",t10Pos:"{p}.º"});
 }
 function t10T(k,o){t10Strings();var s=T(k);o=o||{};for(var x in o)s=s.split("{"+x+"}").join(o[x]);return s;}
 function t10L(){return (typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";}
@@ -231,26 +231,43 @@ function renderT10Setup(){
  wrap.appendChild(ed.el);
  wrap.appendChild(nmStart(T("ui_inizia"),function(){
   T10.names=ed.names();T10.scores=T10.names.map(function(){return 0;});
-  T10.order=t10Shuffle();T10.pos=0;T10.played=0;T10.starter=0;
+  T10.order=t10Shuffle().slice(0,T10_ROUNDS);T10.pos=0;T10.played=0;T10.starter=0;
   t10NewRound();S.screen="t10_play";render();
  }));
  document.getElementById("root").appendChild(wrap);
 }
-function t10NewRound(){T10.found={};T10.closed=false;T10.msg=null;T10.turn=T10.starter%T10.names.length;T10.draft="";}
+// Regole (dicembre 2026): una partita = 3 classifiche; a ogni classifica ogni squadra ha 3 vite;
+// si risponde una volta a testa; risposta sbagliata = una vita in meno; chi finisce le vite esce dalla classifica;
+// la classifica finisce quando resta una sola squadra, quando escono tutte e 10 le voci o con «Mostra le mancanti».
+var T10_ROUNDS=3,T10_LIVES=3;
+function t10NewRound(){T10.found={};T10.closed=false;T10.msg=null;T10.turn=T10.starter%T10.names.length;T10.draft="";T10.lives=T10.names.map(function(){return T10_LIVES;});}
+function t10Alive(){return T10.names.map(function(_,i){return i;}).filter(function(i){return T10.lives[i]>0;});}
+// Prossima squadra di turno, saltando chi ha finito le vite
+function t10NextTurn(){var n=T10.names.length;for(var k=1;k<=n;k++){var i=(T10.turn+k)%n;if(T10.lives[i]>0)return i;}return T10.turn;}
 function t10Submit(text){
  if(T10.closed)return;
  var ci=T10.order[T10.pos],c=t10Card(ci);
  var raw=String(text||"").trim();if(!raw)return;
- var r=t10Match(ci,raw,T10.found);
+ if(!T10.lives)T10.lives=T10.names.map(function(){return T10_LIVES;});
+ var r=t10Match(ci,raw,T10.found),who=T10.turn;
  if(r&&r.k!==undefined){
-  var pt=r.k===0?2:1;T10.found[r.k]=T10.turn;T10.scores[T10.turn]+=pt;
+  var pt=r.k===0?2:1;T10.found[r.k]=who;T10.scores[who]+=pt;
   T10.msg={t:"hit",s:t10T("t10Hit",{a:c.items[r.k],p:r.k+1,pt:pt})};
   if(Object.keys(T10.found).length>=10){T10.closed=true;T10.msg={t:"hit",s:T10.msg.s+" — "+t10T("t10Complete")};}
+  else T10.turn=t10NextTurn();
  } else if(r&&r.dup!==undefined){
+  // già indovinata: nessuna vita persa, la stessa squadra riprova
   T10.msg={t:"dup",s:t10T("t10Dup",{a:c.items[r.dup]})};
  } else {
-  T10.scores[T10.turn]-=1;T10.turn=(T10.turn+1)%T10.names.length;
-  T10.msg={t:"miss",s:t10T("t10Miss",{a:raw,n:T10.names[T10.turn]})};
+  T10.lives[who]=Math.max(0,T10.lives[who]-1);
+  var s2=t10T("t10Miss",{a:raw,n:T10.names[who]});
+  if(T10.lives[who]===0)s2+=" "+t10T("t10Out",{n:T10.names[who]});
+  var alive=t10Alive();
+  if(alive.length<=1){
+   T10.closed=true;
+   if(alive.length===1)s2+=" "+t10T("t10RoundWin",{n:T10.names[alive[0]]});
+  } else T10.turn=t10NextTurn();
+  T10.msg={t:"miss",s:s2};
  }
  T10.draft="";renderT10Play(true);
 }
@@ -266,10 +283,12 @@ function renderT10Play(keepFocus){
  // punteggi
  var sc=div("t10-teams");
  T10.names.forEach(function(n,i){
-  var ch=div("t10-team"+(!T10.closed&&i===T10.turn?" on":""));
+  var out=T10.lives&&T10.lives[i]<=0;
+  var ch=div("t10-team"+(!T10.closed&&i===T10.turn?" on":"")+(out?" out":""));
   var dot=document.createElement("span");dot.className="t10-dot";dot.style.background=T10_COL[i];ch.appendChild(dot);
   ch.appendChild(document.createTextNode(n+" "));
   var b=document.createElement("b");b.textContent=String(T10.scores[i]);ch.appendChild(b);
+  if(T10.lives){var lv=document.createElement("span");lv.className="t10-lives";var h="";for(var q=0;q<T10_LIVES;q++)h+=(q<T10.lives[i]?"\u2665":"\u2661");lv.textContent=h;lv.setAttribute("aria-label",t10T("t10LivesA",{n:T10.lives[i]}));ch.appendChild(lv);}
   sc.appendChild(ch);
  });
  wrap.appendChild(sc);
