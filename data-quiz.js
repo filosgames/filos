@@ -5512,11 +5512,12 @@ function menuCarousel(items,tab){
  var cards=[];
  items.forEach(function(it,i){
   var col=MC_COL[i%MC_COL.length];
-  var c=document.createElement("button");c.type="button";c.className="mc-card";c.style.setProperty("--mb",col[0]);c.style.setProperty("--ma",col[1]);
-  c.appendChild(div("mc-tab",tab==="food"?T("menuFood"):T("menuDrink")));
+  var c=document.createElement("button");c.type="button";c.className="mc-card";c.style.setProperty("--ma",col[1]);
+  var hd=div("mc-tab");hd.appendChild(el("span","mc-dot",""));hd.appendChild(document.createTextNode(tab==="food"?T("menuFood"):T("menuDrink")));c.appendChild(hd);
   c.appendChild(div("mc-name",it.name));
-  c.appendChild(endPic(it,tab,"mc-pic"));
-  var ft=div("mc-ft");ft.appendChild(div("mc-price",it.price?"€ "+it.price:""));ft.appendChild(div("mc-go"));c.appendChild(ft);
+  if(it.desc)c.appendChild(div("mc-desc",it.desc));
+  if(it&&typeof it.photo==="string"&&/^data:image\//.test(it.photo))c.appendChild(endPic(it,tab,"mc-pic"));
+  var ft=div("mc-ft");ft.appendChild(div("mc-price",it.price?"€ "+it.price:""));ft.appendChild(el("span","mc-more",({it:"Dettagli",en:"Details",es:"Detalles"})[LANG]||"Dettagli"));c.appendChild(ft);
   c.setAttribute("aria-label",it.name+(it.price?" · € "+it.price:""));
   c.onclick=function(){logMenuClick(tab,it.name);endSheet(it,tab,"",false);};
   trk.appendChild(c);cards.push(c);
@@ -5525,7 +5526,7 @@ function menuCarousel(items,tab){
  function tilt(){
   var r=trk.getBoundingClientRect(),mid=r.left+r.width/2,best=0,bd=1e9;
   cards.forEach(function(c,i){var cr=c.getBoundingClientRect(),cc=cr.left+cr.width/2,d=(cc-mid)/cr.width;
-   var a=Math.max(-1,Math.min(1,d));c.style.transform="rotate("+(a*7).toFixed(2)+"deg) scale("+(1-Math.abs(a)*.08).toFixed(3)+")";
+   var a=Math.max(-1,Math.min(1,d));c.style.transform="rotate("+(a*3).toFixed(2)+"deg) scale("+(1-Math.abs(a)*.06).toFixed(3)+")";c.style.opacity=String(1-Math.abs(a)*.25);
    if(Math.abs(d)<bd){bd=Math.abs(d);best=i;}});
   if(best!==cur){cur=best;cnt.textContent=(best+1)+" / "+cards.length;}
  }

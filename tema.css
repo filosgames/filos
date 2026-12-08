@@ -453,3 +453,17 @@
 .end2,.end2-shop,.endscreen{overflow:visible!important;}
 body{overflow-x:hidden;}
 .ev-crop{overflow-y:auto;justify-content:safe center;}
+/* Menu: stile elegante chiaro (08/12/2026) */
+.mc-card{background:#fff!important;box-shadow:0 8px 22px rgba(23,32,56,.10)!important;border-radius:24px!important;padding:20px 20px 18px!important;min-height:0!important;gap:8px!important;}
+.mc-tab{display:flex;align-items:center;gap:8px;font-size:11px!important;letter-spacing:1.4px!important;color:#7A7F8E;opacity:1!important;}
+.mc-dot{width:8px;height:8px;border-radius:50%;background:var(--ma);flex-shrink:0;}
+.mc-name{font-size:24px!important;letter-spacing:-.4px!important;color:#172038;}
+.mc-desc{font-size:14px;line-height:1.4;color:#5A6075;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.mc-pic{flex:0 0 auto!important;aspect-ratio:4/3;min-height:0!important;border-radius:16px!important;background:#F3EFE4!important;margin-top:4px;}
+.mc-ft{margin-top:auto;padding-top:10px;border-top:1px solid #EFEAE0;}
+.mc-price{font-size:20px!important;color:#172038;}
+.mc-more{font-size:14px;font-weight:700;color:#172038;display:inline-flex;align-items:center;gap:6px;}
+.mc-more::after{content:"→";font-size:16px;}
+.mc-go{display:none;}
+.mc-track{align-items:stretch;}
+.mc-track{align-items:center!important;}.mc-card{opacity:1;}
