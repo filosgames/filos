@@ -390,3 +390,24 @@
 .ev-mine-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
 .ev-mine-row .ev-small{margin-top:0;flex-shrink:0;}
 .ev-editnote{align-self:flex-start;font-size:12px;font-weight:800;color:#7A4A00;background:#FFE9A8;border-radius:999px;padding:3px 10px;margin-bottom:4px;}
+/* Scheda evento più leggibile e invitante (08/12/2026) */
+.ev-card{border-radius:28px!important;overflow:hidden;background:#fff;}
+.ev-imgw{position:relative;overflow:hidden;background-size:cover;background-position:center;}
+.ev-imgw::before{content:"";position:absolute;inset:-30px;background:inherit;filter:blur(24px) saturate(1.1);transform:scale(1.15);opacity:.9;}
+.ev-imgw .ev-img{position:relative;display:block;width:100%;max-height:340px;object-fit:contain!important;background:transparent!important;}
+.ev-sheet .ev-imgw .ev-img{max-height:58vh;}
+.ev-noimg{background:var(--kb);height:120px;display:flex;align-items:flex-end;padding:0 22px 16px;font-size:34px;font-weight:800;letter-spacing:-.6px;color:#172038;}
+.ev-body{padding:18px 20px 22px!important;gap:10px!important;}
+.ev-tags{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.ev-kind{background:var(--kb)!important;font-size:14px!important;padding:5px 14px!important;margin:0!important;}
+.ev-near{font-size:13px!important;padding:5px 12px!important;}
+.ev-name{font-size:28px!important;line-height:1.1!important;letter-spacing:-.6px;}
+.ev-info{display:flex;align-items:center;gap:12px;}
+.ev-info-i{flex-shrink:0;width:44px;height:44px;border-radius:14px;background:var(--kb);color:#172038;display:flex;align-items:center;justify-content:center;}
+.ev-info-i svg{width:22px;height:22px;}
+.ev-info-t{min-width:0;}
+.ev-info-m{font-size:18px;font-weight:800;color:#172038;line-height:1.2;overflow-wrap:anywhere;}
+.ev-info-s{font-size:15px;font-weight:600;color:#4B5470;margin-top:1px;overflow-wrap:anywhere;}
+.ev-desc{font-size:16px!important;line-height:1.5!important;color:#2B3350!important;margin-top:4px;}
+.ev-cta{display:block;text-align:center;text-decoration:none;margin-top:6px;width:100%;}
+.ev-when,.ev-where{display:none;}

@@ -27,7 +27,7 @@ var EV_TXT={
   eTitle:"Scrivi il titolo",eDate:"Scegli una data di oggi o dei prossimi giorni",ePlace:"Scrivi il luogo",eTown:"Scrivi il comune",eProv:"Scegli la provincia",eLink:"Il link deve iniziare con https://",eImg:"Questa locandina non si può usare: prova con un'altra immagine o PDF",
  pubList:"Eventi pubblicati",noAcct:"Per proporre eventi il locale deve avere email e password: aggiungile da questa area.",
   formEdit:"Modifica evento",edit:"Modifica",saveEdit:"Salva le modifiche",sendEdit:"Invia la modifica",savedEdit:"Modifiche salvate!",sentEdit:"Modifica inviata! La vedranno tutti appena Filòs la approva.",editPending:"Modifica in attesa",isEdit:"Modifica di un evento già pubblicato",
-  fKind:"Tipo di evento",eKind:"Scegli il tipo di evento",
+  provOf:"Provincia di",fKind:"Tipo di evento",eKind:"Scegli il tipo di evento",
   map:"Mappa",list:"Elenco",tap:"Tocca un punto per vedere le locandine",here:"Sei qui",close:"Chiudi",zoom:"Tocca per ingrandire",nPts:"eventi",nPt1:"evento",
   eTownL:"Scegli un comune del Veneto dall'elenco",readPdf:"Preparo la locandina…",fTownPH:"Inizia a scrivere…",
   relogin:"Per continuare entra di nuovo con l'email e la password del locale.",login:"Accedi",back:"Indietro",cancel:"Annulla",busy:"Un momento…",err:"Non è stato possibile salvare: riprova"},
@@ -43,7 +43,7 @@ var EV_TXT={
   eTitle:"Type the title",eDate:"Choose today or a coming date",ePlace:"Type the place",eTown:"Type the town",eProv:"Choose the province",eLink:"The link must start with https://",eImg:"This poster can't be used: try another image or PDF",
  pubList:"Published events",noAcct:"To suggest events the venue needs an email and password: add them from this area.",
   formEdit:"Edit event",edit:"Edit",saveEdit:"Save changes",sendEdit:"Send the change",savedEdit:"Changes saved!",sentEdit:"Change sent! Everyone will see it as soon as Filòs approves it.",editPending:"Change pending",isEdit:"Change to an event already published",
-  fKind:"Type of event",eKind:"Choose the type of event",
+  provOf:"Province of",fKind:"Type of event",eKind:"Choose the type of event",
   map:"Map",list:"List",tap:"Tap a point to see the posters",here:"You are here",close:"Close",zoom:"Tap to zoom",nPts:"events",nPt1:"event",
   eTownL:"Choose a town in Veneto from the list",readPdf:"Preparing the poster…",fTownPH:"Start typing…",
   relogin:"To continue, sign in again with the venue's email and password.",login:"Sign in",back:"Back",cancel:"Cancel",busy:"Just a moment…",err:"Couldn't save: try again"},
@@ -59,7 +59,7 @@ var EV_TXT={
   eTitle:"Escribe el título",eDate:"Elige hoy o una fecha próxima",ePlace:"Escribe el lugar",eTown:"Escribe el municipio",eProv:"Elige la provincia",eLink:"El enlace debe empezar por https://",eImg:"Este cartel no se puede usar: prueba con otra imagen o PDF",
  pubList:"Eventos publicados",noAcct:"Para proponer eventos el local necesita email y contraseña: añádelos desde esta área.",
   formEdit:"Editar evento",edit:"Editar",saveEdit:"Guardar cambios",sendEdit:"Enviar el cambio",savedEdit:"¡Cambios guardados!",sentEdit:"¡Cambio enviado! Lo verán todos en cuanto Filòs lo apruebe.",editPending:"Cambio pendiente",isEdit:"Cambio de un evento ya publicado",
-  fKind:"Tipo de evento",eKind:"Elige el tipo de evento",
+  provOf:"Provincia de",fKind:"Tipo de evento",eKind:"Elige el tipo de evento",
   map:"Mapa",list:"Lista",tap:"Toca un punto para ver los carteles",here:"Estás aquí",close:"Cerrar",zoom:"Toca para ampliar",nPts:"eventos",nPt1:"evento",
   eTownL:"Elige un municipio del Véneto de la lista",readPdf:"Preparando el cartel…",fTownPH:"Empieza a escribir…",
   relogin:"Para continuar, entra otra vez con el email y la contraseña del local.",login:"Entrar",back:"Atrás",cancel:"Cancelar",busy:"Un momento…",err:"No se ha podido guardar: inténtalo de nuevo"}
@@ -288,18 +288,29 @@ function evFull(src){
  im.title=evT("zoom");im.onclick=function(k){k.stopPropagation();o.ov.classList.toggle("zoomed");};
  o.ov.addEventListener("click",function(k){if(k.target===o.ov)o.close();});
 }
+// Scheda completa dell'evento: locandina senza bande (dietro la stessa immagine sfocata), data e luogo in evidenza, invito chiaro
+var EV_ICO={cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>'};
+function evInfo(ico,main,sub){var r=div("ev-info"),i=document.createElement("span");i.className="ev-info-i";i.innerHTML=EV_ICO[ico];r.appendChild(i);
+ var t=div("ev-info-t");t.appendChild(div("ev-info-m",main));if(sub)t.appendChild(div("ev-info-s",sub));r.appendChild(t);return r;}
 function evCard(e,vp,actions){
- var c=div("ev-card");
- if(e.img){var im=document.createElement("img");im.className="ev-img";im.alt="";im.src=e.img;im.loading="lazy";im.title=evT("zoom");im.onclick=function(){evFull(e.img);};c.appendChild(im);}
+ var kd=evKind(e.k),c=div("ev-card");c.style.setProperty("--kb",kd[2]);c.style.setProperty("--ka",kd[3]);
+ if(e.img){
+  var iw=div("ev-imgw");iw.style.backgroundImage="url("+e.img+")";
+  var im=document.createElement("img");im.className="ev-img";im.alt="";im.src=e.img;im.loading="lazy";im.title=evT("zoom");im.onclick=function(){evFull(e.img);};
+  iw.appendChild(im);c.appendChild(iw);
+ } else c.appendChild(div("ev-noimg",evKindName(e.k)));
  var b=div("ev-body");c.appendChild(b);
- var kp=el("span","ev-kind",evKindName(e.k));kp.style.background=evKind(e.k)[2];b.appendChild(kp);
- var top=div("ev-when");top.appendChild(el("span","",evDateLabel(e)));
- if(vp&&e.p===vp)top.appendChild(el("span","ev-near",evT("near")));
- b.appendChild(top);
+ var tags=div("ev-tags");if(e.img)tags.appendChild(el("span","ev-kind",evKindName(e.k)));
+ if(vp&&e.p===vp)tags.appendChild(el("span","ev-near",evT("near")));
+ if(tags.children.length)b.appendChild(tags);
  b.appendChild(div("ev-name",e.t));
- b.appendChild(div("ev-where",(e.l?e.l+" · ":"")+e.c+" ("+e.p+")"));
+ // data in grande: giorno + ora
+ var dl=evDateLabel(e),parts=dl.split(" · ");
+ b.appendChild(evInfo("cal",parts[0],parts[1]||""));
+ b.appendChild(e.l?evInfo("pin",e.l,e.c+" ("+e.p+")"):evInfo("pin",e.c,evT("provOf")+" "+evProvName(e.p)));
  if(e.x)b.appendChild(div("ev-desc",e.x));
- if(e.u){var a=document.createElement("a");a.className="ev-link";a.href=e.u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=evT("link");b.appendChild(a);}
+ if(e.u){var a=document.createElement("a");a.className="ebtn ev-cta";a.href=e.u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=evT("link");b.appendChild(a);}
  if(actions)b.appendChild(actions);
  return c;
 }
