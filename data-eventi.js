@@ -168,12 +168,13 @@ function evFillMap(box){
  var svg=evSvg("svg",{viewBox:vb.join(" "),"class":"ev-map",role:"img","aria-label":evT("screen")});
  EV_PROV.forEach(function(pv){
   var on=!f||f===pv[0];
+  if(!on)return; // con una provincia scelta si disegna solo quella (niente riquadro grigio intorno)
   var pth=evSvg("path",{d:M.prov[pv[0]],fill:on?EV_PCOL[pv[0]]:"#F1ECE0",stroke:"#172038","stroke-width":(on?2:1.2)*u,"stroke-linejoin":"round","class":"ev-prov-s"});
   pth.addEventListener("click",function(){if(S.evPick){S.evPick="";evFillMap(box);}});
   svg.appendChild(pth);
  });
  EV_PROV.forEach(function(pv){
-  if(f&&f!==pv[0])return;var c=M.prov[pv[0]+"_c"];
+  if(f)return;var c=M.prov[pv[0]+"_c"]; // con una provincia scelta il nome è già nel filtro
   var t=evSvg("text",{x:c[0],y:c[1]-(f?0:34*u),"text-anchor":"middle","class":"ev-prov-t","font-size":12*u});t.textContent=pv[1].toUpperCase();svg.appendChild(t);
  });
  // un punto per comune; i comuni troppo vicini a questo ingrandimento diventano un punto solo

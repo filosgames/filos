@@ -244,3 +244,7 @@
 .fl-theme .ebtn,.fl-theme .pc-next,.fl-theme .codice-cta,.fl-theme .quiz-reveal-btn{border:none!important;}
 .fl-theme .ebtn.out{background:#fff!important;}
 .hv-c .home-duo>.season-cb::before{border-right:none!important;}
+/* Eventi: niente riquadro bianco dietro la mappa e province del filtro senza fondo bianco (08/12/2026) */
+.ev-mapframe{background:transparent!important;padding:0!important;border-radius:0!important;}
+.ev-chip{background:transparent!important;}
+.ev-chip.on{background:#172038!important;color:#fff!important;}
