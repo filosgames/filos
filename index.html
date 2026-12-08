@@ -1169,13 +1169,13 @@ try {
 <script src="data-qxr.js?v=8"></script>
 <script src="data-occhio.js?v=22"></script>
 <script src="data-tempo.js?v=13"></script>
-<script src="data-natale.js?v=3"></script>
+<script src="data-natale.js?v=4"></script>
 <script src="data-acct.js?v=2"></script>
 <script src="data-veneto.js?v=1"></script>
 <script src="data-eventi.js?v=5"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
 <link rel="stylesheet" href="tema.css?v=10">
-<script src="tema.js?v=5"></script>
+<script src="tema.js?v=6"></script>
 <script>
 
 
@@ -3888,7 +3888,8 @@ function catBgOff(){try{var st=document.documentElement.style;st.removeProperty(
 function catBgApply(){
  try{
   var st=document.documentElement.style,on=S.cat&&typeof CAT_PASTEL!=="undefined"&&CAT_PASTEL[S.cat]&&CATBG_OFF.indexOf(S.screen)<0;
-  if(on){var c=catBgTint(CAT_PASTEL[S.cat],0.5);st.setProperty("--f-bg","rgb("+c.join(",")+")");st.setProperty("--f-chip",CAT_PASTEL[S.cat]);}
+  // fondo = colore della categoria in home, un po' più chiaro; pulsanti in alto = colore della sua freccia
+  if(on){var _acc=(window.FL_ACC&&FL_ACC[S.cat])||CAT_PASTEL[S.cat];var c=catBgTint(CAT_PASTEL[S.cat],S.cat==="stagione"?0.5:0.3);st.setProperty("--f-bg","rgb("+c.join(",")+")");st.setProperty("--f-chip",_acc);}
   else{st.removeProperty("--f-bg");st.removeProperty("--f-chip");}
  }catch(e){}
 }

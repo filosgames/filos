@@ -14,7 +14,7 @@ var SEASON={
  name:{it:"Natale",en:"Christmas",es:"Navidad"},
  sub:{it:"Giochi a tema Natale",en:"Christmas-themed games",es:"Juegos de Navidad"},
  color:"#E0483E",   // colore della festa (riquadro in home)
- pastel:"#F8C7C2"   // sfondo della pagina e testata dei giochi
+ pastel:"#E4685F"   // sfondo della pagina e testata dei giochi
 };
 
 // La categoria (non compare nella griglia: in home è il riquadro largo sopra le categorie)

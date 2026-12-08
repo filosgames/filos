@@ -5,7 +5,9 @@
  */
 (function(){
 // ── Colori delle categorie (testata dei giochi e fondo pagina) ──
-var FL_COL={amici:"#FFC4AD",coppia:"#FFB7D0",bambini:"#9FE2BC",indovinelli:"#C7BEFF",azione:"#FFACA6",creativi:"#90E1DA",cultura:"#9DC0FA",adulti:"#F2A4BF",relax:"#9CDEFC",solitario:"#DEDAD0"};
+// stessi colori dei riquadri in home (tema.css, --cb) e della loro freccia (--ca)
+var FL_COL={amici:"#F7E394",coppia:"#F6C3D6",bambini:"#BFE7D9",indovinelli:"#D2BFF4",azione:"#EDAD92",creativi:"#E5EDA6",cultura:"#C8DBF8",adulti:"#EBDFC6",relax:"#BCE3EC",solitario:"#D3E6C4"};
+window.FL_ACC={amici:"#E9C94A",coppia:"#E991B3",bambini:"#7FCBB2",indovinelli:"#A98BE6",azione:"#DE8261",creativi:"#C2CF78",cultura:"#97B8EE",adulti:"#CDB98C",relax:"#7DC3D3",solitario:"#9FC688",stagione:"#E4685F"};
 try{if(typeof CAT_PASTEL!=="undefined"){for(var k in FL_COL)CAT_PASTEL[k]=FL_COL[k];}else{window.CAT_PASTEL=FL_COL;}}catch(e){}
 window.FL_COL=FL_COL;
 
