@@ -5474,24 +5474,15 @@ function renderEnd(){
   var mOpen=document.createElement("button");mOpen.type="button";mOpen.className="ebtn out end2-menu-open";
   mOpen.textContent=ofItem?EWm.menuAll:EWm.menuOpen;shop.appendChild(mOpen);
   var ms=div("end2-menu");ms.style.display="none";shop.appendChild(ms);
-  mOpen.onclick=function(){var op=ms.style.display==="none";ms.style.display=op?"":"none";mOpen.textContent=op?EWm.menuClose:(ofItem?EWm.menuAll:EWm.menuOpen);if(op)try{ms.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}};
+  mOpen.onclick=function(){var op=ms.style.display==="none";ms.style.display=op?"":"none";mOpen.textContent=op?EWm.menuClose:(ofItem?EWm.menuAll:EWm.menuOpen);if(op){var _t=ms.querySelector(".mc-track");if(_t)setTimeout(function(){_t.dispatchEvent(new Event("scroll"));},20);try{ms.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}}};
   ms.appendChild(div("end2-menu-t",T("endMenuTitle")));
   var tb=null;
   if(tabs.length>1){tb=div("menu-tabs");ms.appendChild(tb);}
-  var grid=div("end2-grid");ms.appendChild(grid);
+  var grid=div("mc-wrap");ms.appendChild(grid);
   function build(tab){
    grid.innerHTML="";
    if(tb)[].forEach.call(tb.children,function(x){x.classList.toggle("on",x._tab===tab);});
-   (menu[tab]||[]).forEach(function(it){
-    var c=document.createElement("button");c.type="button";c.className="end2-item";
-    c.appendChild(endPic(it,tab,"end2-item-pic"));
-    var tx=div("end2-item-tx");c.appendChild(tx);
-    tx.appendChild(div("end2-item-n",it.name));
-    if(it.desc)tx.appendChild(div("end2-item-d",it.desc));
-    if(it.price)tx.appendChild(div("end2-item-p","€ "+it.price));
-    c.onclick=function(){logMenuClick(tab,it.name);endSheet(it,tab,"",false);};
-    grid.appendChild(c);
-   });
+   grid.appendChild(menuCarousel(menu[tab]||[],tab));
   }
   if(tb)tabs.forEach(function(t){var x=div("menu-tab",t==="drink"?T("menuDrink"):T("menuFood"));x._tab=t;x.onclick=function(){S.menuTab=t;build(t);};tb.appendChild(x);});
   build(S.menuTab);
@@ -5514,6 +5505,34 @@ function renderEnd(){
  document.getElementById("root").appendChild(panel);
 }
 // Foto del prodotto, oppure un'icona pulita (bicchiere o piatto)
+// Menu a schede grandi da scorrere di lato: una alla volta, le vicine si vedono inclinate; toccando si apre la scheda con tutto
+var MC_COL=[["#F7E394","#E9C94A"],["#F6C3D6","#E991B3"],["#BFE7D9","#7FCBB2"],["#D2BFF4","#A98BE6"],["#EDAD92","#DE8261"],["#C8DBF8","#97B8EE"],["#E5EDA6","#C2CF78"],["#BCE3EC","#7DC3D3"]];
+function menuCarousel(items,tab){
+ var box=div("mc"),cnt=div("mc-count"),trk=div("mc-track");box.appendChild(cnt);box.appendChild(trk);
+ var cards=[];
+ items.forEach(function(it,i){
+  var col=MC_COL[i%MC_COL.length];
+  var c=document.createElement("button");c.type="button";c.className="mc-card";c.style.setProperty("--mb",col[0]);c.style.setProperty("--ma",col[1]);
+  c.appendChild(div("mc-tab",tab==="food"?T("menuFood"):T("menuDrink")));
+  c.appendChild(div("mc-name",it.name));
+  c.appendChild(endPic(it,tab,"mc-pic"));
+  var ft=div("mc-ft");ft.appendChild(div("mc-price",it.price?"€ "+it.price:""));ft.appendChild(div("mc-go"));c.appendChild(ft);
+  c.setAttribute("aria-label",it.name+(it.price?" · € "+it.price:""));
+  c.onclick=function(){logMenuClick(tab,it.name);endSheet(it,tab,"",false);};
+  trk.appendChild(c);cards.push(c);
+ });
+ var cur=-1;
+ function tilt(){
+  var r=trk.getBoundingClientRect(),mid=r.left+r.width/2,best=0,bd=1e9;
+  cards.forEach(function(c,i){var cr=c.getBoundingClientRect(),cc=cr.left+cr.width/2,d=(cc-mid)/cr.width;
+   var a=Math.max(-1,Math.min(1,d));c.style.transform="rotate("+(a*7).toFixed(2)+"deg) scale("+(1-Math.abs(a)*.08).toFixed(3)+")";
+   if(Math.abs(d)<bd){bd=Math.abs(d);best=i;}});
+  if(best!==cur){cur=best;cnt.textContent=(best+1)+" / "+cards.length;}
+ }
+ var raf=0;trk.addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;tilt();});},{passive:true});
+ setTimeout(tilt,30);
+ return box;
+}
 function endPic(it,tab,cls){
  var w=div(cls);
  if(it&&typeof it.photo==="string"&&/^data:image\//.test(it.photo)){var im=document.createElement("img");im.src=it.photo;im.alt="";w.appendChild(im);}
@@ -5532,6 +5551,7 @@ function endSheet(it,tab,note,isOffer){
  card.appendChild(div("end2-sheet-l",isOffer?T("offerTitle"):T("showWaiterTitle")));
  if(it.photo&&/^data:image\//.test(it.photo)){var im=document.createElement("img");im.className="end2-sheet-img";im.src=it.photo;im.alt="";card.appendChild(im);}
  card.appendChild(div("end2-sheet-n",it.name));
+ if(it.desc)card.appendChild(div("end2-sheet-d",it.desc));
  if(note)card.appendChild(div("end2-offer-note",note));
  if(it.price)card.appendChild(div("end2-sheet-p","€ "+it.price));
  if(it.allergeni&&it.allergeni.length)card.appendChild(div("end2-sheet-a",T("allergLabel")+": "+it.allergeni.map(allergName).join(", ")));
