@@ -5352,26 +5352,68 @@ function endHaptic(){
   EW_HAP.click();
  }catch(e){}
 }
-// Barra con la palla da trascinare: 4 posizioni (Mah · Ci sta · Bello · Figo!), la parola sopra, vibra a ogni scatto
+// Barra con la palla da trascinare: 4 posizioni (Mah · Ci sta · Bello · Figo!), la parola sopra.
+// La palla segue il dito in modo continuo e a fine trascinamento scivola sulla posizione più vicina;
+// la guida si gonfia intorno alla palla come una coperta (forme unite e ammorbidite da un filtro «goo»). Vibra a ogni scatto.
+var ES_UID=0;
 function endSlider(sel,onPick){
- var EW=endWheelTxt(),N=4,box=div("es");
- var word=null;
- var bar=div("es-bar");box.appendChild(bar);
- var fill=div("es-fill");bar.appendChild(fill);
- var inp=document.createElement("input");inp.type="range";inp.min="0";inp.max=String(N-1);inp.step="1";inp.className="es-range";
- inp.setAttribute("aria-label",EW.hint);inp.value=String(sel>=0?sel:1);bar.appendChild(inp);
- if(sel<0)box.classList.add("idle");
+ var EW=endWheelTxt(),N=4,NS="http://www.w3.org/2000/svg";
+ var W=340,H=96,CY=48,TH=56,BR=22,X0=TH/2,X1=W-TH/2,STEP=(X1-X0)/(N-1);
+ function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+ var box=div("es"),fid="esgoo"+(++ES_UID);
+ var svg=mk("svg",{viewBox:"0 0 "+W+" "+H,"class":"es-svg",role:"slider",tabindex:"0","aria-label":EW.hint,"aria-valuemin":"0","aria-valuemax":String(N-1)});
+ var defs=mk("defs",{}),flt=mk("filter",{id:fid,x:"-20%",y:"-60%",width:"140%",height:"220%"});
+ flt.appendChild(mk("feGaussianBlur",{"in":"SourceGraphic",stdDeviation:"7",result:"b"}));
+ flt.appendChild(mk("feColorMatrix",{"in":"b",mode:"matrix",values:"1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11",result:"g"}));
+ flt.appendChild(mk("feComposite",{"in":"SourceGraphic",in2:"g",operator:"atop"}));
+ defs.appendChild(flt);svg.appendChild(defs);
+ var col="#fff";
+ var goo=mk("g",{filter:"url(#"+fid+")","class":"es-guide"});
+ goo.appendChild(mk("rect",{x:0,y:CY-TH/2,width:W,height:TH,rx:TH/2,fill:col}));
+ var blob=mk("ellipse",{cx:X0,cy:CY,rx:TH/2,ry:TH/2,fill:col});goo.appendChild(blob);
+ svg.appendChild(goo);
+ var ball=mk("circle",{cx:X0,cy:CY,r:BR,fill:"#fff","class":"es-ball"});svg.appendChild(ball);
+ box.appendChild(svg);
  var ends=div("es-ends");ends.appendChild(el("span","",EW.w[0]));ends.appendChild(el("span","",EW.w[N-1]));box.appendChild(ends);
- bar.style.setProperty("--es-a",flTone(1));bar.style.setProperty("--es-b",flTone(.28));
- function paint(){var v=+inp.value;fill.style.width=(v/(N-1)*100)+"%";inp.setAttribute("aria-valuetext",EW.w[v]);}
- var last=sel;
- function commit(){var v=+inp.value;box.classList.remove("idle");paint();if(v!==last){last=v;endHaptic();onPick(v);}}
- inp.addEventListener("input",commit);
- inp.addEventListener("change",commit);
- // un tocco sulla palla senza spostarla vale come scelta della posizione in cui si trova
- inp.addEventListener("pointerup",function(){if(last<0)commit();});
- inp.addEventListener("keyup",function(k){if(last<0&&(k.key==="Enter"||k.key===" "))commit();});
- paint();
+ // stato: x posizione della palla, amp gonfiore della guida, v velocità (per allungare la «coperta»)
+ var lv=sel>=0?sel:-1,st={x:X0+STEP*(sel>=0?sel:1),tx:null,amp:0,v:0,drag:false,lastX:0,lastT:0},raf=0;
+ if(sel<0)box.classList.add("idle");
+ function levelAt(x){return Math.max(0,Math.min(N-1,Math.round((x-X0)/STEP)));}
+ function draw(){
+  var stretch=Math.min(16,Math.abs(st.v)*10);
+  blob.setAttribute("cx",st.x.toFixed(1));blob.setAttribute("rx",(TH/2+st.amp+stretch).toFixed(1));blob.setAttribute("ry",(TH/2+st.amp*.9).toFixed(1));
+  ball.setAttribute("cx",st.x.toFixed(1));ball.setAttribute("r",(BR*(1+st.amp/40)).toFixed(1));
+ }
+ function tick(){
+  raf=0;var moving=false;
+  if(!st.drag&&st.tx!==null){var d=st.tx-st.x;st.v=d*.18;st.x+=d*.22;if(Math.abs(d)<.3){st.x=st.tx;st.tx=null;st.v=0;}else moving=true;}
+  var ta=st.drag?9:0;st.amp+=(ta-st.amp)*.2;if(Math.abs(ta-st.amp)>.05)moving=true;else st.amp=ta;
+  if(!st.drag&&st.tx===null){st.v*=.8;if(Math.abs(st.v)>.01)moving=true;else st.v=0;}
+  draw();if(moving)raf=requestAnimationFrame(tick);
+ }
+ function kick(){if(!raf)raf=requestAnimationFrame(tick);}
+ function setLevel(n,final){
+  if(n!==lv){lv=n;endHaptic();box.classList.remove("idle");svg.setAttribute("aria-valuenow",String(n));svg.setAttribute("aria-valuetext",EW.w[n]);onPick(n,!!final);}
+  else if(final){box.classList.remove("idle");onPick(n,true);}
+ }
+ function toX(e){var rc=svg.getBoundingClientRect();return (e.clientX-rc.left)*(W/rc.width);}
+ svg.addEventListener("pointerdown",function(e){
+  st.drag=true;st.tx=null;try{svg.setPointerCapture(e.pointerId);}catch(x){}
+  var x=Math.max(X0,Math.min(X1,toX(e)));st.lastX=x;st.lastT=performance.now();st.x=x;setLevel(levelAt(x));kick();e.preventDefault();
+ });
+ svg.addEventListener("pointermove",function(e){
+  if(!st.drag)return;var x=Math.max(X0,Math.min(X1,toX(e))),t=performance.now(),dt=Math.max(8,t-st.lastT);
+  st.v=st.v*.6+((x-st.lastX)/dt)*.4;st.lastX=x;st.lastT=t;st.x=x;setLevel(levelAt(x));kick();
+ });
+ function release(){if(!st.drag)return;st.drag=false;var n=levelAt(st.x);st.tx=X0+STEP*n;setLevel(n,true);kick();}
+ svg.addEventListener("pointerup",release);svg.addEventListener("pointercancel",release);
+ svg.addEventListener("keydown",function(k){
+  var n=lv<0?1:lv;
+  if(k.key==="ArrowRight"||k.key==="ArrowUp")n=Math.min(N-1,n+1);else if(k.key==="ArrowLeft"||k.key==="ArrowDown")n=Math.max(0,n-1);
+  else if(k.key==="Enter"||k.key===" "){k.preventDefault();setLevel(n,true);return;}else return;
+  k.preventDefault();st.tx=X0+STEP*n;st.amp=6;setLevel(n,true);kick();
+ });
+ draw();
  return box;
 }
 function renderEnd(){
@@ -5399,8 +5441,9 @@ function renderEnd(){
  }
  // Barra con la palla: Mah · Ci sta · Bello · Figo! (si salva come 2, 3, 4 o 5 stelle)
  rate.appendChild(rMsg);rate.appendChild(endSlider(S.stars?endLevelOf(S.stars):-1,function(lv){
-  var n=EW_STARS[lv];if(!S.stars)logRating(S.lastGame,n);S.stars=n;
-  rMsg.textContent=EW.w[lv];rMsg.className="ew-word";showFollow();
+  rMsg.textContent=EW.w[lv];rMsg.className="ew-word";
+  if(!arguments[1])return; // mentre si trascina cambia solo la parola
+  var n=EW_STARS[lv];if(!S.stars)logRating(S.lastGame,n);S.stars=n;showFollow();
  }));
  rate.appendChild(follow);
  if(S.stars)showFollow();

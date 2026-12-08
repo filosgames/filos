@@ -299,3 +299,21 @@
 .fl-theme .end2-offer{background:#fff!important;}
 .fl-theme .end2-rate,.end2-rate{background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;}
 .es-bar{background:rgba(255,255,255,.55);}
+/* Barra con la palla v2: palla grande dentro la guida, guida che si gonfia (08/12/2026) */
+.es{max-width:360px;margin:4px auto 0;padding:0;position:relative;}
+.es-svg{display:block;width:100%;height:auto;overflow:visible;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+.es-svg:active{cursor:grabbing;}
+.es-svg:focus{outline:none;}
+.es-svg:focus-visible circle{stroke:#172038;stroke-width:3;}
+.es.idle .es-svg circle{animation:es-breathe 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+@keyframes es-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.es-ends{position:relative;height:18px;margin-top:2px;display:block;padding:0;}
+.es-ends span{position:absolute;top:0;transform:translateX(-50%);}
+.es-ends span:first-child{left:8.235%;}
+.es-ends span:last-child{left:91.765%;}
+.end2-rate{text-align:center;}
+.end2-rate .ew-word{margin:4px 0 0;}
+@media (prefers-reduced-motion:reduce){.es.idle .es-svg circle{animation:none;}}
+.es-guide{opacity:.55;}
+.es-ball{filter:drop-shadow(0 3px 6px rgba(23,32,56,.22));}
+.es-svg:focus-visible .es-ball{stroke:#172038;stroke-width:3;}
