@@ -4794,9 +4794,16 @@ function flSentence(t){
 }
 // Intestazione del turno: colore del giocatore, "Tocca a NOME", pallini dei giocatori
 // o: {game, round, player, players (chi gioca questo turno), idx, color (indice colore)}
+// Sfumature del colore della categoria (k=0 bianco, k=1 colore pieno della freccia in home)
+function flTone(k){
+ var h=(window.FL_ACC&&FL_ACC[S.cat])||(typeof CAT_PASTEL!=="undefined"&&CAT_PASTEL[S.cat])||"#E9C94A";
+ var n=parseInt(h.slice(1),16),rgb=[n>>16&255,n>>8&255,n&255];
+ return "#"+rgb.map(function(c){var v=Math.round(255+(c-255)*k);return ("0"+v.toString(16)).slice(-2);}).join("");
+}
 function flTurnHead(c,o){
  var tS=flTurnS();
- c.hdr.style.background=FL_TURN_COLS[(o.color||0)%FL_TURN_COLS.length];c.hdr.classList.add("ag-hdr");
+ // stesso colore della categoria per tutti i turni (chi gioca lo dicono il nome e i pallini)
+ c.hdr.style.background=(typeof CAT_PASTEL!=="undefined"&&CAT_PASTEL[S.cat])||FL_TURN_COLS[0];c.hdr.classList.add("ag-hdr");
  var meta=div("ag-meta");meta.appendChild(el("span","",flSentence(o.game)+(o.round?" · "+flSentence(o.round):"")));
  var pl=o.players||[];
  if(pl.length>1){var dots=div("ag-dots");pl.forEach(function(p,i){dots.appendChild(div("ag-dot"+(i<o.idx?" done":(i===o.idx?" on":""))));});meta.appendChild(dots);}
@@ -4911,7 +4918,7 @@ function renderAnnoGiusto(){
  if(_ans){
   // Righello della storia con le epoche colorate
   var AG_MIN=-3000,AG_MAX=new Date().getFullYear();
-  var ERAS=[[AG_MIN,476,"#F3E3C3"],[476,1492,"#E8D9F5"],[1492,1789,"#D6ECDF"],[1789,AG_MAX,"#FFE7A3"]];
+  var ERAS=[[AG_MIN,476,flTone(.22)],[476,1492,flTone(.42)],[1492,1789,flTone(.22)],[1789,AG_MAX,flTone(.42)]];
   var eraChip=div("ag-era");
   var rl=flRuler({min:AG_MIN,max:AG_MAX,step:1,px:1.2,minor:10,label:100,fmt:agYear,bands:ERAS,aria:_agS.q,
    value:S.agCurrentSlider!==undefined?S.agCurrentSlider:1000,
