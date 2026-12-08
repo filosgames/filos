@@ -22,9 +22,11 @@ var EV_TXT={
   myProv:"Provincia del tuo locale",myProvHint:"Serve a mostrare per primi gli eventi della tua zona ai tuoi clienti.",saved:"Salvato",
   toApprove:"Da approvare",approve:"Approva",refuse:"Rifiuta",remove:"Togli",removeQ:"Togliere questo evento?",refuseQ:"Rifiutare questo evento?",
   formTitle:"Nuovo evento",fTitle:"Titolo",fDate:"Data",fTime:"Ora",fPlace:"Luogo",fPlacePH:"Es. Piazza dei Signori",fTown:"Comune",fProv:"Provincia",
-  fDesc:"Descrizione breve",fLink:"Link (facoltativo)",fLinkPH:"https://…",fImg:"Locandina o foto (facoltativa)",fImgBtn:"Scegli un'immagine",fImgDel:"Togli l'immagine",
+  fDesc:"Descrizione breve",fLink:"Link (facoltativo)",fLinkPH:"https://…",fImg:"Locandina: foto o PDF (facoltativa)",fImgBtn:"Scegli la locandina",fImgDel:"Togli la locandina",
   send:"Invia per l'approvazione",publish:"Pubblica subito",sent:"Evento inviato! Lo vedranno tutti appena Filòs lo approva.",published:"Evento pubblicato!",
-  eTitle:"Scrivi il titolo",eDate:"Scegli una data di oggi o dei prossimi giorni",ePlace:"Scrivi il luogo",eTown:"Scrivi il comune",eProv:"Scegli la provincia",eLink:"Il link deve iniziare con https://",eImg:"Questa immagine non si può usare: prova con un'altra",
+  eTitle:"Scrivi il titolo",eDate:"Scegli una data di oggi o dei prossimi giorni",ePlace:"Scrivi il luogo",eTown:"Scrivi il comune",eProv:"Scegli la provincia",eLink:"Il link deve iniziare con https://",eImg:"Questa locandina non si può usare: prova con un'altra immagine o PDF",
+  map:"Mappa",list:"Elenco",tap:"Tocca un punto per vedere le locandine",here:"Sei qui",close:"Chiudi",zoom:"Tocca per ingrandire",nPts:"eventi",
+  eTownL:"Scegli un comune del Veneto dall'elenco",readPdf:"Preparo la locandina…",fTownPH:"Inizia a scrivere…",
   relogin:"Per continuare entra di nuovo con l'email e la password del locale.",login:"Accedi",back:"Indietro",cancel:"Annulla",busy:"Un momento…",err:"Non è stato possibile salvare: riprova"},
  en:{tag:"Veneto",title:"Events",sub:"What's on around you",screen:"Events in Veneto",all:"All",
   none:"No events coming up here for now. Check back in the next few days!",loading:"Loading events…",offline:"Can't load the events: check your connection.",
@@ -33,9 +35,11 @@ var EV_TXT={
   myProv:"Your venue's province",myProvHint:"Used to show your customers the events in your area first.",saved:"Saved",
   toApprove:"To approve",approve:"Approve",refuse:"Reject",remove:"Remove",removeQ:"Remove this event?",refuseQ:"Reject this event?",
   formTitle:"New event",fTitle:"Title",fDate:"Date",fTime:"Time",fPlace:"Place",fPlacePH:"E.g. Piazza dei Signori",fTown:"Town",fProv:"Province",
-  fDesc:"Short description",fLink:"Link (optional)",fLinkPH:"https://…",fImg:"Poster or photo (optional)",fImgBtn:"Choose an image",fImgDel:"Remove the image",
+  fDesc:"Short description",fLink:"Link (optional)",fLinkPH:"https://…",fImg:"Poster: photo or PDF (optional)",fImgBtn:"Choose the poster",fImgDel:"Remove the poster",
   send:"Send for approval",publish:"Publish now",sent:"Event sent! Everyone will see it as soon as Filòs approves it.",published:"Event published!",
-  eTitle:"Type the title",eDate:"Choose today or a coming date",ePlace:"Type the place",eTown:"Type the town",eProv:"Choose the province",eLink:"The link must start with https://",eImg:"This image can't be used: try another one",
+  eTitle:"Type the title",eDate:"Choose today or a coming date",ePlace:"Type the place",eTown:"Type the town",eProv:"Choose the province",eLink:"The link must start with https://",eImg:"This poster can't be used: try another image or PDF",
+  map:"Map",list:"List",tap:"Tap a point to see the posters",here:"You are here",close:"Close",zoom:"Tap to zoom",nPts:"events",
+  eTownL:"Choose a town in Veneto from the list",readPdf:"Preparing the poster…",fTownPH:"Start typing…",
   relogin:"To continue, sign in again with the venue's email and password.",login:"Sign in",back:"Back",cancel:"Cancel",busy:"Just a moment…",err:"Couldn't save: try again"},
  es:{tag:"Véneto",title:"Eventos",sub:"Qué pasa a tu alrededor",screen:"Eventos en el Véneto",all:"Todas",
   none:"Por ahora no hay eventos previstos aquí. ¡Vuelve a mirar en los próximos días!",loading:"Cargando eventos…",offline:"No puedo cargar los eventos: revisa la conexión.",
@@ -44,13 +48,22 @@ var EV_TXT={
   myProv:"Provincia de tu local",myProvHint:"Sirve para mostrar primero a tus clientes los eventos de tu zona.",saved:"Guardado",
   toApprove:"Por aprobar",approve:"Aprobar",refuse:"Rechazar",remove:"Quitar",removeQ:"¿Quitar este evento?",refuseQ:"¿Rechazar este evento?",
   formTitle:"Nuevo evento",fTitle:"Título",fDate:"Fecha",fTime:"Hora",fPlace:"Lugar",fPlacePH:"Ej. Piazza dei Signori",fTown:"Municipio",fProv:"Provincia",
-  fDesc:"Descripción breve",fLink:"Enlace (opcional)",fLinkPH:"https://…",fImg:"Cartel o foto (opcional)",fImgBtn:"Elegir una imagen",fImgDel:"Quitar la imagen",
+  fDesc:"Descripción breve",fLink:"Enlace (opcional)",fLinkPH:"https://…",fImg:"Cartel: foto o PDF (opcional)",fImgBtn:"Elegir el cartel",fImgDel:"Quitar el cartel",
   send:"Enviar para aprobación",publish:"Publicar ya",sent:"¡Evento enviado! Lo verán todos en cuanto Filòs lo apruebe.",published:"¡Evento publicado!",
-  eTitle:"Escribe el título",eDate:"Elige hoy o una fecha próxima",ePlace:"Escribe el lugar",eTown:"Escribe el municipio",eProv:"Elige la provincia",eLink:"El enlace debe empezar por https://",eImg:"Esta imagen no se puede usar: prueba con otra",
+  eTitle:"Escribe el título",eDate:"Elige hoy o una fecha próxima",ePlace:"Escribe el lugar",eTown:"Escribe el municipio",eProv:"Elige la provincia",eLink:"El enlace debe empezar por https://",eImg:"Este cartel no se puede usar: prueba con otra imagen o PDF",
+  map:"Mapa",list:"Lista",tap:"Toca un punto para ver los carteles",here:"Estás aquí",close:"Cerrar",zoom:"Toca para ampliar",nPts:"eventos",
+  eTownL:"Elige un municipio del Véneto de la lista",readPdf:"Preparando el cartel…",fTownPH:"Empieza a escribir…",
   relogin:"Para continuar, entra otra vez con el email y la contraseña del local.",login:"Entrar",back:"Atrás",cancel:"Cancelar",busy:"Un momento…",err:"No se ha podido guardar: inténtalo de nuevo"}
 };
 function evT(k){var L=(typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";return (EV_TXT[L]&&EV_TXT[L][k])||EV_TXT.it[k]||k;}
 function evProvName(c){for(var i=0;i<EV_PROV.length;i++)if(EV_PROV[i][0]===c)return EV_PROV[i][1];return "";}
+function evNorm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2019`´]/g,"'").replace(/\s+/g," ").trim();}
+var EV_COM=null;
+function evComune(name){
+ if(typeof VENETO_MAP==="undefined")return null;
+ if(!EV_COM){EV_COM={};VENETO_MAP.com.forEach(function(c){EV_COM[evNorm(c[0])]=c;});}
+ return EV_COM[evNorm(name)]||null;
+}
 function evToday(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function evAddDays(iso,n){var p=iso.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]+n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function evDateLabel(e){
@@ -64,6 +77,7 @@ function evClean(id,e){
  if(!e||typeof e!=="object")return null;
  var o={id:id,t:String(e.t||"").slice(0,80),d:String(e.d||""),h:String(e.h||""),l:String(e.l||"").slice(0,80),c:String(e.c||"").slice(0,60),p:String(e.p||""),
   x:String(e.x||"").slice(0,300),u:String(e.u||""),img:String(e.img||""),by:String(e.by||""),v:String(e.v||"")};
+ var cm=evComune(o.c);if(cm){o.c=cm[0];o.p=cm[1];o.mx=cm[2];o.my=cm[3];}
  if(!o.t||!/^\d{4}-\d{2}-\d{2}$/.test(o.d)||!evProvName(o.p))return null;
  if(o.h&&!/^\d{2}:\d{2}$/.test(o.h))o.h="";
  if(o.u&&!/^https:\/\/[^\s"'<>]+$/.test(o.u))o.u="";
@@ -89,39 +103,152 @@ function evCheckSuper(){
 }
 
 // ── Schermata degli eventi ──
-function evOpen(){S.evMode="list";S.evFilter=S.evFilter||"";S.screen="eventi";render();window.scrollTo(0,0);}
+function evOpen(){S.evMode="list";S.evFilter=S.evFilter||"";S.evPick="";S.screen="eventi";render();window.scrollTo(0,0);}
 function renderEventi(){
  if(S.evMode==="form"){evRenderForm();return;}
  if(S.evMode==="approve"){evRenderApprove();return;}
  clr();addBackArrow(goHome);
  var w=div("ev-wrap");document.getElementById("root").appendChild(w);
  w.appendChild(el("h2","ev-title",evT("screen")));
+ var view=S.evView==="list"?"list":"map";
+ // Mappa / Elenco
+ var seg=div("ev-seg");
+ [["map",evT("map")],["list",evT("list")]].forEach(function(o){
+  var b=document.createElement("button");b.type="button";b.className="ev-seg-b"+(view===o[0]?" on":"");b.textContent=o[1];
+  b.setAttribute("aria-pressed",view===o[0]?"true":"false");
+  b.onclick=function(){if(S.evView===o[0])return;S.evView=o[0];renderEventi();};seg.appendChild(b);
+ });
+ w.appendChild(seg);
  var vp=evVenueProv();
- // filtro per provincia
+ // filtro per provincia (vale per mappa ed elenco)
  var chips=div("ev-chips");
  [["",evT("all")]].concat(EV_PROV).forEach(function(pv){
   var b=document.createElement("button");b.type="button";b.className="ev-chip"+((S.evFilter||"")===pv[0]?" on":"");
-  b.textContent=pv[1]+(vp&&pv[0]===vp?" •":"");b.onclick=function(){S.evFilter=pv[0];renderEventi();};chips.appendChild(b);
+  b.textContent=pv[1]+(vp&&pv[0]===vp?" •":"");b.onclick=function(){S.evFilter=pv[0];S.evPick="";renderEventi();};chips.appendChild(b);
  });
  w.appendChild(chips);
- var listBox=div("ev-list");w.appendChild(listBox);
- listBox.appendChild(div("ev-empty",evT("loading")));
+ var listBox=div(view==="map"?"ev-mapbox":"ev-list");w.appendChild(listBox);
  var mgr=div("ev-mgr");w.appendChild(mgr);
- evGetPublic().then(function(obj){
-  S.evCache=obj||{};evFillList(listBox);
- },function(){listBox.innerHTML="";listBox.appendChild(div("ev-empty",evT("offline")));});
+ var fill=function(){if(view==="map")evFillMap(listBox);else evFillList(listBox);};
+ // gli eventi si ricaricano al massimo ogni minuto (cambiare filtro o vista non li richiede di nuovo)
+ if(S.evCache&&S.evCacheAt&&Date.now()-S.evCacheAt<60000)fill();
+ else{
+  listBox.appendChild(div("ev-empty",evT("loading")));
+  evGetPublic().then(function(obj){S.evCache=obj||{};S.evCacheAt=Date.now();if(listBox.isConnected)fill();},
+   function(){listBox.innerHTML="";listBox.appendChild(div("ev-empty",evT("offline")));});
+ }
  evRenderMgr(mgr);
 }
+function evFiltered(){var f=S.evFilter||"";return evList(S.evCache).filter(function(e){return !f||e.p===f;});}
 function evFillList(listBox){
  listBox.innerHTML="";
- var vp=evVenueProv(),all=evList(S.evCache),f=S.evFilter||"";
- var list=all.filter(function(e){return !f||e.p===f;});
+ var vp=evVenueProv(),list=evFiltered();
  if(!list.length){listBox.appendChild(div("ev-empty",evT("none")));return;}
  list.forEach(function(e){listBox.appendChild(evCard(e,vp));});
 }
+// ── Mappa disegnata del Veneto ──
+var EV_PCOL={BL:"#CDE3F7",TV:"#FBD9C9",VE:"#C9EDE3",PD:"#FFE9A8",VI:"#E2D6F5",VR:"#F8C7C2",RO:"#D6EFC7"};
+function evSvg(tag,attrs){var n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(var k in attrs)n.setAttribute(k,attrs[k]);return n;}
+function evBox(pv){
+ var M=VENETO_MAP;if(!pv||!M.prov[pv])return [0,0,M.w,M.h];
+ var n=M.prov[pv].match(/-?\d+(\.\d+)?/g).map(Number),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(var i=0;i+1<n.length;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1]);}
+ var pad=40;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+ // stessa forma della mappa intera, così il riquadro non salta di altezza
+ var ar=M.h/M.w,w=x1-x0,h=y1-y0;if(h/w<ar){var nh=w*ar;y0-=(nh-h)/2;h=nh;}else{var nw=h/ar;x0-=(nw-w)/2;w=nw;}
+ return [x0,y0,w,h];
+}
+function evFillMap(box){
+ box.innerHTML="";
+ if(typeof VENETO_MAP==="undefined"){evFillList(box);return;}
+ var M=VENETO_MAP,f=S.evFilter||"",vb=evBox(f),list=evFiltered();
+ var wpx=Math.max(240,Math.min(608,(window.innerWidth||390)-32)),u=vb[2]/wpx; // unità della mappa per 1 px sullo schermo
+ var svg=evSvg("svg",{viewBox:vb.join(" "),"class":"ev-map",role:"img","aria-label":evT("screen")});
+ EV_PROV.forEach(function(pv){
+  var on=!f||f===pv[0];
+  var pth=evSvg("path",{d:M.prov[pv[0]],fill:on?EV_PCOL[pv[0]]:"#F1ECE0",stroke:"#172038","stroke-width":(on?2:1.2)*u,"stroke-linejoin":"round","class":"ev-prov-s"});
+  pth.addEventListener("click",function(){if(S.evPick){S.evPick="";evFillMap(box);}});
+  svg.appendChild(pth);
+ });
+ EV_PROV.forEach(function(pv){
+  if(f&&f!==pv[0])return;var c=M.prov[pv[0]+"_c"];
+  var t=evSvg("text",{x:c[0],y:c[1]-(f?0:34*u),"text-anchor":"middle","class":"ev-prov-t","font-size":12*u});t.textContent=pv[1].toUpperCase();svg.appendChild(t);
+ });
+ // un punto per comune; i comuni troppo vicini a questo ingrandimento diventano un punto solo
+ var byC={},cl=[];
+ list.forEach(function(e){if(e.mx===undefined)return;(byC[e.c]=byC[e.c]||[]).push(e);});
+ Object.keys(byC).sort(function(a,b){return byC[b].length-byC[a].length||a.localeCompare(b);}).forEach(function(cn){
+  var e0=byC[cn][0],near=null;
+  for(var i=0;i<cl.length;i++){var dx=cl[i].x-e0.mx,dy=cl[i].y-e0.my;if(Math.sqrt(dx*dx+dy*dy)<30*u){near=cl[i];break;}}
+  if(near){near.names.push(cn);}else cl.push({key:cn,names:[cn],x:e0.mx,y:e0.my});
+ });
+ var groups={},order=[];
+ cl.forEach(function(c){var set={};c.names.forEach(function(n){set[n]=1;});c.ev=list.filter(function(e){return set[e.c];});groups[c.key]=c;order.push(c.key);});
+ cl.sort(function(a,b){return a.y-b.y;});
+ cl.forEach(function(c){
+  var ev=c.ev,x=c.x,y=c.y,n=ev.length,pick=S.evPick===c.key,cn=c.names.join(", ");
+  var r=(9+Math.min(n,6)*1.3)*u;
+  var gg=evSvg("g",{"class":"ev-pt"+(pick?" on":""),tabindex:"0",role:"button","aria-label":cn+" · "+n+" "+evT("nPts")});
+  gg.appendChild(evSvg("circle",{cx:x,cy:y,r:Math.max(r,15*u),fill:"transparent"}));
+  gg.appendChild(evSvg("circle",{cx:x,cy:y,r:r,fill:pick?"#FFD43B":"#E0483E",stroke:"#172038","stroke-width":2*u}));
+  if(n>1){var nt=evSvg("text",{x:x,y:y+4*u,"text-anchor":"middle","font-size":11*u,"class":"ev-pt-n"+(pick?" on":"")});nt.textContent=n>9?"9+":String(n);gg.appendChild(nt);}
+  var go=function(ev2){if(ev2)ev2.stopPropagation();S.evPick=pick?"":c.key;evFillMap(box);};
+  gg.addEventListener("click",go);gg.addEventListener("keydown",function(k){if(k.key==="Enter"||k.key===" "){k.preventDefault();go();}});
+  svg.appendChild(gg);
+ });
+ // locale in cui si gioca (sopra i punti, ma non li copre al tocco)
+ try{
+  var pp=pubProfileCached(filosVenue()),g=pp&&pp.geo;
+  if(g&&M.pj){var hx=(g.lng-M.pj[0])*M.pj[2],hy=(M.pj[1]-g.lat)*M.pj[3];
+   if(hx>=vb[0]&&hx<=vb[0]+vb[2]&&hy>=vb[1]&&hy<=vb[1]+vb[3]){
+    var hg=evSvg("g",{"class":"ev-here","pointer-events":"none"}),ty=hy-12*u,hit=null;
+    // se il locale è sotto un punto, resta solo la scritta sopra il punto (il numero si deve leggere)
+    cl.forEach(function(c){var dx=c.x-hx,dy=c.y-hy;if(Math.sqrt(dx*dx+dy*dy)<20*u)hit=c;});
+    if(hit){hx=hit.x;ty=hit.y-(9+Math.min(hit.ev.length,6)*1.3)*u-7*u;}
+    else hg.appendChild(evSvg("rect",{x:hx-5*u,y:hy-5*u,width:10*u,height:10*u,rx:2*u,fill:"#172038",stroke:"#FFFBF0","stroke-width":2*u,transform:"rotate(45 "+hx+" "+hy+")"}));
+    var ht=evSvg("text",{x:hx,y:ty,"text-anchor":"middle","font-size":12*u,"class":"ev-here-t"});ht.textContent=evT("here");hg.appendChild(ht);svg.appendChild(hg);
+   }}
+ }catch(x){}
+ var frame=div("ev-mapframe");frame.appendChild(svg);box.appendChild(frame);
+ // sotto la mappa: le locandine del comune scelto
+ if(!order.length){box.appendChild(div("ev-empty",evT("none")));return;}
+ if(!S.evPick||!groups[S.evPick]){box.appendChild(div("ev-maphint",evT("tap")));return;}
+ var ev=groups[S.evPick].ev,nm=groups[S.evPick].names,pan=div("ev-pan");
+ var ttl=nm.length===1?nm[0]+" ("+ev[0].p+")":nm.slice(0,3).join(", ")+(nm.length>3?" +"+(nm.length-3):"");
+ pan.appendChild(div("ev-pan-t",ttl+" · "+ev.length+" "+evT("nPts")));
+ var row=div("ev-strip");
+ ev.forEach(function(e){
+  var b=document.createElement("button");b.type="button";b.className="ev-tile";
+  if(e.img){var im=document.createElement("img");im.src=e.img;im.alt="";im.loading="lazy";b.appendChild(im);}
+  else{var ph=div("ev-tile-ph",e.t);ph.style.background=EV_PCOL[e.p]||"#FFE9A8";b.appendChild(ph);}
+  b.appendChild(div("ev-tile-d",evDateLabel(e)));b.appendChild(div("ev-tile-n",e.t));
+  b.onclick=function(){evDetail(e);};row.appendChild(b);
+ });
+ pan.appendChild(row);box.appendChild(pan);
+ if(pan.scrollIntoView)try{pan.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(x){}
+}
+// Scheda dell'evento sopra la mappa
+function evOverlay(cls){
+ var ov=div("ev-ov "+(cls||""));var root=document.getElementById("root");root.appendChild(ov);
+ var close=function(){ov.remove();document.removeEventListener("keydown",esc);};
+ var esc=function(k){if(k.key==="Escape")close();};document.addEventListener("keydown",esc);
+ var x=document.createElement("button");x.type="button";x.className="ev-x";x.setAttribute("aria-label",evT("close"));x.textContent="×";x.onclick=close;
+ return {ov:ov,close:close,x:x};
+}
+function evDetail(e){
+ var o=evOverlay(),sh=div("ev-sheet");o.ov.appendChild(sh);sh.appendChild(o.x);
+ o.ov.addEventListener("click",function(k){if(k.target===o.ov)o.close();});
+ sh.appendChild(evCard(e,evVenueProv()));
+}
+function evFull(src){
+ var o=evOverlay("ev-full");o.ov.appendChild(o.x);
+ var im=document.createElement("img");im.src=src;im.alt="";o.ov.appendChild(im);
+ im.title=evT("zoom");im.onclick=function(k){k.stopPropagation();o.ov.classList.toggle("zoomed");};
+ o.ov.addEventListener("click",function(k){if(k.target===o.ov)o.close();});
+}
 function evCard(e,vp,actions){
  var c=div("ev-card");
- if(e.img){var im=document.createElement("img");im.className="ev-img";im.alt="";im.src=e.img;im.loading="lazy";c.appendChild(im);}
+ if(e.img){var im=document.createElement("img");im.className="ev-img";im.alt="";im.src=e.img;im.loading="lazy";im.title=evT("zoom");im.onclick=function(){evFull(e.img);};c.appendChild(im);}
  var b=div("ev-body");c.appendChild(b);
  var top=div("ev-when");top.appendChild(el("span","",evDateLabel(e)));
  if(vp&&e.p===vp)top.appendChild(el("span","ev-near",evT("near")));
@@ -131,7 +258,7 @@ function evCard(e,vp,actions){
  if(e.x)b.appendChild(div("ev-desc",e.x));
  if(e.u){var a=document.createElement("a");a.className="ev-link";a.href=e.u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=evT("link");b.appendChild(a);}
  if(S.evSuper&&!actions){var rm=document.createElement("button");rm.type="button";rm.className="ev-small danger";rm.textContent=evT("remove");
-  rm.onclick=function(){if(!confirmSafe(evT("removeQ")))return;acctToken().then(function(s){return acctDb("DELETE","filos_ev/"+e.id,s.idToken);}).then(function(){delete S.evCache[e.id];renderEventi();},function(){alert(evT("err"));});};b.appendChild(rm);}
+  rm.onclick=function(){if(!confirmSafe(evT("removeQ")))return;acctToken().then(function(s){return acctDb("DELETE","filos_ev/"+e.id,s.idToken);}).then(function(){delete S.evCache[e.id];var ov=document.querySelector(".ev-ov");if(ov)ov.remove();renderEventi();},function(){alert(evT("err"));});};b.appendChild(rm);}
  if(actions)b.appendChild(actions);
  return c;
 }
@@ -186,24 +313,29 @@ function evRenderForm(){
  var w=div("ac-wrap ev-form");document.getElementById("root").appendChild(w);
  w.appendChild(div("ac-title",evT("formTitle")));
  if(!acctHas()){w.appendChild(div("ac-sub",evT("relogin")));return;}
- var t=evInput("text","",80),d=evInput("date"),h=evInput("time"),l=evInput("text",evT("fPlacePH"),80),c=evInput("text","",60),
-  x=document.createElement("textarea"),u=evInput("url",evT("fLinkPH"),300),p=document.createElement("select");
+ var t=evInput("text","",80),d=evInput("date"),h=evInput("time"),l=evInput("text",evT("fPlacePH"),80),c=evInput("text",evT("fTownPH"),60),
+  x=document.createElement("textarea"),u=evInput("url",evT("fLinkPH"),300);
  x.className="ac-in ev-ta";x.maxLength=300;x.rows=3;d.min=evToday();
- p.className="ac-in";var o0=document.createElement("option");o0.value="";o0.textContent="—";p.appendChild(o0);
- EV_PROV.forEach(function(pv){var o=document.createElement("option");o.value=pv[0];o.textContent=pv[1];p.appendChild(o);});
- var vp=(pubProfileCached(getPubCode())||{}).prov;if(vp)p.value=vp;
+ // comune: si sceglie dall'elenco dei comuni del Veneto, la provincia si mette da sola
+ c.autocomplete="off";c.setAttribute("list","ev-com-dl");
+ var dl=document.createElement("datalist");dl.id="ev-com-dl";
+ if(typeof VENETO_MAP!=="undefined")VENETO_MAP.com.forEach(function(cm){var o=document.createElement("option");o.value=cm[0];dl.appendChild(o);});
+ var pShow=div("ev-provshow","—");
+ c.addEventListener("input",function(){var cm=evComune(c.value);pShow.textContent=cm?evProvName(cm[1]):"—";pShow.className="ev-provshow"+(cm?" on":"");});
  // immagine: si rimpicciolisce sul telefono prima di salvarla
- var img="",imgBox=div("ev-imgbox"),file=document.createElement("input");file.type="file";file.accept="image/*";file.style.display="none";
+ var img="",imgBox=div("ev-imgbox"),file=document.createElement("input");file.type="file";file.accept="image/*,application/pdf,.pdf";file.style.display="none";
  var pick=document.createElement("button");pick.type="button";pick.className="ev-small";pick.textContent=evT("fImgBtn");pick.onclick=function(){file.click();};
  var prev=document.createElement("img");prev.className="ev-prev";prev.alt="";prev.style.display="none";
  var del=document.createElement("button");del.type="button";del.className="ev-small danger";del.textContent=evT("fImgDel");del.style.display="none";
  del.onclick=function(){img="";prev.style.display="none";del.style.display="none";};
  imgBox.appendChild(prev);imgBox.appendChild(pick);imgBox.appendChild(del);imgBox.appendChild(file);
- file.onchange=function(){var fl=file.files&&file.files[0];if(!fl)return;evShrink(fl,function(data){if(!data){f.set(evT("eImg"));return;}img=data;prev.src=data;prev.style.display="block";del.style.display="";});file.value="";};
+ file.onchange=function(){var fl=file.files&&file.files[0];if(!fl)return;file.value="";
+  f.set(evT("readPdf"),true);pick.disabled=true;
+  evShrink(fl,function(data){pick.disabled=false;if(!data){f.set(evT("eImg"));return;}f.set("");img=data;prev.src=data;prev.style.display="block";del.style.display="";});};
  var card=div("ac-card");
- [evField(evT("fTitle"),t),evField(evT("fDate"),d),evField(evT("fTime"),h),evField(evT("fPlace"),l),evField(evT("fTown"),c),evField(evT("fProv"),p),
+ [evField(evT("fTitle"),t),evField(evT("fDate"),d),evField(evT("fTime"),h),evField(evT("fPlace"),l),evField(evT("fTown"),c),evField(evT("fProv"),pShow),
   evField(evT("fDesc"),x),evField(evT("fLink"),u),evField(evT("fImg"),imgBox)].forEach(function(fd){card.appendChild(fd);});
- w.appendChild(card);
+ w.appendChild(card);w.appendChild(dl);
  var msg=div("ac-msg");msg.setAttribute("role","alert");w.appendChild(msg);
  var f={set:function(s,ok){msg.textContent=s||"";msg.className="ac-msg"+(ok?" ok":"");}};
  var sup=!!S.evSuper;
@@ -211,12 +343,12 @@ function evRenderForm(){
  var busy=false;
  b.onclick=function(){
   if(busy)return;f.set("");
-  var e={t:t.value.trim(),d:d.value,h:h.value,l:l.value.trim(),c:c.value.trim(),p:p.value,x:x.value.trim(),u:u.value.trim()};
+  var e={t:t.value.trim(),d:d.value,h:h.value,l:l.value.trim(),c:c.value.trim(),x:x.value.trim(),u:u.value.trim()};
   if(!e.t){f.set(evT("eTitle"));return;}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(e.d)||e.d<evToday()){f.set(evT("eDate"));return;}
   if(!e.l){f.set(evT("ePlace"));return;}
   if(!e.c){f.set(evT("eTown"));return;}
-  if(!evProvName(e.p)){f.set(evT("eProv"));return;}
+  var cm=evComune(e.c);if(!cm){f.set(evT("eTownL"));return;}e.c=cm[0];e.p=cm[1];
   if(e.u&&!/^https:\/\/[^\s"'<>]+$/.test(e.u)){f.set(evT("eLink"));return;}
   if(!e.h)delete e.h;if(!e.x)delete e.x;if(!e.u)delete e.u;if(img)e.img=img;
   busy=true;b.disabled=true;var old=b.textContent;b.textContent=evT("busy");
@@ -237,15 +369,50 @@ function evRenderForm(){
  };
  var cn=document.createElement("button");cn.type="button";cn.className="ac-link";cn.textContent=evT("cancel");cn.onclick=function(){S.evMode="list";renderEventi();};w.appendChild(cn);
 }
-// Rimpicciolisce l'immagine (lato lungo 900 px, JPEG) per non appesantire l'app
+// Rimpicciolisce la locandina (lato lungo 1200 px, JPEG) per non appesantire l'app.
+// Se è un PDF, si usa la prima pagina (PDF.js si carica solo in quel momento).
+var EV_IMG_MAX=280000;
+function evCanvasToJpeg(src,w,h){
+ var m=1200,sc=Math.min(1,m/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(w*sc));cv.height=Math.max(1,Math.round(h*sc));
+ var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(src,0,0,cv.width,cv.height);
+ var q=0.8,out=cv.toDataURL("image/jpeg",q);
+ while(out.length>EV_IMG_MAX&&q>0.45){q-=0.08;out=cv.toDataURL("image/jpeg",q);}
+ if(out.length>EV_IMG_MAX&&sc>0){var c2=document.createElement("canvas");c2.width=Math.round(cv.width*0.7);c2.height=Math.round(cv.height*0.7);
+  var x2=c2.getContext("2d");x2.fillStyle="#fff";x2.fillRect(0,0,c2.width,c2.height);x2.drawImage(cv,0,0,c2.width,c2.height);out=c2.toDataURL("image/jpeg",0.7);}
+ return out.length<=EV_IMG_MAX&&/^data:image\/jpeg;base64,/.test(out)?out:null;
+}
+var EV_PDF=null;
+function evPdfLib(){
+ if(EV_PDF)return EV_PDF;
+ EV_PDF=new Promise(function(ok,ko){
+  if(window.pdfjsLib){ok(window.pdfjsLib);return;}
+  var sc=document.createElement("script");sc.src="lib/pdfjs/pdf.min.js?v=3.11.174";
+  sc.onload=function(){var L=window.pdfjsLib;if(!L){ko();return;}L.GlobalWorkerOptions.workerSrc="lib/pdfjs/pdf.worker.min.js?v=3.11.174";ok(L);};
+  sc.onerror=function(){EV_PDF=null;ko();};document.head.appendChild(sc);
+ });
+ return EV_PDF;
+}
 function evShrink(fl,cb){
- if(!/^image\//.test(fl.type||"")){cb(null);return;}
- var rd=new FileReader();rd.onerror=function(){cb(null);};
- rd.onload=function(){var im=new Image();im.onerror=function(){cb(null);};im.onload=function(){
-  var m=900,sc=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
-  var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
-  var q=0.78,out=cv.toDataURL("image/jpeg",q);while(out.length>240000&&q>0.4){q-=0.1;out=cv.toDataURL("image/jpeg",q);}
-  cb(out.length<=240000?out:null);};im.src=rd.result;};
+ var done=false,end=function(v){if(done)return;done=true;cb(v);};
+ var isPdf=fl.type==="application/pdf"||/\.pdf$/i.test(fl.name||"");
+ if(isPdf){
+  if(fl.size>25*1024*1024){end(null);return;}
+  var rd0=new FileReader();rd0.onerror=function(){end(null);};
+  rd0.onload=function(){
+   evPdfLib().then(function(L){return L.getDocument({data:new Uint8Array(rd0.result),isEvalSupported:false}).promise;})
+    .then(function(doc){return doc.getPage(1).then(function(pg){
+     var v1=pg.getViewport({scale:1}),sc=Math.min(3,1400/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:sc});
+     var cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+     var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);
+     return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){var out=evCanvasToJpeg(cv,cv.width,cv.height);try{doc.destroy();}catch(x){}return out;});
+    });})
+    .then(function(out){end(out);},function(){end(null);});
+  };
+  rd0.readAsArrayBuffer(fl);return;
+ }
+ if(!/^image\//.test(fl.type||"")){end(null);return;}
+ var rd=new FileReader();rd.onerror=function(){end(null);};
+ rd.onload=function(){var im=new Image();im.onerror=function(){end(null);};im.onload=function(){end(evCanvasToJpeg(im,im.naturalWidth||im.width,im.naturalHeight||im.height));};im.src=rd.result;};
  rd.readAsDataURL(fl);
 }
 // Filòs: eventi da approvare

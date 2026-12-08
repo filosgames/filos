@@ -237,3 +237,14 @@ SOFTWARE.
 Bowlby One (font dei titoli) — fonts/bowlby-one-latin-400-normal.woff2
 Copyright (c) 2011 by Vernon Adams, with Reserved Font Names "Bowlby" "Bowlby One" and "Bowlby One SC".
 Licensed under the SIL Open Font License, Version 1.1 — full text in fonts/OFL-BowlbyOne.txt
+
+================================================================
+PDF.js 3.11.174 (legacy build) — lib/pdfjs/pdf.min.js, lib/pdfjs/pdf.worker.min.js
+Usato solo per trasformare in immagine la prima pagina di una locandina in PDF.
+Copyright Mozilla Foundation — https://github.com/mozilla/pdf.js — Licenza Apache 2.0 (testo completo in lib/pdfjs/LICENSE)
+
+================================================================
+Confini di province e comuni del Veneto (semplificati) — data-veneto.js
+Fonte: openpolis/geojson-italy — https://github.com/openpolis/geojson-italy
+Dati ISTAT, licenza Creative Commons Attribuzione 4.0 (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+Modifiche: geometrie semplificate e convertite in coordinate per il disegno della mappa.
