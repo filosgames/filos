@@ -5316,8 +5316,7 @@ function endWheel(sel,onPick){
   var a0=start+i*step+GAP/2,a1=start+(i+1)*step-GAP/2,mid=(a0+a1)/2;
   var g=mk("g",{"class":"ew-seg",role:"radio",tabindex:"0","aria-label":EW.w[i],"aria-checked":i===sel?"true":"false"});
   g.appendChild(mk("path",{d:arc(a0,a1),fill:flTone(tones[i]),"class":"ew-fill"}));
-  // parola dritta al centro dello spicchio
-  var lp=pt(R1-40,mid),tx=mk("text",{x:lp[0].toFixed(1),y:(lp[1]+6).toFixed(1),"text-anchor":"middle","class":"ew-lbl"});tx.textContent=EW.w[i];g.appendChild(tx);
+  // niente scritte negli spicchi: la parola scelta compare solo sotto la lancetta
   g.addEventListener("click",function(){pick(i);});
   g.addEventListener("keydown",function(k){if(k.key==="Enter"||k.key===" "){k.preventDefault();pick(i);}if(k.key==="ArrowRight"&&i<N-1){k.preventDefault();pick(i+1);segs[i+1].focus();}if(k.key==="ArrowLeft"&&i>0){k.preventDefault();pick(i-1);segs[i-1].focus();}});
   svg.appendChild(g);segs.push(g);
@@ -5331,7 +5330,7 @@ function endWheel(sel,onPick){
  function setNeedle(deg){nd.style.transform="rotate("+deg+"deg)";}
  function draw(){segs.forEach(function(g,j){g.classList.toggle("on",j===sel);g.classList.toggle("off",sel>=0&&j!==sel);g.setAttribute("aria-checked",j===sel?"true":"false");});
   setNeedle(sel>=0?start+(sel+.5)*step:0);}
- function pick(i){if(i===sel)return;sel=i;draw();try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}onPick(i);}
+ function pick(i){if(i===sel)return;sel=i;draw();try{if(navigator.vibrate)navigator.vibrate(18);}catch(e){}onPick(i);}
  // trascinando il dito sulla ruota la lancetta segue e sceglie lo spicchio sotto
  function fromEvent(e){var rc=svg.getBoundingClientRect(),sx=W/rc.width,x=(e.clientX-rc.left)*sx-cx,y=(e.clientY-rc.top)*(H/rc.height)-cy;
   var deg=Math.atan2(x,-y)*180/Math.PI;deg=Math.max(start,Math.min(-start,deg));return Math.min(N-1,Math.max(0,Math.floor((deg-start)/step)));}
