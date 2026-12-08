@@ -201,3 +201,23 @@
 /* Categorie: quando si toccano resta il bordo blu notte e niente cerchio giallo */
 .fl-theme .cb::before{display:none!important;}
 .fl-theme .cb:hover,.fl-theme .cb:active,.fl-theme .cb:focus{box-shadow:0 0 0 2px #172038!important;}
+/* ── Categorie senza bordo, colori tenui e freccia dello stesso colore più acceso (08/12/2026) ── */
+.fl-theme .c-amici{--cb:#F3CC88;--ca:#E3AE52;}
+.fl-theme .c-coppia{--cb:#F6C3D6;--ca:#E991B3;}
+.fl-theme .c-bambini{--cb:#BFE7D9;--ca:#7FCBB2;}
+.fl-theme .c-indovinelli{--cb:#D2BFF4;--ca:#A98BE6;}
+.fl-theme .c-azione{--cb:#EDAD92;--ca:#DE8261;}
+.fl-theme .c-creativi{--cb:#E5EDA6;--ca:#C2CF78;}
+.fl-theme .c-cultura{--cb:#C8DBF8;--ca:#97B8EE;}
+.fl-theme .c-adulti{--cb:#EBDFC6;--ca:#CDB98C;}
+.fl-theme .c-relax{--cb:#BCE3EC;--ca:#7DC3D3;}
+.fl-theme .c-solitario{--cb:#D3E6C4;--ca:#9FC688;}
+.fl-theme .cb{background:var(--cb,#F3CC88)!important;}
+.fl-theme .cb,.fl-theme .cb:hover,.fl-theme .cb:active,.fl-theme .cb:focus{box-shadow:none!important;}
+.fl-theme .cb:focus-visible{outline:3px solid #172038!important;outline-offset:3px;}
+.fl-theme .cb::after{width:34px;height:34px;right:12px;bottom:12px;background:var(--ca,#E3AE52) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172038' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
+/* Natale ed Eventi: stesso stile */
+.season-cb{--cb:#F5C0B7;--ca:#E5897A;background:var(--cb)!important;box-shadow:none!important;}
+.season-cb.ev-cb{--cb:#C8DBF8;--ca:#97B8EE;}
+.season-go{background:var(--ca) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172038' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
+.home-duo .season-go{width:34px;height:34px;}

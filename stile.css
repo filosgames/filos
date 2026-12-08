@@ -1153,3 +1153,25 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 .ev-provshow{font-size:16px;font-weight:700;color:#7A7F8E;padding:6px 0 2px;}.ev-provshow.on{color:#172038;}
 .ev-img{object-fit:contain;max-height:340px;}
 .ev-sheet .ev-img{max-height:62vh;}
+/* 40. Home: zona «Da non perdere» staccata dai giochi (varianti a/b/c) */
+.home-sec{margin:0 0 14px;}
+.home-sec .home-duo{margin:0;}
+.home-sec-t{display:none;}
+.home-ico{display:none;}
+/* a: titoletti di sezione */
+.hv-a .home-sec{margin-bottom:26px;}
+.hv-a .home-sec-t{display:block;font-size:21px;font-weight:800;color:#172038;letter-spacing:-.3px;margin:2px 2px 10px;}
+.hv-a .home-games-t{padding-top:20px;border-top:2px dashed #D8D2C4;}
+/* b: fascia blu notte */
+.hv-b .home-sec{background:#172038;border-radius:30px;padding:14px 12px 12px;margin:0 0 24px;}
+.hv-b .home-sec .home-sec-t{display:block;color:#FFD43B;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin:0 6px 10px;}
+.hv-b .home-sec .season-cb{box-shadow:none;}
+.hv-b .home-games-t{display:block;font-size:21px;font-weight:800;color:#172038;letter-spacing:-.3px;margin:0 2px 10px;}
+/* c: biglietti bianchi più bassi */
+.hv-c .home-sec{margin-bottom:24px;}
+.hv-c .home-duo>.season-cb{background:#fff;min-height:104px;border-radius:20px;padding:12px 12px 12px 24px;}
+.hv-c .home-duo>.season-cb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:11px;background:var(--c);border-right:2px solid #172038;}
+.hv-c .home-duo .season-tag{background:color-mix(in srgb,var(--c) 30%,#fff);color:#172038;}
+.hv-c .home-duo .season-name{font-size:22px;}
+.hv-c .home-ico{display:flex;position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--c) 30%,#fff);align-items:center;justify-content:center;}
+.hv-c .home-ico svg{width:18px;height:18px;}

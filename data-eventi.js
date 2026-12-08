@@ -454,6 +454,6 @@ function evHomeTile(){
  st.appendChild(el("span","season-tag",evT("tag")));
  st.appendChild(el("span","season-name",evT("title")));
  st.appendChild(el("span","season-sub",evT("sub")));
- b.appendChild(st);b.appendChild(div("season-go"));
+ b.appendChild(st);b.appendChild(div("season-go"));if(typeof homeIco==="function")b.appendChild(homeIco("pin"));
  b.onclick=evOpen;return b;
 }

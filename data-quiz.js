@@ -655,6 +655,20 @@ function pigDrop(pig){
   pigMove(fly,up,"translate("+tx+"px,"+ty+"px) rotate(10deg) scale("+PIG_GROW+")",fall,"cubic-bezier(.5,0,.9,.55)",smash);
  });
 }
+// Riquadri «Di stagione» ed «Eventi»: zona a parte rispetto alle categorie dei giochi
+var HOME_DUO_STYLE="b";
+function homeIco(k){
+ var d=k==="pin"?'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'
+  :'<path d="M12 3l2.2 5.6L20 9.3l-4.5 3.8 1.5 5.9L12 15.8 7 19l1.5-5.9L4 9.3l5.8-.7z"/>';
+ var x=document.createElement("span");x.className="home-ico";x.setAttribute("aria-hidden","true");
+ x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#172038" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+d+'</svg>';return x;
+}
+function homeDuoMount(wrap,duo){
+ var v=window.FL_HOMEV||HOME_DUO_STYLE;if(v)wrap.classList.add("hv-"+v);
+ var L=LANG==="en"?["Don't miss","Games"]:LANG==="es"?["No te lo pierdas","Juegos"]:["Da non perdere","Giochi"];
+ var sec=div("home-sec");sec.appendChild(div("home-sec-t",L[0]));sec.appendChild(duo);wrap.appendChild(sec);
+ wrap.appendChild(div("home-sec-t home-games-t",L[1]));
+}
 function renderHome(){
  clr();
  var wrap=div("home");
@@ -679,13 +693,13 @@ function renderHome(){
   st.appendChild(el("span","season-sub",_sn?_sn+" "+seasonL({it:"giochi a tema",en:"themed games",es:"juegos temáticos"}):seasonL(SEASON.sub)));
   sb.appendChild(st);
   if(SEASON.img){var si=document.createElement("img");si.src=SEASON.img;si.alt="";si.draggable=false;si.className="season-img";sb.appendChild(si);}
-  sb.appendChild(div("season-go"));
+  sb.appendChild(div("season-go"));sb.appendChild(homeIco("star"));
   sb.onclick=function(){S.cat="stagione";S.screen="games";render();};
   // Di stagione ed Eventi affiancati, metà e metà
   var duo=div("home-duo");duo.appendChild(sb);
   if(typeof evHomeTile==="function")duo.appendChild(evHomeTile());
-  wrap.appendChild(duo);
- } else if(typeof evHomeTile==="function"){var duo2=div("home-duo");duo2.appendChild(evHomeTile());wrap.appendChild(duo2);}
+  homeDuoMount(wrap,duo);
+ } else if(typeof evHomeTile==="function"){var duo2=div("home-duo");duo2.appendChild(evHomeTile());homeDuoMount(wrap,duo2);}
  for(var i=0;i<CATS.length;i++){
  if(CATS[i].season)continue;
  (function(cat,idx){
