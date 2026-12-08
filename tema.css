@@ -368,3 +368,19 @@
 #chipaga-count.on{opacity:1!important;}
 /* Mappa / Elenco su fondo sabbia (08/12/2026) */
 .ev-seg{background:#EDE6D6!important;box-shadow:none!important;}
+/* Elenco eventi a schede colorate sovrapposte (08/12/2026) */
+.ev-stack{display:flex;flex-direction:column;}
+.ev-row{position:relative;display:block;width:100%;text-align:left;border:none;font:inherit;color:#172038;cursor:pointer;
+ background:var(--kb);border-radius:30px;padding:20px 20px 46px;margin-top:-30px;box-shadow:0 -6px 14px rgba(23,32,56,.06);-webkit-tap-highlight-color:transparent;transition:transform .18s var(--fl-ease,ease);}
+.ev-row:first-child{margin-top:0;}
+.ev-row:last-child{padding-bottom:20px;}
+.ev-row:active{transform:scale(.985);}
+.ev-row:focus-visible{outline:3px solid #172038;outline-offset:2px;}
+.ev-row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.ev-row-k{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.05;overflow-wrap:anywhere;}
+.ev-row-near{flex-shrink:0;font-size:12px;font-weight:800;background:rgba(255,255,255,.6);border-radius:999px;padding:4px 10px;margin-top:4px;}
+.ev-row-bt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;}
+.ev-row-pills{display:flex;flex-wrap:wrap;gap:6px;min-width:0;}
+.ev-pill{font-size:14px;font-weight:700;background:rgba(255,255,255,.55);border-radius:999px;padding:6px 12px;white-space:nowrap;}
+.ev-row-go{flex-shrink:0;width:42px;height:42px;border-radius:50%;background:var(--ka) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172038' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/18px no-repeat;}
+.ev-kind{align-self:flex-start;font-size:13px;font-weight:800;color:#172038;border-radius:999px;padding:4px 12px;margin-bottom:4px;}

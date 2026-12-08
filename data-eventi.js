@@ -26,6 +26,7 @@ var EV_TXT={
   send:"Invia per l'approvazione",publish:"Pubblica subito",sent:"Evento inviato! Lo vedranno tutti appena Filòs lo approva.",published:"Evento pubblicato!",
   eTitle:"Scrivi il titolo",eDate:"Scegli una data di oggi o dei prossimi giorni",ePlace:"Scrivi il luogo",eTown:"Scrivi il comune",eProv:"Scegli la provincia",eLink:"Il link deve iniziare con https://",eImg:"Questa locandina non si può usare: prova con un'altra immagine o PDF",
  pubList:"Eventi pubblicati",noAcct:"Per proporre eventi il locale deve avere email e password: aggiungile da questa area.",
+  fKind:"Tipo di evento",eKind:"Scegli il tipo di evento",
   map:"Mappa",list:"Elenco",tap:"Tocca un punto per vedere le locandine",here:"Sei qui",close:"Chiudi",zoom:"Tocca per ingrandire",nPts:"eventi",
   eTownL:"Scegli un comune del Veneto dall'elenco",readPdf:"Preparo la locandina…",fTownPH:"Inizia a scrivere…",
   relogin:"Per continuare entra di nuovo con l'email e la password del locale.",login:"Accedi",back:"Indietro",cancel:"Annulla",busy:"Un momento…",err:"Non è stato possibile salvare: riprova"},
@@ -40,6 +41,7 @@ var EV_TXT={
   send:"Send for approval",publish:"Publish now",sent:"Event sent! Everyone will see it as soon as Filòs approves it.",published:"Event published!",
   eTitle:"Type the title",eDate:"Choose today or a coming date",ePlace:"Type the place",eTown:"Type the town",eProv:"Choose the province",eLink:"The link must start with https://",eImg:"This poster can't be used: try another image or PDF",
  pubList:"Published events",noAcct:"To suggest events the venue needs an email and password: add them from this area.",
+  fKind:"Type of event",eKind:"Choose the type of event",
   map:"Map",list:"List",tap:"Tap a point to see the posters",here:"You are here",close:"Close",zoom:"Tap to zoom",nPts:"events",
   eTownL:"Choose a town in Veneto from the list",readPdf:"Preparing the poster…",fTownPH:"Start typing…",
   relogin:"To continue, sign in again with the venue's email and password.",login:"Sign in",back:"Back",cancel:"Cancel",busy:"Just a moment…",err:"Couldn't save: try again"},
@@ -54,10 +56,22 @@ var EV_TXT={
   send:"Enviar para aprobación",publish:"Publicar ya",sent:"¡Evento enviado! Lo verán todos en cuanto Filòs lo apruebe.",published:"¡Evento publicado!",
   eTitle:"Escribe el título",eDate:"Elige hoy o una fecha próxima",ePlace:"Escribe el lugar",eTown:"Escribe el municipio",eProv:"Elige la provincia",eLink:"El enlace debe empezar por https://",eImg:"Este cartel no se puede usar: prueba con otra imagen o PDF",
  pubList:"Eventos publicados",noAcct:"Para proponer eventos el local necesita email y contraseña: añádelos desde esta área.",
+  fKind:"Tipo de evento",eKind:"Elige el tipo de evento",
   map:"Mapa",list:"Lista",tap:"Toca un punto para ver los carteles",here:"Estás aquí",close:"Cerrar",zoom:"Toca para ampliar",nPts:"eventos",
   eTownL:"Elige un municipio del Véneto de la lista",readPdf:"Preparando el cartel…",fTownPH:"Empieza a escribir…",
   relogin:"Para continuar, entra otra vez con el email y la contraseña del local.",login:"Entrar",back:"Atrás",cancel:"Cancelar",busy:"Un momento…",err:"No se ha podido guardar: inténtalo de nuevo"}
 };
+// Tipi di evento: nome nelle tre lingue e colore fisso (fondo tenue + freccia più accesa)
+var EV_KINDS=[["concerto",{it:"Concerto",en:"Concert",es:"Concierto"},"#D2BFF4","#A98BE6"],
+ ["sagra",{it:"Sagra",en:"Food festival",es:"Fiesta gastronómica"},"#EDAD92","#DE8261"],
+ ["mercatino",{it:"Mercatino",en:"Market",es:"Mercadillo"},"#F7E394","#E9C94A"],
+ ["festa",{it:"Festa",en:"Party",es:"Fiesta"},"#F6C3D6","#E991B3"],
+ ["mostra",{it:"Mostra",en:"Exhibition",es:"Exposición"},"#C8DBF8","#97B8EE"],
+ ["teatro",{it:"Teatro",en:"Theatre",es:"Teatro"},"#BFE7D9","#7FCBB2"],
+ ["sport",{it:"Sport",en:"Sport",es:"Deporte"},"#E5EDA6","#C2CF78"],
+ ["altro",{it:"Evento",en:"Event",es:"Evento"},"#EBDFC6","#CDB98C"]];
+function evKind(k){for(var i=0;i<EV_KINDS.length;i++)if(EV_KINDS[i][0]===k)return EV_KINDS[i];return EV_KINDS[EV_KINDS.length-1];}
+function evKindName(k){var L=(typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";return evKind(k)[1][L];}
 function evT(k){var L=(typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";return (EV_TXT[L]&&EV_TXT[L][k])||EV_TXT.it[k]||k;}
 function evProvName(c){for(var i=0;i<EV_PROV.length;i++)if(EV_PROV[i][0]===c)return EV_PROV[i][1];return "";}
 function evNorm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2019`´]/g,"'").replace(/\s+/g," ").trim();}
@@ -69,17 +83,17 @@ function evComune(name){
 }
 function evToday(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function evAddDays(iso,n){var p=iso.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]+n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
-function evDateLabel(e){
+function evDateLabel(e,short){
  var t=evToday();if(e.d===t)return evT("today")+(e.h?" · "+e.h:"");if(e.d===evAddDays(t,1))return evT("tomorrow")+(e.h?" · "+e.h:"");
  var p=e.d.split("-");var loc=LANG==="en"?"en-GB":LANG==="es"?"es-ES":"it-IT";
- var s="";try{s=new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(loc,{weekday:"short",day:"numeric",month:"long"});}catch(x){s=p[2]+"/"+p[1];}
+ var s="";try{s=new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(loc,{weekday:"short",day:"numeric",month:short?"short":"long"}).replace(/\./g,"");}catch(x){s=p[2]+"/"+p[1];}
  return s.charAt(0).toUpperCase()+s.slice(1)+(e.h?" · "+e.h:"");
 }
 // Controlli sui dati (anche quelli che arrivano da Firebase)
 function evClean(id,e){
  if(!e||typeof e!=="object")return null;
  var o={id:id,t:String(e.t||"").slice(0,80),d:String(e.d||""),h:String(e.h||""),l:String(e.l||"").slice(0,80),c:String(e.c||"").slice(0,60),p:String(e.p||""),
-  x:String(e.x||"").slice(0,300),u:String(e.u||""),img:String(e.img||""),by:String(e.by||""),v:String(e.v||"")};
+  x:String(e.x||"").slice(0,300),u:String(e.u||""),img:String(e.img||""),by:String(e.by||""),v:String(e.v||""),k:evKind(String(e.k||""))[0]};
  var cm=evComune(o.c);if(cm){o.c=cm[0];o.p=cm[1];o.mx=cm[2];o.my=cm[3];}
  if(!o.t||!/^\d{4}-\d{2}-\d{2}$/.test(o.d)||!evProvName(o.p))return null;
  if(o.h&&!/^\d{2}:\d{2}$/.test(o.h))o.h="";
@@ -148,7 +162,22 @@ function evFillList(listBox){
  listBox.innerHTML="";
  var vp=evVenueProv(),list=evFiltered();
  if(!list.length){listBox.appendChild(div("ev-empty",evT("none")));return;}
- list.forEach(function(e){listBox.appendChild(evCard(e,vp));});
+ var st=div("ev-stack");listBox.appendChild(st);
+ list.forEach(function(e,i){st.appendChild(evRow(e,vp,i));});
+}
+// Scheda colorata dell'elenco: in grande il tipo, sotto paese e data; la freccia apre la scheda completa
+function evRow(e,vp,i){
+ var kd=evKind(e.k),row=document.createElement("button");row.type="button";row.className="ev-row";
+ row.style.setProperty("--kb",kd[2]);row.style.setProperty("--ka",kd[3]);row.style.zIndex=String(i+1);
+ var top=div("ev-row-top");top.appendChild(div("ev-row-k",evKindName(e.k)));
+ if(vp&&e.p===vp)top.appendChild(el("span","ev-row-near",evT("near")));
+ row.appendChild(top);
+ var bt=div("ev-row-bt"),pills=div("ev-row-pills");
+ pills.appendChild(el("span","ev-pill",e.c));pills.appendChild(el("span","ev-pill",evDateLabel(e,true)));
+ bt.appendChild(pills);bt.appendChild(div("ev-row-go"));row.appendChild(bt);
+ row.setAttribute("aria-label",evKindName(e.k)+" · "+e.t+" · "+e.c+" · "+evDateLabel(e));
+ row.onclick=function(){evDetail(e);};
+ return row;
 }
 // ── Mappa disegnata del Veneto ──
 var EV_PCOL={BL:"#CDE3F7",TV:"#FBD9C9",VE:"#C9EDE3",PD:"#FFE9A8",VI:"#E2D6F5",VR:"#F8C7C2",RO:"#D6EFC7"};
@@ -227,7 +256,7 @@ function evFillMap(box){
  ev.forEach(function(e){
   var b=document.createElement("button");b.type="button";b.className="ev-tile";
   if(e.img){var im=document.createElement("img");im.src=e.img;im.alt="";im.loading="lazy";b.appendChild(im);}
-  else{var ph=div("ev-tile-ph",e.t);ph.style.background=EV_PCOL[e.p]||"#FFE9A8";b.appendChild(ph);}
+  else{var ph=div("ev-tile-ph",e.t);ph.style.background=evKind(e.k)[2];b.appendChild(ph);}
   b.appendChild(div("ev-tile-d",evDateLabel(e)));b.appendChild(div("ev-tile-n",e.t));
   b.onclick=function(){evDetail(e);};row.appendChild(b);
  });
@@ -257,6 +286,7 @@ function evCard(e,vp,actions){
  var c=div("ev-card");
  if(e.img){var im=document.createElement("img");im.className="ev-img";im.alt="";im.src=e.img;im.loading="lazy";im.title=evT("zoom");im.onclick=function(){evFull(e.img);};c.appendChild(im);}
  var b=div("ev-body");c.appendChild(b);
+ var kp=el("span","ev-kind",evKindName(e.k));kp.style.background=evKind(e.k)[2];b.appendChild(kp);
  var top=div("ev-when");top.appendChild(el("span","",evDateLabel(e)));
  if(vp&&e.p===vp)top.appendChild(el("span","ev-near",evT("near")));
  b.appendChild(top);
@@ -329,6 +359,9 @@ function evRenderForm(){
  var w=div("ac-wrap ev-form");document.getElementById("root").appendChild(w);
  w.appendChild(div("ac-title",evT("formTitle")));
  if(!acctHas()){w.appendChild(div("ac-sub",evT("relogin")));return;}
+ var kSel=document.createElement("select");kSel.className="ac-in";
+ var ko=document.createElement("option");ko.value="";ko.textContent="—";kSel.appendChild(ko);
+ EV_KINDS.forEach(function(k){var o=document.createElement("option");o.value=k[0];o.textContent=evKindName(k[0]);kSel.appendChild(o);});
  var t=evInput("text","",80),d=evInput("date"),h=evInput("time"),l=evInput("text",evT("fPlacePH"),80),c=evInput("text",evT("fTownPH"),60),
   x=document.createElement("textarea"),u=evInput("url",evT("fLinkPH"),300);
  x.className="ac-in ev-ta";x.maxLength=300;x.rows=3;d.min=evToday();
@@ -349,7 +382,7 @@ function evRenderForm(){
   f.set(evT("readPdf"),true);pick.disabled=true;
   evShrink(fl,function(data){pick.disabled=false;if(!data){f.set(evT("eImg"));return;}f.set("");img=data;prev.src=data;prev.style.display="block";del.style.display="";});};
  var card=div("ac-card");
- [evField(evT("fTitle"),t),evField(evT("fDate"),d),evField(evT("fTime"),h),evField(evT("fPlace"),l),evField(evT("fTown"),c),evField(evT("fProv"),pShow),
+ [evField(evT("fKind"),kSel),evField(evT("fTitle"),t),evField(evT("fDate"),d),evField(evT("fTime"),h),evField(evT("fPlace"),l),evField(evT("fTown"),c),evField(evT("fProv"),pShow),
   evField(evT("fDesc"),x),evField(evT("fLink"),u),evField(evT("fImg"),imgBox)].forEach(function(fd){card.appendChild(fd);});
  w.appendChild(card);w.appendChild(dl);
  var msg=div("ac-msg");msg.setAttribute("role","alert");w.appendChild(msg);
@@ -359,7 +392,8 @@ function evRenderForm(){
  var busy=false;
  b.onclick=function(){
   if(busy)return;f.set("");
-  var e={t:t.value.trim(),d:d.value,h:h.value,l:l.value.trim(),c:c.value.trim(),x:x.value.trim(),u:u.value.trim()};
+  if(!kSel.value){f.set(evT("eKind"));return;}
+  var e={k:kSel.value,t:t.value.trim(),d:d.value,h:h.value,l:l.value.trim(),c:c.value.trim(),x:x.value.trim(),u:u.value.trim()};
   if(!e.t){f.set(evT("eTitle"));return;}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(e.d)||e.d<evToday()){f.set(evT("eDate"));return;}
   if(!e.l){f.set(evT("ePlace"));return;}
