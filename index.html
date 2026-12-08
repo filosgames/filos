@@ -1174,7 +1174,7 @@ try {
 <script src="data-veneto.js?v=1"></script>
 <script src="data-eventi.js?v=7"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
-<link rel="stylesheet" href="tema.css?v=24">
+<link rel="stylesheet" href="tema.css?v=25">
 <script src="tema.js?v=6"></script>
 <script>
 
@@ -4068,7 +4068,6 @@ document.getElementById("logoEl").addEventListener("click",function(){
  closeBtn.addEventListener('touchend', function(e){ e.preventDefault(); e.stopPropagation(); closeOverlay(); });
  var countIv = null;
 
- var coinPre=new Image();coinPre.src='moneta.png?v=1';
  // origin {x,y}: il rosa parte da quel punto e si allarga come una macchia fino a coprire tutto lo schermo
  function openOverlay(origin){
  phase = 'waiting';
@@ -4105,34 +4104,63 @@ document.getElementById("logoEl").addEventListener("click",function(){
  ov.classList.remove('active');
  }
 
+ // Sotto ogni dito compare una bolla cangiante, ognuna con i suoi colori.
+ // Muovendo il dito si allunga nella direzione del movimento e torna rotonda come una goccia di mercurio.
+ var BUB=[["#FF6F91","#FFC75F","#3FB8AF"],["#7C9CFF","#C77DFF","#5EE6C4"],["#FFB347","#FF5E78","#8E7CFF"],["#5ED3F3","#B8F35E","#FFE066"],["#FF8FB1","#9D7BFF","#62D2A2"],["#FFD166","#EF476F","#06D6A0"],["#A0E7E5","#FFAEBC","#B4F8C8"],["#F9A03F","#7F5AF0","#2CB67D"]];
+ var bubN=0;
  function createTouchEl(id, x, y, color){
- // Sotto ogni dito compare una moneta (niente animazioni)
- var el = document.createElement('img');
- el.src = 'moneta.png?v=1';el.alt='';el.draggable=false;el.className='cp-coin';
- el.style.cssText = 'position:absolute;width:96px;height:96px;left:' + x + 'px;top:' + y + 'px;'
- + 'transform:translate(-50%,-50%);pointer-events:none;-webkit-user-select:none;user-select:none;';
+ var pal=BUB[(bubN++)%BUB.length];
+ var el=document.createElement('div');el.className='cp-bubble';
+ el.style.setProperty('--a',pal[0]);el.style.setProperty('--b',pal[1]);el.style.setProperty('--c',pal[2]);
+ el.style.setProperty('--d',(-(Math.random()*6)).toFixed(2)+'s');
+ el.innerHTML='<i class="cp-bub-sw"></i><i class="cp-bub-hl"></i>';
+ el.style.left=x+'px';el.style.top=y+'px';
  ov.appendChild(el);
- touches[id] = { el:el, color:color, alive:true, x:x, y:y };
+ touches[id] = { el:el, color:color, alive:true, x:x, y:y, vx:0, vy:0, lt:performance.now(), sx:0, ang:0, raf:0 };
+ bubAnim(touches[id]);
+ }
+ // allungamento elastico: segue la velocità del dito e si smorza come una molla
+ function bubAnim(t){
+ function step(){
+  t.raf=0;if(!t.el||!t.el.parentNode||!t.alive)return;
+  var sp=Math.sqrt(t.vx*t.vx+t.vy*t.vy),target=Math.min(.5,sp*.6);
+  t.sx+=(target-t.sx)*.25;
+  if(sp>.02)t.ang=Math.atan2(t.vy,t.vx)*180/Math.PI;
+  t.vx*=.86;t.vy*=.86;
+  var a=t.ang.toFixed(1);
+  t.el.style.transform='translate(-50%,-50%) rotate('+a+'deg) scale('+(1+t.sx).toFixed(3)+','+(1-t.sx*.55).toFixed(3)+') rotate('+(-a)+'deg)';
+  if(t.sx>.002||sp>.01)t.raf=requestAnimationFrame(step);
+  else t.el.style.transform='translate(-50%,-50%)';
+ }
+ if(!t.raf)t.raf=requestAnimationFrame(step);
  }
 
  function moveTouch(id, x, y){
  var t = touches[id];
  if(!t || !t.alive) return;
+ var now=performance.now(),dt=Math.max(8,now-t.lt);
+ t.vx=t.vx*.5+((x-t.x)/dt)*.5;t.vy=t.vy*.5+((y-t.y)/dt)*.5;t.lt=now;
  t.x = x; t.y = y;
  t.el.style.left = x + 'px'; t.el.style.top = y + 'px';
+ bubAnim(t);
  }
 
  function destroyTouch(id){
  var t = touches[id];
  if(!t) return;
+ if(t.raf)cancelAnimationFrame(t.raf);
  if(t.el && t.el.parentNode) t.el.parentNode.removeChild(t.el);
  }
 
+ // chi viene eliminato: la bolla scoppia (si gonfia e svanisce)
  function removeCircle(id){
  var t = touches[id];
  if(!t || !t.alive) return;
  t.alive = false;
- destroyTouch(id);
+ if(t.raf)cancelAnimationFrame(t.raf);
+ var el=t.el;if(!el)return;
+ el.classList.add('pop');
+ setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},380);
  }
 
  function startCountdown(){
@@ -4177,6 +4205,7 @@ document.getElementById("logoEl").addEventListener("click",function(){
  phase = 'done';
  var t = touches[id];
  if(!t) return;
+ if(t.el)t.el.classList.add('win');
  msg.textContent = T("ui_paga_lui");
  msg.style.opacity = 1;
  setTimeout(function(){
