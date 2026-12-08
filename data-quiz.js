@@ -594,39 +594,62 @@ function pigPreload(){if(!_pigBrokenImg){_pigBrokenImg=new Image();_pigBrokenImg
 function pigDrop(pig){
  if(_pigBusy)return;_pigBusy=true;pigPreload();
  var img=pig.querySelector("img");var r=img.getBoundingClientRect();
- var landAt=null;
+ var landAt=null,parts=[];
  function open(){if(typeof openChiPaga==="function")openChiPaga(landAt);}
- // Animazione con transizioni CSS: funziona su tutti i telefoni (anche iPhone vecchi)
  var fly=document.createElement("img");fly.src=img.currentSrc||img.src;fly.alt="";
- fly.style.cssText="position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;z-index:9998;pointer-events:none;margin:0;will-change:transform;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);";
+ fly.style.cssText="position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;z-index:9998;pointer-events:none;margin:0;will-change:transform;transform-origin:50% 60%;";
  document.body.appendChild(fly);img.style.visibility="hidden";
  var vh=window.innerHeight||document.documentElement.clientHeight;
+ var vw=window.innerWidth||document.documentElement.clientWidth;
  var dy=Math.max(0,vh-r.bottom-14);
- function setT(el,t,tr){el.style.webkitTransition=tr;el.style.transition=tr;el.style.webkitTransform=t;el.style.transform=t;}
- function done(){try{fly.parentNode.removeChild(fly);}catch(e){}try{if(br)br.parentNode.removeChild(br);}catch(e){}img.style.visibility="";_pigBusy=false;}
- var br=null;
- // Quando tocca il fondo il maialino si rompe: al suo posto compare il maialino in pezzi
+ // cadendo diventa più grande, così si vede bene quando si rompe
+ var PIG_GROW=Math.min(2,Math.max(1.4,150/r.width));
+ var BW=r.width*1.35*PIG_GROW,BH=BW*((_pigBrokenImg&&_pigBrokenImg.naturalWidth)?_pigBrokenImg.naturalHeight/_pigBrokenImg.naturalWidth:0.47);
+ var BL=Math.max(14,Math.min(vw-BW-14,r.left+r.width/2-BW/2));
+ var tx=Math.round(BL+BW/2-(r.left+r.width/2));
+ var ty=Math.round(vh-14-r.top-r.height*0.6-r.height*0.4*PIG_GROW);
+ var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function done(){try{fly.parentNode.removeChild(fly);}catch(e){}parts.forEach(function(p){try{p.parentNode.removeChild(p);}catch(e){}});img.style.visibility="";_pigBusy=false;}
+ // Il maialino rotto, diviso in tre pezzi che si allontanano un po' quando tocca terra
  function smash(){
-  var w=r.width*1.35;var ratio=(_pigBrokenImg&&_pigBrokenImg.naturalWidth)?_pigBrokenImg.naturalHeight/_pigBrokenImg.naturalWidth:0.47;var h=w*ratio;
-  var cx=r.left+r.width/2;
-  br=document.createElement("img");br.src=PIG_BROKEN;br.alt="";br.className="pig-broken";
-  var vw=window.innerWidth||document.documentElement.clientWidth;var lx=Math.max(6,Math.min(vw-w-6,cx-w/2));
+  var w=BW,h=BH,lx=BL,top=vh-14-h,cx=BL+BW/2;
   landAt={x:cx,y:vh-14-h*0.4};
-  br.style.cssText="position:fixed;left:"+lx+"px;top:"+(vh-14-h)+"px;width:"+w+"px;height:"+h+"px;z-index:9998;pointer-events:none;margin:0;transform-origin:50% 100%;-webkit-transform:scale(1.06,.9);transform:scale(1.06,.9);";
-  document.body.appendChild(br);fly.style.visibility="hidden";
-  void br.offsetWidth;
-  setT(br,"scale(1,1)","transform .18s cubic-bezier(.3,1.6,.6,1)");
-  // Subito dopo la rottura si apre la schermata rosa
-  requestAnimationFrame(function(){setTimeout(function(){open();setTimeout(done,350);},60);});
+  // tagli lungo le crepe del disegno: sinistra, centro, destra
+  var cuts=[[0,30,-1],[30,63,0],[63,100,1]];
+  cuts.forEach(function(c){
+   var p=document.createElement("img");p.src=PIG_BROKEN;p.alt="";p.className="pig-broken";
+   p.style.cssText="position:fixed;left:"+lx+"px;top:"+top+"px;width:"+w+"px;height:"+h+"px;z-index:9998;pointer-events:none;margin:0;will-change:transform;transform-origin:"+((c[0]+c[1])/2)+"% 100%;clip-path:inset(0 "+(100-c[1])+"% 0 "+c[0]+"%);-webkit-clip-path:inset(0 "+(100-c[1])+"% 0 "+c[0]+"%);";
+   p._dir=c[2];document.body.appendChild(p);parts.push(p);
+  });
+  fly.style.visibility="hidden";
+  if(still||!parts[0].animate){setTimeout(function(){open();setTimeout(done,350);},500);return;}
+  parts.forEach(function(p){
+   var d=p._dir,mid=d===0;
+   p.animate([
+    {transform:"translate(0,0) scale(1.08,.86) rotate(0deg)"},
+    {transform:"translate("+(d*6)+"px,"+(mid?-14:-6)+"px) scale(1,1) rotate("+(d*5)+"deg)",offset:.35},
+    {transform:"translate("+(d*12)+"px,0) scale(1,1) rotate("+(d*9)+"deg)",offset:.7},
+    {transform:"translate("+(d*13)+"px,0) scale(1,1) rotate("+(d*8)+"deg)"}
+   ],{duration:520,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"});
+  });
+  // piccolo colpo dello schermo per sentire l'urto
+  var hdr=document.getElementById("root");
+  if(hdr&&hdr.animate)hdr.animate([{transform:"translateY(0)"},{transform:"translateY(5px)"},{transform:"translateY(-2px)"},{transform:"translateY(0)"}],{duration:260,easing:"ease-out"});
+  if(navigator.vibrate){try{navigator.vibrate(30);}catch(e){}}
+  // si lascia vedere il maialino rotto, poi si apre la schermata rosa
+  setTimeout(function(){open();setTimeout(done,400);},750);
  }
- void fly.offsetWidth;
- requestAnimationFrame(function(){
-  setT(fly,"translate3d(0,-16px,0) rotate(-6deg)","transform .16s ease-out");
-  setTimeout(function(){
-   setT(fly,"translate3d(0,"+dy+"px,0) rotate(4deg)","transform .6s cubic-bezier(.55,0,1,.6)");
-   setTimeout(smash,600);
-  },170);
- });
+ if(still||!fly.animate){
+  // telefoni senza animazioni (o con "riduci movimento"): si rompe subito
+  smash();return;
+ }
+ // 1) piccolo salto prima di cadere  2) caduta con la gravità, ruotando un po'
+ var fall=Math.round(Math.min(900,Math.max(560,Math.sqrt(dy)*30)));
+ var a1=fly.animate([{transform:"translate(0,0) rotate(0deg)"},{transform:"translate(0,-20px) rotate(-8deg)"}],{duration:220,easing:"cubic-bezier(.2,.7,.4,1)",fill:"forwards"});
+ a1.onfinish=function(){
+  var a2=fly.animate([{transform:"translate(0,-20px) rotate(-8deg)"},{transform:"translate("+tx+"px,"+ty+"px) rotate(10deg) scale("+PIG_GROW+")"}],{duration:fall,easing:"cubic-bezier(.5,0,.9,.55)",fill:"forwards"});
+  a2.onfinish=smash;
+ };
 }
 function renderHome(){
  clr();
