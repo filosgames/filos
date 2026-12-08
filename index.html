@@ -1174,7 +1174,7 @@ try {
 <script src="data-veneto.js?v=1"></script>
 <script src="data-eventi.js?v=7"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
-<link rel="stylesheet" href="tema.css?v=25">
+<link rel="stylesheet" href="tema.css?v=28">
 <script src="tema.js?v=6"></script>
 <script>
 
@@ -4106,14 +4106,14 @@ document.getElementById("logoEl").addEventListener("click",function(){
 
  // Sotto ogni dito compare una bolla cangiante, ognuna con i suoi colori.
  // Muovendo il dito si allunga nella direzione del movimento e torna rotonda come una goccia di mercurio.
- var BUB=[["#FF6F91","#FFC75F","#3FB8AF"],["#7C9CFF","#C77DFF","#5EE6C4"],["#FFB347","#FF5E78","#8E7CFF"],["#5ED3F3","#B8F35E","#FFE066"],["#FF8FB1","#9D7BFF","#62D2A2"],["#FFD166","#EF476F","#06D6A0"],["#A0E7E5","#FFAEBC","#B4F8C8"],["#F9A03F","#7F5AF0","#2CB67D"]];
+ var BUB=[["#FF8A00","#FF5E7E","#FFB27A"],["#3D7BFF","#9B6BFF","#8FD3FF"],["#18C27A","#F2CF3B","#A3E8BE"],["#8E5CFF","#FF6FB5","#C9AEFF"],["#00B3C2","#5E8BFF","#9BE5E0"],["#FF3D3D","#FF9F1C","#FFC2A1"],["#FF4FA3","#FF9E6E","#FFC6DE"],["#6CCB2E","#1FB8C0","#CDEF96"]];
  var bubN=0;
  function createTouchEl(id, x, y, color){
  var pal=BUB[(bubN++)%BUB.length];
  var el=document.createElement('div');el.className='cp-bubble';
  el.style.setProperty('--a',pal[0]);el.style.setProperty('--b',pal[1]);el.style.setProperty('--c',pal[2]);
  el.style.setProperty('--d',(-(Math.random()*6)).toFixed(2)+'s');
- el.innerHTML='<i class="cp-bub-sw"></i><i class="cp-bub-hl"></i>';
+ 
  el.style.left=x+'px';el.style.top=y+'px';
  ov.appendChild(el);
  touches[id] = { el:el, color:color, alive:true, x:x, y:y, vx:0, vy:0, lt:performance.now(), sx:0, ang:0, raf:0 };

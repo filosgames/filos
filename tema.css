@@ -333,3 +333,18 @@
 @keyframes cp-pop{0%{opacity:1;width:112px;height:112px}60%{opacity:.6;width:150px;height:150px}100%{opacity:0;width:170px;height:170px}}
 @keyframes cp-winp{0%,100%{width:112px;height:112px}50%{width:128px;height:128px}}
 @media (prefers-reduced-motion:reduce){.cp-bubble,.cp-bub-sw{animation:none!important;}}
+/* Chi paga: bolle morbide come un'aura (centro acceso, bordi sfumati) */
+.cp-bubble{width:150px;height:150px;background:radial-gradient(circle closest-side,var(--a) 0%,var(--a) 28%,var(--b) 58%,var(--c) 80%,rgba(255,255,255,0) 100%)!important;
+ box-shadow:none!important;overflow:visible;filter:blur(3px);animation:cp-in2 .4s cubic-bezier(.3,1.5,.5,1) both,cp-wob 5s ease-in-out var(--d,0s) infinite;}
+.cp-bubble.pop{animation:cp-pop2 .4s ease-out forwards;}
+.cp-bubble.win{animation:cp-wob 3s ease-in-out infinite,cp-winp2 1.4s ease-in-out infinite;}
+@keyframes cp-in2{from{width:30px;height:30px;opacity:0}to{width:150px;height:150px;opacity:1}}
+@keyframes cp-pop2{0%{opacity:1;width:150px;height:150px}100%{opacity:0;width:230px;height:230px}}
+@keyframes cp-winp2{0%,100%{width:150px;height:150px}50%{width:176px;height:176px}}
+.cp-bubble{width:170px;height:170px;filter:blur(9px);background:radial-gradient(circle closest-side,var(--a) 0%,color-mix(in srgb,var(--a) 70%,var(--b)) 22%,var(--b) 52%,color-mix(in srgb,var(--b) 45%,var(--c)) 72%,color-mix(in srgb,var(--c) 60%,transparent) 88%,rgba(255,255,255,0) 100%)!important;animation:cp-in3 .45s cubic-bezier(.3,1.4,.5,1) both,cp-wob 5s ease-in-out var(--d,0s) infinite;}
+.cp-bubble.pop{animation:cp-pop3 .45s ease-out forwards;}
+.cp-bubble.win{animation:cp-wob 3s ease-in-out infinite,cp-winp3 1.4s ease-in-out infinite;}
+@keyframes cp-in3{from{width:30px;height:30px;opacity:0}to{width:170px;height:170px;opacity:1}}
+@keyframes cp-pop3{0%{opacity:1;width:170px;height:170px}100%{opacity:0;width:260px;height:260px}}
+@keyframes cp-winp3{0%,100%{width:170px;height:170px}50%{width:200px;height:200px}}
+#chipaga-hint,#chipaga-msg{z-index:5;}#chipaga-close{z-index:6;}
