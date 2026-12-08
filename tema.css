@@ -366,3 +366,5 @@
 /* Chi paga: numeri pieni blu notte, sotto la scritta */
 #chipaga-count{color:#172038!important;text-shadow:none!important;font-size:min(48vw,220px)!important;top:calc(50% + 150px)!important;z-index:4!important;}
 #chipaga-count.on{opacity:1!important;}
+/* Mappa / Elenco su fondo sabbia (08/12/2026) */
+.ev-seg{background:#EDE6D6!important;box-shadow:none!important;}
