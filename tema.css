@@ -230,3 +230,8 @@
 .hv-b .home-sec .home-sec-t{text-align:center;}
 .home-duo .season-tag{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;}
 @media (max-width:400px){.home-duo .season-tag{font-size:10.5px;padding:3px 8px;}}
+/* Dentro le categorie: righe dei giochi senza bordo scuro, freccia come in home (08/12/2026) */
+.fl-theme .grow,.fl-theme .grow:hover,.fl-theme .grow:active,.fl-theme .grow:focus,.fl-theme .pick-pill,.fl-theme .pick-pill:hover{box-shadow:none!important;}
+.fl-theme .grow:focus-visible,.fl-theme .pick-pill:focus-visible{outline:3px solid #172038!important;outline-offset:2px;}
+.fl-theme .pick-pill{background:#fff!important;}
+.fl-theme .garr{font-size:0!important;background:var(--f-chip,#E9C94A) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172038' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
