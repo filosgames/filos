@@ -27,6 +27,7 @@ var EV_TXT={
   eTitle:"Scrivi il titolo",eDate:"Scegli una data di oggi o dei prossimi giorni",ePlace:"Scrivi il luogo",eTown:"Scrivi il comune",eProv:"Scegli la provincia",eLink:"Il link deve iniziare con https://",eImg:"Questa locandina non si può usare: prova con un'altra immagine o PDF",
  pubList:"Eventi pubblicati",noAcct:"Per proporre eventi il locale deve avere email e password: aggiungile da questa area.",
   formEdit:"Modifica evento",edit:"Modifica",saveEdit:"Salva le modifiche",sendEdit:"Invia la modifica",savedEdit:"Modifiche salvate!",sentEdit:"Modifica inviata! La vedranno tutti appena Filòs la approva.",editPending:"Modifica in attesa",isEdit:"Modifica di un evento già pubblicato",
+  cropT:"Sistema la locandina",cropH:"Trascina per spostarla, allarga con due dita (o usa il cursore) per ingrandirla",cropZ:"Ingrandimento",cropOk:"Usa questa",
   provOf:"Provincia di",fKind:"Tipo di evento",eKind:"Scegli il tipo di evento",
   map:"Mappa",list:"Elenco",tap:"Tocca un punto per vedere le locandine",here:"Sei qui",close:"Chiudi",zoom:"Tocca per ingrandire",nPts:"eventi",nPt1:"evento",
   eTownL:"Scegli un comune del Veneto dall'elenco",readPdf:"Preparo la locandina…",fTownPH:"Inizia a scrivere…",
@@ -43,6 +44,7 @@ var EV_TXT={
   eTitle:"Type the title",eDate:"Choose today or a coming date",ePlace:"Type the place",eTown:"Type the town",eProv:"Choose the province",eLink:"The link must start with https://",eImg:"This poster can't be used: try another image or PDF",
  pubList:"Published events",noAcct:"To suggest events the venue needs an email and password: add them from this area.",
   formEdit:"Edit event",edit:"Edit",saveEdit:"Save changes",sendEdit:"Send the change",savedEdit:"Changes saved!",sentEdit:"Change sent! Everyone will see it as soon as Filòs approves it.",editPending:"Change pending",isEdit:"Change to an event already published",
+  cropT:"Adjust the poster",cropH:"Drag to move it, pinch (or use the slider) to zoom",cropZ:"Zoom",cropOk:"Use this",
   provOf:"Province of",fKind:"Type of event",eKind:"Choose the type of event",
   map:"Map",list:"List",tap:"Tap a point to see the posters",here:"You are here",close:"Close",zoom:"Tap to zoom",nPts:"events",nPt1:"event",
   eTownL:"Choose a town in Veneto from the list",readPdf:"Preparing the poster…",fTownPH:"Start typing…",
@@ -59,6 +61,7 @@ var EV_TXT={
   eTitle:"Escribe el título",eDate:"Elige hoy o una fecha próxima",ePlace:"Escribe el lugar",eTown:"Escribe el municipio",eProv:"Elige la provincia",eLink:"El enlace debe empezar por https://",eImg:"Este cartel no se puede usar: prueba con otra imagen o PDF",
  pubList:"Eventos publicados",noAcct:"Para proponer eventos el local necesita email y contraseña: añádelos desde esta área.",
   formEdit:"Editar evento",edit:"Editar",saveEdit:"Guardar cambios",sendEdit:"Enviar el cambio",savedEdit:"¡Cambios guardados!",sentEdit:"¡Cambio enviado! Lo verán todos en cuanto Filòs lo apruebe.",editPending:"Cambio pendiente",isEdit:"Cambio de un evento ya publicado",
+  cropT:"Ajusta el cartel",cropH:"Arrastra para moverlo, separa dos dedos (o usa el control) para ampliarlo",cropZ:"Zoom",cropOk:"Usar este",
   provOf:"Provincia de",fKind:"Tipo de evento",eKind:"Elige el tipo de evento",
   map:"Mapa",list:"Lista",tap:"Toca un punto para ver los carteles",here:"Estás aquí",close:"Cerrar",zoom:"Toca para ampliar",nPts:"eventos",nPt1:"evento",
   eTownL:"Elige un municipio del Véneto de la lista",readPdf:"Preparando el cartel…",fTownPH:"Empieza a escribir…",
@@ -401,7 +404,9 @@ function evRenderForm(){
  imgBox.appendChild(prev);imgBox.appendChild(pick);imgBox.appendChild(del);imgBox.appendChild(file);
  file.onchange=function(){var fl=file.files&&file.files[0];if(!fl)return;file.value="";
   f.set(evT("readPdf"),true);pick.disabled=true;
-  evShrink(fl,function(data){pick.disabled=false;if(!data){f.set(evT("eImg"));return;}f.set("");img=data;prev.src=data;prev.style.display="block";del.style.display="";});};
+  // si carica la locandina e si ritaglia nel formato fisso 4:5 (si sposta e si ingrandisce col dito)
+  evLoadSrc(fl,function(src,sw,sh){pick.disabled=false;if(!src){f.set(evT("eImg"));return;}f.set("");
+   evCrop(src,sw,sh,function(data){if(!data)return;img=data;prev.src=data;prev.style.display="block";del.style.display="";});});};
  // in modifica: si parte dai dati dell'evento
  if(ED&&ED.e){var E=ED.e;kSel.value=evKind(E.k||"")[0]===E.k?E.k:"";t.value=E.t||"";d.value=E.d||"";h.value=E.h||"";l.value=E.l||"";c.value=E.c||"";
   x.value=E.x||"";u.value=E.u||"";var cm0=evComune(c.value);if(cm0){pShow.textContent=evProvName(cm0[1]);pShow.className="ev-provshow on";}
@@ -474,8 +479,8 @@ function evPdfLib(){
  });
  return EV_PDF;
 }
-function evShrink(fl,cb){
- var done=false,end=function(v){if(done)return;done=true;cb(v);};
+function evLoadSrc(fl,cb){
+ var done=false,end=function(a,w,h){if(done)return;done=true;cb(a,w,h);};
  var isPdf=fl.type==="application/pdf"||/\.pdf$/i.test(fl.name||"");
  if(isPdf){
   if(fl.size>25*1024*1024){end(null);return;}
@@ -483,19 +488,65 @@ function evShrink(fl,cb){
   rd0.onload=function(){
    evPdfLib().then(function(L){return L.getDocument({data:new Uint8Array(rd0.result),isEvalSupported:false}).promise;})
     .then(function(doc){return doc.getPage(1).then(function(pg){
-     var v1=pg.getViewport({scale:1}),sc=Math.min(3,1400/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:sc});
+     var v1=pg.getViewport({scale:1}),sc=Math.min(3,1800/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:sc});
      var cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
      var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);
-     return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){var out=evCanvasToJpeg(cv,cv.width,cv.height);try{doc.destroy();}catch(x){}return out;});
+     return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){try{doc.destroy();}catch(x){}return cv;});
     });})
-    .then(function(out){end(out);},function(){end(null);});
+    .then(function(cv){end(cv,cv.width,cv.height);},function(){end(null);});
   };
   rd0.readAsArrayBuffer(fl);return;
  }
  if(!/^image\//.test(fl.type||"")){end(null);return;}
  var rd=new FileReader();rd.onerror=function(){end(null);};
- rd.onload=function(){var im=new Image();im.onerror=function(){end(null);};im.onload=function(){end(evCanvasToJpeg(im,im.naturalWidth||im.width,im.naturalHeight||im.height));};im.src=rd.result;};
+ rd.onload=function(){var im=new Image();im.onerror=function(){end(null);};im.onload=function(){end(im,im.naturalWidth||im.width,im.naturalHeight||im.height);};im.src=rd.result;};
  rd.readAsDataURL(fl);
+}
+// Ritaglio guidato nel formato fisso delle locandine (4:5): si trascina e si ingrandisce (due dita o cursore)
+var EV_CROP_W=960,EV_CROP_H=1200;
+function evCrop(src,sw,sh,cb){
+ var ov=div("ev-crop"),root=document.getElementById("root");root.appendChild(ov);
+ ov.appendChild(div("ev-crop-t",evT("cropT")));
+ var fr=div("ev-crop-fr");ov.appendChild(fr);
+ var cv=document.createElement("canvas");cv.className="ev-crop-cv";fr.appendChild(cv);
+ ov.appendChild(div("ev-crop-h",evT("cropH")));
+ var zm=document.createElement("input");zm.type="range";zm.className="ev-crop-z";zm.min="0";zm.max="100";zm.value="0";zm.setAttribute("aria-label",evT("cropZ"));ov.appendChild(zm);
+ var bt=div("ev-crop-b");ov.appendChild(bt);
+ var no=document.createElement("button");no.type="button";no.className="ebtn out";no.textContent=evT("cancel");
+ var ok=document.createElement("button");ok.type="button";ok.className="ebtn";ok.textContent=evT("cropOk");
+ bt.appendChild(no);bt.appendChild(ok);
+ var FW=0,FH=0,minS=1,sc=1,ox=0,oy=0,dpr=Math.min(2,window.devicePixelRatio||1);
+ function layout(){
+  FW=Math.min(fr.parentNode.clientWidth-40,380);FH=Math.round(FW*1.25);
+  fr.style.width=FW+"px";fr.style.height=FH+"px";cv.width=Math.round(FW*dpr);cv.height=Math.round(FH*dpr);cv.style.width=FW+"px";cv.style.height=FH+"px";
+  minS=Math.max(FW/sw,FH/sh);if(sc<minS)sc=minS;clamp();draw();
+ }
+ function clamp(){var w=sw*sc,h=sh*sc;ox=Math.min(0,Math.max(FW-w,ox));oy=Math.min(0,Math.max(FH-h,oy));}
+ function draw(){var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle="#fff";c.fillRect(0,0,FW,FH);c.drawImage(src,ox,oy,sw*sc,sh*sc);}
+ function zoomTo(ns,cx,cy){ns=Math.max(minS,Math.min(minS*4,ns));var k=ns/sc;ox=cx-(cx-ox)*k;oy=cy-(cy-oy)*k;sc=ns;clamp();draw();zm.value=String(Math.round((Math.log(sc/minS)/Math.log(4))*100));}
+ // posizione iniziale: centrata e a riempire
+ sc=0;layout();sc=minS;ox=(FW-sw*sc)/2;oy=(FH-sh*sc)/2;clamp();draw();
+ var pts={},lastD=0,lastC=null;
+ function cen(){var a=Object.keys(pts).map(function(k){return pts[k];});var x=0,y=0;a.forEach(function(p){x+=p.x;y+=p.y;});return {x:x/a.length,y:y/a.length,n:a.length,a:a};}
+ function rel(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+ cv.addEventListener("pointerdown",function(e){pts[e.pointerId]=rel(e);try{cv.setPointerCapture(e.pointerId);}catch(x){}var c=cen();lastC=c;lastD=c.n>1?Math.hypot(c.a[0].x-c.a[1].x,c.a[0].y-c.a[1].y):0;e.preventDefault();});
+ cv.addEventListener("pointermove",function(e){if(!pts[e.pointerId])return;pts[e.pointerId]=rel(e);var c=cen();
+  if(lastC&&lastC.n===c.n){ox+=c.x-lastC.x;oy+=c.y-lastC.y;clamp();
+   if(c.n>1){var d=Math.hypot(c.a[0].x-c.a[1].x,c.a[0].y-c.a[1].y);if(lastD>0)zoomTo(sc*d/lastD,c.x,c.y);lastD=d;}else draw();}
+  lastC=c;});
+ function up(e){delete pts[e.pointerId];var c=cen();lastC=c.n?c:null;lastD=c.n>1?Math.hypot(c.a[0].x-c.a[1].x,c.a[0].y-c.a[1].y):0;}
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+ cv.addEventListener("wheel",function(e){e.preventDefault();var p=rel(e);zoomTo(sc*(e.deltaY<0?1.08:1/1.08),p.x,p.y);},{passive:false});
+ zm.addEventListener("input",function(){zoomTo(minS*Math.pow(4,(+zm.value)/100),FW/2,FH/2);});
+ function close(){ov.remove();window.removeEventListener("resize",layout);}
+ window.addEventListener("resize",layout);
+ no.onclick=function(){close();cb(null);};
+ ok.onclick=function(){
+  var out=document.createElement("canvas");out.width=EV_CROP_W;out.height=EV_CROP_H;var k=EV_CROP_W/FW,c=out.getContext("2d");
+  c.fillStyle="#fff";c.fillRect(0,0,out.width,out.height);c.drawImage(src,ox*k,oy*k,sw*sc*k,sh*sc*k);
+  var q=.82,d=out.toDataURL("image/jpeg",q);while(d.length>EV_IMG_MAX&&q>.4){q-=.08;d=out.toDataURL("image/jpeg",q);}
+  close();cb(d.length<=EV_IMG_MAX?d:null);
+ };
 }
 // Filòs: eventi pubblicati, con «Togli»
 function evRenderPublished(){

@@ -411,3 +411,20 @@
 .ev-desc{font-size:16px!important;line-height:1.5!important;color:#2B3350!important;margin-top:4px;}
 .ev-cta{display:block;text-align:center;text-decoration:none;margin-top:6px;width:100%;}
 .ev-when,.ev-where{display:none;}
+/* Locandine in formato fisso 4:5 (08/12/2026) */
+.ev-imgw{aspect-ratio:4/5;width:100%;}
+.ev-imgw .ev-img,.ev-sheet .ev-imgw .ev-img{width:100%;height:100%;max-height:none!important;object-fit:contain!important;}
+.ev-tile{flex-basis:160px!important;}
+.ev-tile img,.ev-tile-ph{width:160px!important;height:200px!important;}
+.ev-prev{width:200px;max-width:100%;aspect-ratio:4/5;height:auto!important;max-height:none!important;object-fit:cover!important;border-radius:14px!important;}
+/* Ritaglio della locandina */
+.ev-crop{position:fixed;inset:0;z-index:950;background:rgba(10,14,26,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));}
+.ev-crop-t{color:#fff;font-size:22px;font-weight:800;letter-spacing:-.3px;}
+.ev-crop-fr{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 12px 40px rgba(0,0,0,.4);background:#fff;}
+.ev-crop-cv{display:block;touch-action:none;cursor:grab;}
+.ev-crop-cv:active{cursor:grabbing;}
+.ev-crop-h{color:rgba(255,255,255,.75);font-size:14px;text-align:center;max-width:340px;line-height:1.4;}
+.ev-crop-z{width:min(320px,80vw);accent-color:#FFBE00;}
+.ev-crop-b{display:flex;gap:12px;}
+.ev-crop-b .ebtn{min-width:130px;}
+.ev-crop{background:#10141F!important;}.ev-crop-z{accent-color:#FFBE00!important;}
