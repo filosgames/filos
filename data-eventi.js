@@ -26,6 +26,7 @@ var EV_TXT={
   send:"Invia per l'approvazione",publish:"Pubblica subito",sent:"Evento inviato! Lo vedranno tutti appena Filòs lo approva.",published:"Evento pubblicato!",
   eTitle:"Scrivi il titolo",eDate:"Scegli una data di oggi o dei prossimi giorni",ePlace:"Scrivi il luogo",eTown:"Scrivi il comune",eProv:"Scegli la provincia",eLink:"Il link deve iniziare con https://",eImg:"Questa locandina non si può usare: prova con un'altra immagine o PDF",
  pubList:"Eventi pubblicati",noAcct:"Per proporre eventi il locale deve avere email e password: aggiungile da questa area.",
+  formEdit:"Modifica evento",edit:"Modifica",saveEdit:"Salva le modifiche",sendEdit:"Invia la modifica",savedEdit:"Modifiche salvate!",sentEdit:"Modifica inviata! La vedranno tutti appena Filòs la approva.",editPending:"Modifica in attesa",isEdit:"Modifica di un evento già pubblicato",
   fKind:"Tipo di evento",eKind:"Scegli il tipo di evento",
   map:"Mappa",list:"Elenco",tap:"Tocca un punto per vedere le locandine",here:"Sei qui",close:"Chiudi",zoom:"Tocca per ingrandire",nPts:"eventi",nPt1:"evento",
   eTownL:"Scegli un comune del Veneto dall'elenco",readPdf:"Preparo la locandina…",fTownPH:"Inizia a scrivere…",
@@ -41,6 +42,7 @@ var EV_TXT={
   send:"Send for approval",publish:"Publish now",sent:"Event sent! Everyone will see it as soon as Filòs approves it.",published:"Event published!",
   eTitle:"Type the title",eDate:"Choose today or a coming date",ePlace:"Type the place",eTown:"Type the town",eProv:"Choose the province",eLink:"The link must start with https://",eImg:"This poster can't be used: try another image or PDF",
  pubList:"Published events",noAcct:"To suggest events the venue needs an email and password: add them from this area.",
+  formEdit:"Edit event",edit:"Edit",saveEdit:"Save changes",sendEdit:"Send the change",savedEdit:"Changes saved!",sentEdit:"Change sent! Everyone will see it as soon as Filòs approves it.",editPending:"Change pending",isEdit:"Change to an event already published",
   fKind:"Type of event",eKind:"Choose the type of event",
   map:"Map",list:"List",tap:"Tap a point to see the posters",here:"You are here",close:"Close",zoom:"Tap to zoom",nPts:"events",nPt1:"event",
   eTownL:"Choose a town in Veneto from the list",readPdf:"Preparing the poster…",fTownPH:"Start typing…",
@@ -56,6 +58,7 @@ var EV_TXT={
   send:"Enviar para aprobación",publish:"Publicar ya",sent:"¡Evento enviado! Lo verán todos en cuanto Filòs lo apruebe.",published:"¡Evento publicado!",
   eTitle:"Escribe el título",eDate:"Elige hoy o una fecha próxima",ePlace:"Escribe el lugar",eTown:"Escribe el municipio",eProv:"Elige la provincia",eLink:"El enlace debe empezar por https://",eImg:"Este cartel no se puede usar: prueba con otra imagen o PDF",
  pubList:"Eventos publicados",noAcct:"Para proponer eventos el local necesita email y contraseña: añádelos desde esta área.",
+  formEdit:"Editar evento",edit:"Editar",saveEdit:"Guardar cambios",sendEdit:"Enviar el cambio",savedEdit:"¡Cambios guardados!",sentEdit:"¡Cambio enviado! Lo verán todos en cuanto Filòs lo apruebe.",editPending:"Cambio pendiente",isEdit:"Cambio de un evento ya publicado",
   fKind:"Tipo de evento",eKind:"Elige el tipo de evento",
   map:"Mapa",list:"Lista",tap:"Toca un punto para ver los carteles",here:"Estás aquí",close:"Cerrar",zoom:"Toca para ampliar",nPts:"eventos",nPt1:"evento",
   eTownL:"Elige un municipio del Véneto de la lista",readPdf:"Preparando el cartel…",fTownPH:"Empieza a escribir…",
@@ -301,7 +304,8 @@ function evCard(e,vp,actions){
  return c;
 }
 // Parte per i gestori (e per Filòs): sta nell'area privata del locale, scheda «Eventi»
-function evBack(){S.evMode="list";S.screen="analytics";S.settingsTab="eventi";render();window.scrollTo(0,0);}
+function evEdit(id,raw,src){S.evEdit={id:id,e:raw,src:src};evGoMode("form");}
+function evBack(){S.evEdit=null;S.evMode="list";S.screen="analytics";S.settingsTab="eventi";render();window.scrollTo(0,0);}
 function evGoMode(m){S.evMode=m;S.screen="eventi";render();window.scrollTo(0,0);}
 function evRenderMgr(box){
  box.appendChild(div("ev-mgr-t",evT("screen")));
@@ -314,7 +318,7 @@ function evRenderMgr(box){
   box.appendChild(lg);return;
  }
  var go=document.createElement("button");go.type="button";go.className="ebtn ev-go";go.textContent=evT("propose");
- go.onclick=function(){S.evDraft=null;evGoMode("form");};box.appendChild(go);
+ go.onclick=function(){S.evDraft=null;S.evEdit=null;evGoMode("form");};box.appendChild(go);
  // provincia del locale (profilo)
  var v=getPubCode();
  if(v){
@@ -345,10 +349,12 @@ function evRenderMgr(box){
     var row=div("ev-mine-row");mine.appendChild(row);
     var pub=null;
     var p=acctFetch(ACCT_CFG.db+"/filos_ev/"+encodeURIComponent(id)+".json",{method:"GET"}).catch(function(){return null;})
-     .then(function(x){if(x){pub=x;return null;}return acctDb("GET","filos_evp/"+id,s.idToken).catch(function(){return null;});});
+     .then(function(x){pub=x||null;return acctDb("GET","filos_evp/"+id,s.idToken).catch(function(){return null;});});
     p.then(function(e){
-     var st=pub?evT("approved"):(e?evT("pending"):evT("refused"));var src=pub||e;
-     row.appendChild(el("span","ev-mine-n",(src&&src.t)||id));row.appendChild(el("span","ev-mine-s"+(pub?" ok":(e?"":" no")),st));
+     var st=e?(pub?evT("editPending"):evT("pending")):(pub?evT("approved"):evT("refused"));var src=e||pub;
+     var tx=div("ev-mine-tx");tx.appendChild(el("span","ev-mine-n",(src&&src.t)||id));tx.appendChild(el("span","ev-mine-s"+(e?"":(pub?" ok":" no")),st));row.appendChild(tx);
+     if(src){var mb=document.createElement("button");mb.type="button";mb.className="ev-small";mb.textContent=evT("edit");
+      mb.onclick=function(){evEdit(id,src,e?"evp":"ev");};row.appendChild(mb);}
     });
    });
   });
@@ -360,7 +366,8 @@ function evInput(type,ph,max){var i=document.createElement("input");i.type=type;
 function evRenderForm(){
  clr();addBackArrow(evBack);
  var w=div("ac-wrap ev-form");document.getElementById("root").appendChild(w);
- w.appendChild(div("ac-title",evT("formTitle")));
+ var ED=S.evEdit||null;
+ w.appendChild(div("ac-title",ED?evT("formEdit"):evT("formTitle")));
  if(!acctHas()){w.appendChild(div("ac-sub",evT("relogin")));return;}
  var kSel=document.createElement("select");kSel.className="ac-in";
  var ko=document.createElement("option");ko.value="";ko.textContent="—";kSel.appendChild(ko);
@@ -384,6 +391,10 @@ function evRenderForm(){
  file.onchange=function(){var fl=file.files&&file.files[0];if(!fl)return;file.value="";
   f.set(evT("readPdf"),true);pick.disabled=true;
   evShrink(fl,function(data){pick.disabled=false;if(!data){f.set(evT("eImg"));return;}f.set("");img=data;prev.src=data;prev.style.display="block";del.style.display="";});};
+ // in modifica: si parte dai dati dell'evento
+ if(ED&&ED.e){var E=ED.e;kSel.value=evKind(E.k||"")[0]===E.k?E.k:"";t.value=E.t||"";d.value=E.d||"";h.value=E.h||"";l.value=E.l||"";c.value=E.c||"";
+  x.value=E.x||"";u.value=E.u||"";var cm0=evComune(c.value);if(cm0){pShow.textContent=evProvName(cm0[1]);pShow.className="ev-provshow on";}
+  if(E.img&&/^data:image\//.test(E.img)){img=E.img;prev.src=img;prev.style.display="block";del.style.display="";}}
  var card=div("ac-card");
  [evField(evT("fKind"),kSel),evField(evT("fTitle"),t),evField(evT("fDate"),d),evField(evT("fTime"),h),evField(evT("fPlace"),l),evField(evT("fTown"),c),evField(evT("fProv"),pShow),
   evField(evT("fDesc"),x),evField(evT("fLink"),u),evField(evT("fImg"),imgBox)].forEach(function(fd){card.appendChild(fd);});
@@ -391,7 +402,7 @@ function evRenderForm(){
  var msg=div("ac-msg");msg.setAttribute("role","alert");w.appendChild(msg);
  var f={set:function(s,ok){msg.textContent=s||"";msg.className="ac-msg"+(ok?" ok":"");}};
  var sup=!!S.evSuper;
- var b=document.createElement("button");b.type="button";b.className="ebtn ac-go";b.textContent=sup?evT("publish"):evT("send");w.appendChild(b);
+ var b=document.createElement("button");b.type="button";b.className="ebtn ac-go";b.textContent=ED?(sup?evT("saveEdit"):evT("sendEdit")):(sup?evT("publish"):evT("send"));w.appendChild(b);
  var busy=false;
  b.onclick=function(){
   if(busy)return;f.set("");
@@ -405,13 +416,20 @@ function evRenderForm(){
   if(e.u&&!/^https:\/\/[^\s"'<>]+$/.test(e.u)){f.set(evT("eLink"));return;}
   if(!e.h)delete e.h;if(!e.x)delete e.x;if(!e.u)delete e.u;if(img)e.img=img;
   busy=true;b.disabled=true;var old=b.textContent;b.textContent=evT("busy");
-  var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  var id=ED?ED.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   acctToken().then(function(s){
-   e.by=s.localId;e.v=getPubCode()||"";e.at=Date.now();
-   if(sup)return acctDb("PUT","filos_ev/"+id,s.idToken,e);
+   e.at=Date.now();
+   if(sup){
+    // Filòs: la modifica vale subito; l'evento resta di chi l'ha proposto
+    e.by=(ED&&ED.e&&ED.e.by)||s.localId;e.v=(ED&&ED.e&&ED.e.v)||getPubCode()||"";
+    if(ED&&ED.src==="evp"){if(ED.e.ed)e.ed=true;return acctDb("PUT","filos_evp/"+id,s.idToken,e);}
+    return acctDb("PUT","filos_ev/"+id,s.idToken,e);
+   }
+   // gestore: la modifica (anche di un evento già pubblicato) passa dall'approvazione
+   e.by=s.localId;e.v=getPubCode()||"";if(ED&&(ED.src==="ev"||ED.e.ed))e.ed=true;
    return acctDb("PUT","filos_evp/"+id,s.idToken,e).then(function(){return acctDb("PUT","filos_evu/"+s.localId+"/"+id,s.idToken,true);});
   }).then(function(){
-   f.set(sup?evT("published"):evT("sent"),true);b.textContent=old;
+   f.set(ED?(sup?evT("savedEdit"):evT("sentEdit")):(sup?evT("published"):evT("sent")),true);b.textContent=old;
    setTimeout(evBack,1600);
   },function(err){
    busy=false;b.disabled=false;b.textContent=old;
@@ -478,7 +496,9 @@ function evRenderPublished(){
   S.evCache=obj||{};S.evCacheAt=Date.now();box.innerHTML="";
   var list=evList(S.evCache);if(!list.length){box.appendChild(div("ev-empty","—"));return;}
   list.forEach(function(e){
-   var act=div("ev-act"),rm=document.createElement("button");rm.type="button";rm.className="ev-small danger";rm.textContent=evT("remove");act.appendChild(rm);
+   var act=div("ev-act"),rm=document.createElement("button");rm.type="button";rm.className="ev-small danger";rm.textContent=evT("remove");
+   var md=document.createElement("button");md.type="button";md.className="ev-small";md.textContent=evT("edit");md.onclick=function(){evEdit(e.id,S.evCache[e.id],"ev");};
+   act.appendChild(md);act.appendChild(rm);
    var card=evCard(e,"",act);box.appendChild(card);
    rm.onclick=function(){if(!confirmSafe(evT("removeQ")))return;rm.disabled=true;
     acctToken().then(function(s){return acctDb("DELETE","filos_ev/"+e.id,s.idToken);}).then(function(){delete S.evCache[e.id];card.remove();},function(){rm.disabled=false;alert(evT("err"));});};
@@ -499,9 +519,11 @@ function evRenderApprove(){
     var act=div("ev-act");
     var ok=document.createElement("button");ok.type="button";ok.className="ev-small ok";ok.textContent=evT("approve");
     var no=document.createElement("button");no.type="button";no.className="ev-small danger";no.textContent=evT("refuse");
-    act.appendChild(ok);act.appendChild(no);
+    var md=document.createElement("button");md.type="button";md.className="ev-small";md.textContent=evT("edit");md.onclick=function(){evEdit(id,obj[id],"evp");};
+    act.appendChild(ok);act.appendChild(md);act.appendChild(no);
     var card=evCard(e,"",act);box.appendChild(card);
-    ok.onclick=function(){var raw=obj[id];ok.disabled=no.disabled=true;
+    if(obj[id]&&obj[id].ed){var bd=card.querySelector(".ev-body");if(bd)bd.insertBefore(div("ev-editnote",evT("isEdit")),bd.firstChild);}
+    ok.onclick=function(){var raw=JSON.parse(JSON.stringify(obj[id]));delete raw.ed;ok.disabled=no.disabled=true;
      acctDb("PUT","filos_ev/"+id,s.idToken,raw).then(function(){return acctDb("DELETE","filos_evp/"+id,s.idToken);}).then(function(){card.remove();},function(){ok.disabled=no.disabled=false;alert(evT("err"));});};
     no.onclick=function(){if(!confirmSafe(evT("refuseQ")))return;ok.disabled=no.disabled=true;
      acctDb("DELETE","filos_evp/"+id,s.idToken).then(function(){card.remove();},function(){ok.disabled=no.disabled=false;alert(evT("err"));});};
