@@ -235,3 +235,12 @@
 .fl-theme .grow:focus-visible,.fl-theme .pick-pill:focus-visible{outline:3px solid #172038!important;outline-offset:2px;}
 .fl-theme .pick-pill{background:#fff!important;}
 .fl-theme .garr{font-size:0!important;background:var(--f-chip,#E9C94A) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172038' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
+/* ── Niente contorni blu notte in tutta l'app (08/12/2026). Restano solo i segni di «selezionato» ── */
+.fl-theme .grow,.fl-theme .cb,.fl-theme .pick-pill,.fl-theme .dcard,.fl-theme .pc-card,.fl-theme .pc-prev,
+.fl-theme .cb:hover,.fl-theme .cb:active,.fl-theme .cb:focus,
+.season-cb,.ac-card,.ev-chip,.ev-card,.ev-seg,.ev-mapframe,.ev-pan,.ev-tile img,.ev-tile-ph,.ev-x{box-shadow:none!important;}
+.ev-sheet .ev-card{box-shadow:0 12px 40px rgba(0,0,0,.25)!important;}
+.ev-mapframe{background:#fff!important;}
+.fl-theme .ebtn,.fl-theme .pc-next,.fl-theme .codice-cta,.fl-theme .quiz-reveal-btn{border:none!important;}
+.fl-theme .ebtn.out{background:#fff!important;}
+.hv-c .home-duo>.season-cb::before{border-right:none!important;}
