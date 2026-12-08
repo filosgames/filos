@@ -1050,3 +1050,23 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 .season-img{width:110px;height:auto;max-height:110px;object-fit:contain;flex-shrink:0;}
 .season-go{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:#172038 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat;align-self:flex-end;}
 @media (min-width:700px){.season-cb{min-height:132px;}.season-name{font-size:34px;}}
+
+/* 38. AREA DEL LOCALE: accesso con email e password */
+.ac-wrap{max-width:440px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.ac-ic{width:60px;height:60px;border-radius:18px;background:#172038;display:flex;align-items:center;justify-content:center;}
+.ac-title{font-size:24px;font-weight:800;color:#172038;letter-spacing:-.4px;text-align:center;}
+.ac-sub{font-size:15px;line-height:1.45;color:#4B5470;text-align:center;max-width:340px;margin-top:-6px;}
+.ac-card{width:100%;background:#fff;border-radius:20px;box-shadow:0 0 0 1.5px #172038;overflow:hidden;margin-top:6px;}
+.ac-field{display:flex;flex-direction:column;gap:5px;padding:13px 16px;border-bottom:1px solid #EEE8DA;}
+.ac-field:last-child{border-bottom:none;}
+.ac-lbl{font-size:12px;font-weight:800;color:#4B5470;}
+.ac-in{border:none;outline:none;background:transparent;font:inherit;font-size:17px;color:#172038;width:100%;padding:2px 0;min-height:28px;}
+.ac-in::placeholder{color:#A3A7B5;}
+.ac-hint{font-size:12px;color:#7A7F8E;line-height:1.35;}
+.ac-msg{min-height:18px;font-size:14px;font-weight:700;color:#C93B2E;text-align:center;max-width:360px;}
+.ac-msg.ok{color:#2F8A57;}
+.ac-go{width:100%;max-width:360px;}
+.ac-link{background:none;border:none;padding:8px 6px;font:inherit;font-size:15px;font-weight:700;color:#172038;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.ac-bar{max-width:640px;margin:8px auto 4px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #EEE8DA;font-size:14px;color:#4B5470;}
+.ac-bar-t{overflow-wrap:anywhere;font-weight:600;}
+.ac-bar-b{background:none;border:none;font:inherit;font-size:14px;font-weight:800;color:#C93B2E;cursor:pointer;padding:4px 0;}
