@@ -98,8 +98,6 @@
 /* ── Schede dei giochi ── */
 .fl-theme .dcard,.fl-theme .quiz-card,.fl-theme .starter-card{background:#fff!important;border:none!important;border-radius:32px!important;box-shadow:var(--f-shadow)!important;animation:fl-rise .45s var(--fl-ease) both;overflow:hidden;}
 .fl-theme .dhdr,.fl-theme .quiz-card-hdr,.fl-theme .starter-card-hdr{border-radius:32px 32px 0 0!important;position:relative;overflow:hidden;}
-.fl-theme .dhdr::after{content:"";position:absolute;right:-34px;top:-38px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.22);pointer-events:none;}
-.fl-theme .dhdr::before{content:"";position:absolute;right:46px;bottom:-56px;width:110px;height:110px;border-radius:44% 56% 52% 48%;background:rgba(255,255,255,.16);pointer-events:none;}
 .fl-theme .dhdr>*{position:relative;z-index:1;}
 .fl-theme .dhdr .dtitle,.fl-theme .dtitle{font-size:clamp(30px,8.4vw,40px)!important;color:#151515!important;}
 .fl-theme .dbadge{background:rgba(255,255,255,.6)!important;color:#151515!important;border-radius:999px!important;font-weight:700!important;padding:5px 12px!important;}

@@ -4283,28 +4283,19 @@ function renderChiPaga(){
 
 function renderQuantoVale(){
  clr();
- addBackArrow(function(){fbLeaveRoom();goBackToGames();});
  qvRefreshLang();
- var wrap=div("qv-wrap");
+ var c=flCard(function(){fbLeaveRoom();goBackToGames();});
+ var wrap=c.body,_qvRl=null;
  var q=S.qvQuestions[S.qvRound];
  var players=S.qvDistanza?S.qvPlayers:qvPlaying();var allPl=S.qvPlayers;
-
- // Round indicator
- wrap.appendChild(div("qv-round",qvRoundLabel()));
- if(S.qvTb&&S.qvRound>=S.qvTb.f){var _tw=div("");_tw.style.textAlign="center";_tw.appendChild(div("rl-tb",T("rlTbBetween").replace("{n}",rlNames(S.qvTb.p,null))));wrap.appendChild(_tw);}
-
- // Scores
- var maxScore=Math.max.apply(null,allPl.map(function(p){return S.qvScores[p];}));
- var scoresDiv=div("qv-scores");
- allPl.forEach(function(p){
- var chip=div("qv-score-chip"+(S.qvScores[p]===maxScore&&maxScore>0?" leader":""));
- chip.textContent=p+": "+S.qvScores[p];
- scoresDiv.appendChild(chip);
- });
- wrap.appendChild(scoresDiv);
-
- // Question
- wrap.appendChild(div("qv-question",q.q));
+ // Turno locale: la parte alta prende il colore di chi risponde
+ var _qvTurn=S.qvPhase==="answer"&&!S.qvDistanza&&Object.keys(S.qvAnswers||{}).length<players.length;
+ if(_qvTurn){
+  var _cp=players[S.qvCurrentPlayerIdx],_ci=allPl.indexOf(_cp);if(_ci<0)_ci=S.qvCurrentPlayerIdx;
+  flTurnHead(c,{game:T("qvTitle"),round:qvRoundLabel(),player:_cp,players:players,idx:S.qvCurrentPlayerIdx,color:_ci});
+ } else flHead(c,T("qvTitle"),qvRoundLabel());
+ if(S.qvTb&&S.qvRound>=S.qvTb.f)wrap.appendChild(div("rl-tb",T("rlTbBetween").replace("{n}",rlNames(S.qvTb.p,null))));
+ flQuestion(wrap,null,q.q);
 
  if(S.qvPhase==="answer"){
  if(S.qvDistanza && fbIsHost && !S.qvHostAnswered){
@@ -4433,11 +4424,16 @@ function renderQuantoVale(){
  var alreadyAnswered=Object.keys(S.qvAnswers).length;
 
  if(alreadyAnswered<players.length){
- // Show whose turn it is
- var turnDiv=div("dado-turn");turnDiv.textContent=(S.qvDistanza&&!fbIsHost)?T("qvYourAnswer")+S.qvMyName+"):":T("qvPassTablet")+currentPlayer;wrap.appendChild(turnDiv);
+ if(S.qvDistanza&&!fbIsHost){var turnDiv=div("dado-turn");turnDiv.textContent=T("qvYourAnswer")+S.qvMyName+"):";wrap.appendChild(turnDiv);}
+ var _qvLoc=LANG==="en"?"en-US":LANG==="es"?"es-ES":"it-IT";
+ _qvRl=flRuler({min:q.min,max:q.max,step:Math.max(1,Math.round((q.max-q.min)/200)),px:6,minor:2,label:20,
+  value:Math.round((q.min+q.max)/2),aria:q.q,fmt:flNum,fmtStep:function(v){return flNum(v,1e6);}});
+ if(q.unit)_qvRl.extra.appendChild(div("ag-unit",q.unit));
+ wrap.appendChild(_qvRl.el);
+ var slider={get value(){return _qvRl.get();}};
  // Timer automatico 40 secondi
- var timerDiv=div("");timerDiv.id="qv-timer";timerDiv.style.cssText="text-align:center;font-size:13px;color:#aaa;margin-bottom:8px;";
- timerDiv.textContent=T("ui_risposta_automatica_tra_40s");wrap.appendChild(timerDiv);
+ var timerDiv=div("ag-timer");timerDiv.id="qv-timer";
+ timerDiv.textContent=T("ui_risposta_automatica_tra_40s");
  if(window._qvAutoTimer)clearTimeout(window._qvAutoTimer);
  var _qvSecondi=40;
  if(window._qvCountdownInterval)clearInterval(window._qvCountdownInterval);
@@ -4452,48 +4448,23 @@ function renderQuantoVale(){
   clearInterval(window._qvCountdownInterval);
   window._qvCountdownInterval=null;
   window._qvAutoTimer=null;
-  // A distanza: invia la risposta del cursore come se avessi confermato
+  // A distanza: invia la risposta del righello come se avessi confermato
   if(S.qvDistanza&&!fbIsHost){var cb=document.getElementById("qv-confirm");if(cb)cb.click();return;}
-  // Registra risposta del giocatore corrente con il valore attuale dello slider
-  var sliderEl=document.querySelector(".qv-slider");
-  var autoVal=sliderEl?parseInt(sliderEl.value):Math.round((q.min+q.max)/2);
-  S.qvAnswers[currentPlayer]=autoVal;
+  if(!document.getElementById("qv-timer"))return;
+  // Registra la risposta del giocatore corrente con il valore attuale del righello
+  _qvRl.stop();
+  S.qvAnswers[currentPlayer]=_qvRl.get();
   S.qvCurrentPlayerIdx++;
   if(S.qvCurrentPlayerIdx>=players.length){
-   // Calcola vincitore round
    var _q2=S.qvQuestions[S.qvRound];
    qvScoreRound(_q2,players);
    S.qvPhase="reveal";
   }
-  render();
+  render();window.scrollTo(0,0);
  },40000);
 
- // Slider
- var sliderWrap=div("qv-slider-wrap");
- var valDisp=div("qv-slider-val");
- var midVal=Math.round((q.min+q.max)/2);
- var currentVal=midVal;
- valDisp.textContent=currentVal.toLocaleString(LANG==="en"?"en-US":LANG==="es"?"es-ES":"it-IT");
- sliderWrap.appendChild(valDisp);
- var unitEl=el("span","qv-slider-unit",q.unit);sliderWrap.appendChild(unitEl);
-
- var slider=document.createElement("input");
- slider.type="range";slider.className="qv-slider";
- slider.min=q.min;slider.max=q.max;
- slider.step=Math.max(1,Math.round((q.max-q.min)/200));
- slider.value=midVal;
- slider.oninput=function(){
- currentVal=parseInt(this.value);
- valDisp.textContent=currentVal.toLocaleString(LANG==="en"?"en-US":LANG==="es"?"es-ES":"it-IT");
- };
- sliderWrap.appendChild(slider);
-
- var labels=div("qv-slider-labels");
- labels.innerHTML="<span>"+q.min.toLocaleString(LANG==="en"?"en-US":LANG==="es"?"es-ES":"it-IT")+"</span><span>"+q.max.toLocaleString(LANG==="en"?"en-US":LANG==="es"?"es-ES":"it-IT")+"</span>";
- sliderWrap.appendChild(labels);
- wrap.appendChild(sliderWrap);
-
- var _qvConfirmBtn=btn("ebtn",T("qvConfirm"),function(){
+var _qvConfirmBtn=btn("ebtn ag-go",T("qvConfirm"),function(){
+ _qvRl.stop();
  if(window._qvAutoTimer){clearTimeout(window._qvAutoTimer);window._qvAutoTimer=null;}
  if(window._qvCountdownInterval){clearInterval(window._qvCountdownInterval);window._qvCountdownInterval=null;}
  var ansVal=parseInt(slider.value);
@@ -4531,14 +4502,16 @@ function renderQuantoVale(){
  });
  }
  }
- render();
+ render();window.scrollTo(0,0);
  });
  _qvConfirmBtn.id="qv-confirm";
  wrap.appendChild(_qvConfirmBtn);
+ if(!S.qvDistanza)flNext(wrap,players[S.qvCurrentPlayerIdx+1]);
+ wrap.appendChild(timerDiv);
  }
 
  // Show confirmed players
- if(alreadyAnswered>0){
+ if(alreadyAnswered>0&&S.qvDistanza){
  var answeredDiv=div("qv-players-answers");
  players.forEach(function(p){
  if(S.qvAnswers[p]!==undefined){
@@ -4554,47 +4527,33 @@ function renderQuantoVale(){
  } // end else local
 
  } else if(S.qvPhase==="reveal"){
- // Show all answers and correct value
- var revealBox=div("qv-reveal-box");
- revealBox.appendChild(el("div","qv-reveal-label",T("qvCorrectAnswer")));
- revealBox.appendChild(el("div","qv-reveal-answer",q.risposta.toLocaleString(LANG==="en"?"en-US":LANG==="es"?"es-ES":"it-IT")+" "+q.unit));
- revealBox.appendChild(el("div","qv-reveal-curiosita",q.curiosita));
- wrap.appendChild(revealBox);
-
+ var _qvL=LANG==="en"?"en-US":LANG==="es"?"es-ES":"it-IT";
+ flAnswerBox(wrap,T("qvCorrectAnswer"),flNum(q.risposta)+(q.unit?" "+q.unit:""),q.curiosita);
  // Usa il vincitore già calcolato (evita doppio incremento)
  var roundWinners=Array.isArray(S.qvRoundWinner)?S.qvRoundWinner:(S.qvRoundWinner?[S.qvRoundWinner]:[]);
-
- // Show all answers
- var answersDiv=div("qv-players-answers");
- players.forEach(function(p){
- var diff=Math.abs(S.qvAnswers[p]-q.risposta);
- var isW=roundWinners.indexOf(p)>=0;var row=div("qv-player-answer"+(isW?" winner":""));
- var nameEl=div("qv-answer-name");nameEl.textContent=p+(isW?" +1":"");row.appendChild(nameEl);
- var valEl=div("qv-answer-val");
- valEl.textContent=S.qvAnswers[p].toLocaleString(LANG==="en"?"en-US":LANG==="es"?"es-ES":"it-IT")+" ("+T("ui_scarto")+" "+diff.toLocaleString(LANG==="en"?"en-US":LANG==="es"?"es-ES":"it-IT")+")";
- row.appendChild(valEl);
- answersDiv.appendChild(row);
- });
- wrap.appendChild(answersDiv);
+ flRankRows(wrap,players.filter(function(p){return S.qvAnswers[p]!==undefined;}).map(function(p){
+  var diff=Math.abs(S.qvAnswers[p]-q.risposta);
+  return {name:p,diff:diff,win:roundWinners.indexOf(p)>=0,val:flNum(S.qvAnswers[p])+" ("+T("ui_scarto")+" "+flNum(diff)+")"};
+ }).sort(function(a,b){return a.diff-b.diff;}));
+ flScores(wrap,T("ui_punteggi_totali"),allPl.slice().sort(function(a,b){return (S.qvScores[b]||0)-(S.qvScores[a]||0);}).map(function(p){return [p,S.qvScores[p]||0];}));
 
  // A distanza solo chi ha creato la stanza fa avanzare il gioco: gli altri aspettano la domanda successiva
  if(S.qvDistanza&&!fbIsHost){
   if(window._qvNextTimer){clearTimeout(window._qvNextTimer);window._qvNextTimer=null;}
   if(window._qvNextInterval){clearInterval(window._qvNextInterval);window._qvNextInterval=null;}
-  var _wt=div("");_wt.style.cssText="text-align:center;font-size:14px;color:var(--muted);margin:10px 0;";
-  _wt.textContent=T("ui_attesa_host_domanda");wrap.appendChild(_wt);
-  document.getElementById("root").appendChild(wrap);
+  wrap.appendChild(div("fl-note",T("ui_attesa_host_domanda")));
+  document.getElementById("root").appendChild(c.panel);
   return;
  }
  // Next round or end
  var isLast=(S.qvRound>=S.qvTotalRounds-1);
  // Timer automatico 40s
- var _ntDiv=div("");_ntDiv.id="qv-next-timer";_ntDiv.style.cssText="text-align:center;font-size:12px;color:#aaa;margin-bottom:6px;";
- var _ntSec=40;_ntDiv.textContent=T("ui_avanzamento_automatico_tra")+_ntSec+"s";wrap.appendChild(_ntDiv);
+ var _ntDiv=div("ag-timer");_ntDiv.id="qv-next-timer";
+ var _ntSec=40;_ntDiv.textContent=T("ui_avanzamento_automatico_tra")+_ntSec+"s";
  if(window._qvNextInterval)clearInterval(window._qvNextInterval);
  if(window._qvNextTimer)clearTimeout(window._qvNextTimer);
  window._qvNextInterval=setInterval(function(){_ntSec--;var te=document.getElementById("qv-next-timer");if(te)te.textContent=T("ui_avanzamento_automatico_tra")+_ntSec+"s";if(_ntSec<=0)clearInterval(window._qvNextInterval);},1000);
- var _ntBtn=btn("ebtn",isLast?T("qvFinalScore"):T("qvNextQuestion"),function(){
+ var _ntBtn=btn("ebtn ag-go",isLast?T("qvFinalScore"):T("qvNextQuestion"),function(){
  if(window._qvNextTimer){clearTimeout(window._qvNextTimer);window._qvNextTimer=null;}
  if(window._qvNextInterval){clearInterval(window._qvNextInterval);window._qvNextInterval=null;}
  if(isLast){
@@ -4621,9 +4580,10 @@ function renderQuantoVale(){
  // Also clear previous answers on Firebase
  fbRemove(fbRef(fbDB,'rooms/'+fbRoomCode+'/qv_answers'));
  }
- render();
+ render();window.scrollTo(0,0);
  });
  wrap.appendChild(_ntBtn);
+ wrap.appendChild(_ntDiv);
  window._qvNextTimer=setTimeout(function(){
   clearInterval(window._qvNextInterval);window._qvNextInterval=null;
   window._qvNextTimer=null;
@@ -4631,7 +4591,8 @@ function renderQuantoVale(){
  },40000);
  }
 
- document.getElementById("root").appendChild(wrap);
+ document.getElementById("root").appendChild(c.panel);
+ if(_qvRl)_qvRl.start();
 }
 
 function renderQvEnd(){
@@ -4724,103 +4685,200 @@ function agStartTb(top){
  S.agRound=S.agTb.f;S.agAnswers={};S.agCurrentPlayerIdx=0;S.agPhase="answer";S.agCurrentSlider=undefined;
  S.screen="annogiusto";return true;
 }
+// ===== Stile "a turni": comune a tutti i giochi in cui il telefono passa di mano =====
+var FL_TURN_COLS=["#FFBE00","#FF6FA0","#3FC57A","#8F7CFF","#38BDF8","#FF7043","#22C3B4","#E5487F"];
+function flTurnS(){
+ var L=(typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";
+ return {it:{turn:"Tocca a {n}",hide:"Gli altri non guardano!",next:"Poi tocca a",drag:"Trascina il righello a destra o a sinistra"},
+  en:{turn:"{n}'s turn",hide:"No peeking, everyone else!",next:"Next up:",drag:"Drag the ruler left or right"},
+  es:{turn:"Le toca a {n}",hide:"¡Los demás no miran!",next:"Después le toca a",drag:"Arrastra la regla a la derecha o a la izquierda"}}[L];
+}
+// Carta del gioco: intestazione nel colore della categoria, corpo bianco
+function flCard(onBack){
+ var cat=getCatById(S.cat);
+ var bg=(typeof CAT_PASTEL!=="undefined"&&CAT_PASTEL&&CAT_PASTEL[S.cat])?CAT_PASTEL[S.cat]:(cat?cat.bg:"#FFBE00");
+ var panel=div("panel");
+ var card=div("dcard");panel.appendChild(card);
+ var hdr=div("dhdr");hdr.style.background=bg;card.appendChild(hdr);
+ var top=div("dhdr-top");hdr.appendChild(top);
+ top.appendChild(btn("card-nav-btn back",T("backToGames"),onBack||goBackToGames));
+ top.appendChild(btn("card-nav-btn",T("exitBtn"),goHome));
+ var body=div("dbody ag-body");card.appendChild(body);
+ return {panel:panel,card:card,hdr:hdr,body:body};
+}
+// Intestazione normale: nome del gioco e domanda n/N
+function flHead(c,title,sub){
+ c.hdr.appendChild(div("intesa-title",title));
+ if(sub)c.hdr.appendChild(div("intesa-desc",flSentence(sub)));
+}
+// Numeri leggibili: fino a 9.999.999 con i puntini, oltre in parole ("38.000 miliardi", "38 trillion", "38 billones")
+function flNum(v,lim){
+ var L=(typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";
+ var loc=L==="en"?"en-US":L==="es"?"es-ES":"it-IT",a=Math.abs(v);
+ if(a<(lim||1e7))return v.toLocaleString(loc,{useGrouping:"always"});
+ var U={it:[[1e9,"miliardo","miliardi"],[1e6,"milione","milioni"]],
+  en:[[1e12,"trillion","trillion"],[1e9,"billion","billion"],[1e6,"million","million"]],
+  es:[[1e12,"billón","billones"],[1e9,"mil millones","mil millones"],[1e6,"millón","millones"]]}[L];
+ for(var i=0;i<U.length;i++){if(a>=U[i][0]){var n=Math.round(v/U[i][0]*100)/100;
+  return n.toLocaleString(loc,{useGrouping:"always",maximumFractionDigits:2})+" "+(Math.abs(n)===1?U[i][1]:U[i][2]);}}
+ return v.toLocaleString(loc,{useGrouping:"always"});
+}
+// "QUANTO VALE?" -> "Quanto vale?" (anche con ¿ e ¡ davanti); i testi già scritti normalmente restano come sono
+function flSentence(t){
+ t=String(t||"");if(t!==t.toUpperCase())return t;
+ t=t.toLowerCase();var m=t.match(/[a-zà-ÿ]/);
+ return m?t.slice(0,m.index)+m[0].toUpperCase()+t.slice(m.index+1):t;
+}
+// Intestazione del turno: colore del giocatore, "Tocca a NOME", pallini dei giocatori
+// o: {game, round, player, players (chi gioca questo turno), idx, color (indice colore)}
+function flTurnHead(c,o){
+ var tS=flTurnS();
+ c.hdr.style.background=FL_TURN_COLS[(o.color||0)%FL_TURN_COLS.length];c.hdr.classList.add("ag-hdr");
+ var meta=div("ag-meta");meta.appendChild(el("span","",flSentence(o.game)+(o.round?" · "+flSentence(o.round):"")));
+ var pl=o.players||[];
+ if(pl.length>1){var dots=div("ag-dots");pl.forEach(function(p,i){dots.appendChild(div("ag-dot"+(i<o.idx?" done":(i===o.idx?" on":""))));});meta.appendChild(dots);}
+ c.hdr.appendChild(meta);
+ c.hdr.appendChild(div("ag-who",tS.turn.replace("{n}",o.player)));
+ if(pl.length>1&&o.hide!==false)c.hdr.appendChild(div("ag-hide",tS.hide));
+}
+// Domanda in evidenza (etichetta piccola + testo grande)
+function flQuestion(body,label,text){
+ var qb=div("ag-q");
+ if(label)qb.appendChild(div("ag-q-lbl",label));
+ var qt=div("ag-q-txt");qt.textContent=text;qb.appendChild(qt);
+ body.appendChild(qb);return qb;
+}
+function flNext(body,name){if(name)body.appendChild(div("ag-next",flTurnS().next+" "+name));}
+// Righello da trascinare sotto una lancetta fissa, con slancio e bottoni di precisione.
+// o: {min,max,step,value,px (pixel per passo),minor (passi tra le tacche),label (passi tra i numeri),fmt,bands:[[da,a,colore]],aria,onChange(v)}
+function flRuler(o){
+ var step=o.step||1,PX=o.px||1.2,min=o.min,max=o.max;
+ var fmt=o.fmt||function(v){return String(v);};
+ var pick=div("ag-pick");
+ var yearDisp=div("ag-year");pick.appendChild(yearDisp);
+ var extra=div("ag-extra");pick.appendChild(extra);
+ var ruler=div("ag-ruler");ruler.tabIndex=0;ruler.setAttribute("role","slider");
+ ruler.setAttribute("aria-label",o.aria||"");ruler.setAttribute("aria-valuemin",min);ruler.setAttribute("aria-valuemax",max);
+ var strip=div("ag-strip");strip.style.width=Math.round((max-min)/step*PX)+"px";
+ if(o.bands){
+  var bands=div("ag-bands");
+  o.bands.forEach(function(e){var bd=div("ag-band");bd.style.left=Math.round((e[0]-min)/step*PX)+"px";bd.style.width=Math.round((e[1]-e[0])/step*PX)+"px";bd.style.background=e[2];bands.appendChild(bd);});
+  strip.appendChild(bands);
+ } else ruler.classList.add("no-bands");
+ var ticks=div("ag-ticks");
+ var gap=(o.minor||10)*PX;
+ ticks.style.backgroundImage="repeating-linear-gradient(90deg,#CDD2D8 0 2px,transparent 2px "+gap.toFixed(2)+"px)";
+ var lab=(o.label||100)*step,first=Math.ceil(min/lab)*lab;
+ for(var y=first;y<=max;y+=lab){var tk=div("ag-tk",fmt(y));tk.style.left=Math.round((y-min)/step*PX)+"px";ticks.appendChild(tk);}
+ strip.appendChild(ticks);
+ ruler.appendChild(strip);ruler.appendChild(div("ag-needle"));
+ pick.appendChild(ruler);
+ pick.appendChild(div("ag-hint",flTurnS().drag));
+ var cur=o.value;
+ var place=function(v,bump){
+  v=min+Math.round((v-min)/step)*step;v=Math.max(min,Math.min(max,v));cur=v;
+  var w=ruler.clientWidth||320;
+  strip.style.transform="translateX("+(w/2-(v-min)/step*PX).toFixed(1)+"px)";
+  var t=fmt(v);
+  if(yearDisp.textContent!==t){yearDisp.textContent=t;yearDisp.style.fontSize=t.length>14?"28px":t.length>10?"34px":"";if(bump){yearDisp.classList.remove("bump");void yearDisp.offsetWidth;yearDisp.classList.add("bump");}}
+  ruler.setAttribute("aria-valuenow",v);ruler.setAttribute("aria-valuetext",t);
+  if(o.onChange)o.onChange(v);
+ };
+ var drag=null,anim=null;
+ var stop=function(){if(anim){cancelAnimationFrame(anim);anim=null;}};
+ // posizione "continua" durante il trascinamento, così i passi grandi non bloccano il movimento
+ ruler.addEventListener("pointerdown",function(e){stop();drag={x:e.clientX,v:cur,lx:e.clientX,lt:e.timeStamp,vel:0};try{ruler.setPointerCapture(e.pointerId);}catch(_){}ruler.classList.add("grab");});
+ ruler.addEventListener("pointermove",function(e){if(!drag)return;var dt=Math.max(1,e.timeStamp-drag.lt);drag.vel=0.8*drag.vel+0.2*((e.clientX-drag.lx)/dt);drag.lx=e.clientX;drag.lt=e.timeStamp;place(drag.v-(e.clientX-drag.x)/PX*step,false);});
+ var endDrag=function(e){if(!drag)return;var vel=(e&&e.timeStamp-drag.lt>80)?0:drag.vel;drag=null;ruler.classList.remove("grab");
+  if(Math.abs(vel)<0.15)return;var last=null,pos=cur;
+  var go=function(ts){if(last===null)last=ts;var dt=ts-last;last=ts;pos-=vel*dt/PX*step;place(pos,false);vel*=Math.pow(0.9965,dt);if(Math.abs(vel)>0.02&&cur>min&&cur<max)anim=requestAnimationFrame(go);else anim=null;};
+  anim=requestAnimationFrame(go);};
+ ruler.addEventListener("pointerup",endDrag);ruler.addEventListener("pointercancel",endDrag);
+ ruler.addEventListener("keydown",function(e){var d={ArrowLeft:-1,ArrowRight:1,PageDown:-10,PageUp:10}[e.key];if(d){e.preventDefault();stop();place(cur+d*step,true);}});
+ var fine=div("ag-fine");
+ [-10,-1,1,10].forEach(function(dv){
+  var fb=document.createElement("button");fb.type="button";fb.className="ag-step";
+  var amt=Math.abs(dv)*step;
+  fb.textContent=(dv>0?"+":"−")+(o.fmtStep?o.fmtStep(amt):String(amt));if(fb.textContent.replace(/ .*/,"").length>6)fb.classList.add("long");
+  fb.onclick=function(){stop();place(cur+dv*step,true);};
+  fine.appendChild(fb);
+ });
+ pick.appendChild(fine);
+ // posizione iniziale quando la carta è nella pagina (serve la larghezza)
+ var start=function(){place(cur,false);setTimeout(function(){place(cur,false);},0);if(window.ResizeObserver){new ResizeObserver(function(){place(cur,false);}).observe(ruler);}};
+ return {el:pick,extra:extra,get:function(){return cur;},set:function(v){place(v,true);},stop:stop,start:start};
+}
+
+// Risposta giusta, classifica del turno e punteggi: uguale in tutti i giochi a turni
+function flAnswerBox(body,label,value,note){
+ var b=div("fl-ans");b.appendChild(div("fl-ans-lbl",flSentence(label)));b.appendChild(div("fl-ans-val",value));
+ if(note)b.appendChild(div("fl-ans-note",note));body.appendChild(b);return b;
+}
+function flRankRows(body,rows){
+ var w=div("fl-rows");
+ rows.forEach(function(r){var row=div("fl-row"+(r.win?" win":""));row.appendChild(el("span","fl-row-name",r.name+(r.win?" +1":"")));row.appendChild(el("span","fl-row-val",r.val));w.appendChild(row);});
+ body.appendChild(w);return w;
+}
+function flScores(body,label,list){
+ var w=div("fl-scores");w.appendChild(div("fl-scores-lbl",label));
+ list.forEach(function(it){var r=div("fl-score");r.appendChild(el("span","",it[0]));r.appendChild(el("span","",it[1]+" pt"));w.appendChild(r);});
+ body.appendChild(w);return w;
+}
+
 function renderAnnoGiusto(){
  clr();
  if(S.agQIdx&&S.agQIdx.length)S.agQuestions=S.agQIdx.map(function(k){return agData()[k];});
- var cat=getCatById(S.cat);
- var bg=(CAT_PASTEL&&CAT_PASTEL[S.cat])?CAT_PASTEL[S.cat]:cat.bg;
- var wrap=div("panel");
- var card=div("dcard");wrap.appendChild(card);
- var hdr=div("dhdr");hdr.style.background=bg;card.appendChild(hdr);
- var top=div("dhdr-top");hdr.appendChild(top);
- top.appendChild(btn("card-nav-btn back",T("backToGames"),goBackToGames));
- top.appendChild(btn("card-nav-btn",T("exitBtn"),goHome));
- hdr.appendChild(div("intesa-title",T("ui_anno_giusto")));
+ var c=flCard(goBackToGames);var body=c.body;
  var _agTb=S.agTb&&S.agRound>=S.agTb.f;
- hdr.appendChild(div("intesa-desc",_agTb?T("rlTbRound").replace("{n}",S.agRound-S.agTb.f+1).replace("{t}",RL_TB_LOCAL):T("ui_round")+(S.agRound+1)+" / "+(S.agMain||S.agTotalRounds)));
- var body=div("dbody");card.appendChild(body);
- body.style.cssText="display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px 16px;";
+ var _roundTxt=_agTb?T("rlTbRound").replace("{n}",S.agRound-S.agTb.f+1).replace("{t}",RL_TB_LOCAL):T("ui_round")+(S.agRound+1)+" / "+(S.agMain||S.agTotalRounds);
+ var _agL=(typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";
+ var _agS={it:{q:"In che anno?",eras:["Antichità","Medioevo","Età moderna","Età contemporanea"]},
+  en:{q:"What year?",eras:["Antiquity","Middle Ages","Early modern age","Modern age"]},
+  es:{q:"¿En qué año?",eras:["Edad Antigua","Edad Media","Edad Moderna","Edad Contemporánea"]}}[_agL];
+ var _ans=S.agPhase==="answer";
+ var _pl=agPlaying(),curPlayer=_pl[S.agCurrentPlayerIdx];
+ if(_ans){
+  var _ci=(S.agPlayers||[]).indexOf(curPlayer);if(_ci<0)_ci=S.agCurrentPlayerIdx;
+  flTurnHead(c,{game:T("ui_anno_giusto"),round:_roundTxt,player:curPlayer,players:_pl,idx:S.agCurrentPlayerIdx,color:_ci});
+ } else flHead(c,T("ui_anno_giusto"),_roundTxt);
  var q=S.agQuestions[S.agRound];
  if(_agTb)body.appendChild(div("rl-tb",T("rlTbBetween").replace("{n}",rlNames(S.agTb.p,null))));
- // Domanda
- var qbox=div("");
- qbox.style.cssText="background:var(--surface2,#f5f5f5);border-radius:16px;padding:20px;text-align:center;width:100%;max-width:340px;";
- var qtext=div("");qtext.style.cssText="font-size:18px;font-weight:700;line-height:1.3;";qtext.textContent=q.q;
- qbox.appendChild(qtext);
- body.appendChild(qbox);
- if(S.agPhase==="answer"){
-  var curPlayer=agPlaying()[S.agCurrentPlayerIdx];
-  var turnLbl=div("");
-  turnLbl.style.cssText="font-size:15px;color:var(--muted,#888);text-align:center;";
-  turnLbl.textContent=T("ui_turno_di")+curPlayer;
-  body.appendChild(turnLbl);
-  // Slider anno
-  var sliderVal=S.agCurrentSlider!==undefined?S.agCurrentSlider:1000;
-  var sliderWrap=div("");
-  sliderWrap.style.cssText="width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:8px;";
-  var yearDisp=div("");
-  yearDisp.style.cssText="font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--dark);";
-  yearDisp.textContent=agYear(sliderVal);
-  sliderWrap.appendChild(yearDisp);
-  var slider=document.createElement("input");
-  slider.type="range";slider.min=-3000;slider.max=new Date().getFullYear();slider.value=sliderVal;
-  slider.style.cssText="width:100%;accent-color:"+bg+";height:6px;";
-  slider.oninput=function(){
-   S.agCurrentSlider=parseInt(this.value);
-   var v=parseInt(this.value);
-   yearDisp.textContent=agYear(v);
-  };
-  sliderWrap.appendChild(slider);
-  // Regolazione fine dell'anno
-  var fine=div("");fine.style.cssText="display:flex;gap:8px;width:100%;";
-  [-10,-1,1,10].forEach(function(dv){
-   var fb=btn("ebtn out",(dv>0?"+":"\u2212")+Math.abs(dv),function(){
-    var nv=Math.max(-3000,Math.min(new Date().getFullYear(),(S.agCurrentSlider!==undefined?S.agCurrentSlider:1000)+dv));
-    S.agCurrentSlider=nv;slider.value=nv;yearDisp.textContent=agYear(nv);
-   });
-   fb.style.cssText="flex:1;padding:10px 0;min-height:44px;font-size:16px;";
-   fine.appendChild(fb);
-  });
-  sliderWrap.appendChild(fine);
-  var rangeRow=div("");
-  rangeRow.style.cssText="display:flex;justify-content:space-between;width:100%;font-size:12px;color:var(--muted,#999);";
-  rangeRow.appendChild(el("span","",agYear(-3000)));
-  rangeRow.appendChild(el("span","",String(new Date().getFullYear())));
-  sliderWrap.appendChild(rangeRow);
-  body.appendChild(sliderWrap);
-  var confirmBtn=btn("ebtn",T("ui_conferma_risposta"),function(){
+ flQuestion(body,_agS.q,q.q);
+ var card=c.panel;
+ if(_ans){
+  // Righello della storia con le epoche colorate
+  var AG_MIN=-3000,AG_MAX=new Date().getFullYear();
+  var ERAS=[[AG_MIN,476,"#F3E3C3"],[476,1492,"#E8D9F5"],[1492,1789,"#D6ECDF"],[1789,AG_MAX,"#FFE7A3"]];
+  var eraChip=div("ag-era");
+  var rl=flRuler({min:AG_MIN,max:AG_MAX,step:1,px:1.2,minor:10,label:100,fmt:agYear,bands:ERAS,aria:_agS.q,
+   value:S.agCurrentSlider!==undefined?S.agCurrentSlider:1000,
+   onChange:function(v){S.agCurrentSlider=v;
+    for(var ei=0;ei<ERAS.length;ei++){if(v<ERAS[ei][1]||ei===ERAS.length-1){if(eraChip.textContent!==_agS.eras[ei]){eraChip.textContent=_agS.eras[ei];eraChip.style.background=ERAS[ei][2];}break;}}}});
+  rl.extra.appendChild(eraChip);
+  body.appendChild(rl.el);
+  var confirmBtn=btn("ebtn ag-go",T("ui_conferma_risposta"),function(){
+   rl.stop();
    if(!S.agAnswers)S.agAnswers={};
-   var v=S.agCurrentSlider!==undefined?S.agCurrentSlider:1000;
-   S.agAnswers[curPlayer]=v;
+   S.agAnswers[curPlayer]=rl.get();
    S.agCurrentSlider=undefined;
    S.agCurrentPlayerIdx++;
    if(S.agCurrentPlayerIdx>=agPlaying().length){
     S.agPhase="reveal";
    }
-   renderAnnoGiusto();
+   renderAnnoGiusto();window.scrollTo(0,0);
   });
-  confirmBtn.style.cssText="width:100%;max-width:340px;font-size:16px;padding:16px;";
   body.appendChild(confirmBtn);
+  flNext(body,_pl[S.agCurrentPlayerIdx+1]);
+  document.getElementById("root").appendChild(c.panel);
+  rl.start();
+  return;
  } else {
   // Fase reveal
   var risposta=q.risposta;
-  var rispostaText=agYear(risposta);
-  var answerBox=div("");
-  answerBox.style.cssText="background:var(--surface2,#f0f0f0);border-radius:16px;padding:16px;width:100%;max-width:340px;text-align:center;";
-  var ansLbl=div("");ansLbl.style.cssText="font-size:13px;color:var(--muted,#888);margin-bottom:4px;";ansLbl.textContent=T("ui_risposta_corretta");
-  answerBox.appendChild(ansLbl);
-  var ansVal=div("");ansVal.style.cssText="font-size:36px;font-weight:900;color:#388E3C;";ansVal.textContent=rispostaText;
-  answerBox.appendChild(ansVal);
-  if(q.curiosita){
-   var cur=div("");cur.style.cssText="font-size:13px;color:var(--muted,#666);margin-top:8px;line-height:1.4;";cur.textContent=q.curiosita;
-   answerBox.appendChild(cur);
-  }
-  body.appendChild(answerBox);
-  // Classifica risposte
+  flAnswerBox(body,T("ui_risposta_corretta"),agYear(risposta),q.curiosita);
   var ranked=agPlaying().map(function(p){
    var ans=S.agAnswers[p];
-   var diff=Math.abs(ans-risposta);
-   return{p:p,ans:ans,diff:diff};
+   return{p:p,ans:ans,diff:Math.abs(ans-risposta)};
   }).sort(function(a,b){return a.diff-b.diff;});
   // Un punto a chi si avvicina di più (a pari distanza, a tutti i più vicini); assegnato una sola volta per round
   var bestD=ranked[0].diff;
@@ -4831,47 +4889,30 @@ function renderAnnoGiusto(){
    if(S.agPlayers.length===1){if(ranked[0].diff<=AG_SOLO_RANGE)S.agScores[ranked[0].p]=(S.agScores[ranked[0].p]||0)+1;}
    else ranked.forEach(function(r){if(r.diff===bestD)S.agScores[r.p]=(S.agScores[r.p]||0)+1;});
   }
-  var rankDiv=div("");rankDiv.style.cssText="width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;";
-  ranked.forEach(function(r,i){
+  flRankRows(body,ranked.map(function(r){
    var win=S.agPlayers.length===1?r.diff<=AG_SOLO_RANGE:r.diff===bestD;
-   var row=div("qv-player-answer"+(win?" winner":""));
-   var pname=el("span","qv-answer-name",r.p+(win?" +1":""));
-   var pval=el("span","qv-answer-val",agYear(r.ans)+" (±"+r.diff+")");
-   row.appendChild(pname);row.appendChild(pval);
-   rankDiv.appendChild(row);
-  });
-  body.appendChild(rankDiv);
-  if(S.agPlayers.length===1){var sh=div("");sh.style.cssText="font-size:13px;color:var(--f-ink-2,#5B626B);text-align:center;max-width:340px;";sh.textContent=T("agSoloRule");body.appendChild(sh);}
-  // Punteggi
-  var scoreDiv=div("");scoreDiv.style.cssText="width:100%;max-width:340px;display:flex;flex-direction:column;gap:4px;";
-  var scoreLbl=div("");scoreLbl.style.cssText="font-size:13px;font-weight:700;color:var(--muted,#888);";scoreLbl.textContent=T("ui_punteggi_totali");
-  scoreDiv.appendChild(scoreLbl);
-  S.agPlayers.slice().sort(function(a,b){return S.agScores[b]-S.agScores[a];}).forEach(function(p){
-   var r=div("");r.style.cssText="display:flex;justify-content:space-between;font-size:14px;";
-   r.appendChild(el("span","",p));
-   r.appendChild(el("span","",S.agScores[p]+" pt"));
-   scoreDiv.appendChild(r);
-  });
-  body.appendChild(scoreDiv);
+   return {name:r.p,val:agYear(r.ans)+" (±"+r.diff+")",win:win};
+  }));
+  if(S.agPlayers.length===1)body.appendChild(div("fl-note",T("agSoloRule")));
+  flScores(body,T("ui_punteggi_totali"),S.agPlayers.slice().sort(function(a,b){return S.agScores[b]-S.agScores[a];}).map(function(p){return [p,S.agScores[p]];}));
   var nextBtn;
   if(S.agRound+1>=S.agTotalRounds){
-   nextBtn=btn("ebtn",T("ui_risultati_finali"),function(){
+   nextBtn=btn("ebtn ag-go",T("ui_risultati_finali"),function(){
     S.screen="ag_end";render();
    });
   } else {
-   nextBtn=btn("ebtn",T("ui_prossima_domanda"),function(){
+   nextBtn=btn("ebtn ag-go",T("ui_prossima_domanda"),function(){
     S.agRound++;
     S.agAnswers={};
     S.agCurrentPlayerIdx=0;
     S.agPhase="answer";
     S.agCurrentSlider=undefined;
-    renderAnnoGiusto();
+    renderAnnoGiusto();window.scrollTo(0,0);
    });
   }
-  nextBtn.style.cssText="width:100%;max-width:340px;font-size:16px;padding:16px;";
   body.appendChild(nextBtn);
  }
- document.getElementById("root").appendChild(wrap);
+ document.getElementById("root").appendChild(c.panel);
 }
 
 function renderAgEnd(){
