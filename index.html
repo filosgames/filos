@@ -3892,7 +3892,11 @@ function catBgApply(){
   else{st.removeProperty("--f-bg");st.removeProperty("--f-chip");}
  }catch(e){}
 }
+var _lastView="";
 function render(){
+ // Quando si cambia schermata (categoria, gioco, eventi…) si riparte dall'alto: logo e «Indietro» sempre visibili
+ try{var _v=(S.screen||"")+"|"+(S.cat||"")+"|"+(S.game&&S.game.name||S.game||"")+"|"+(S.evMode||"");
+  if(_v!==_lastView){if(_lastView)try{window.scrollTo({top:0,left:0,behavior:"instant"});}catch(e){window.scrollTo(0,0);}_lastView=_v;}}catch(e){}
  updateHdr();resetIdle();
  try{document.body.setAttribute("data-cat",S.cat||"");}catch(e){}
  catBgApply();
