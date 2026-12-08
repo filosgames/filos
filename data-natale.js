@@ -10,7 +10,7 @@
 // ══════════════════════════════════════════
 var SEASON={
  id:"natale",
- label:{it:"Di stagione",en:"In season",es:"De temporada"},
+ label:{it:"Giochi di stagione",en:"Seasonal games",es:"Juegos de temporada"},
  name:{it:"Natale",en:"Christmas",es:"Navidad"},
  sub:{it:"Giochi a tema Natale",en:"Christmas-themed games",es:"Juegos de Navidad"},
  color:"#E0483E",   // colore della festa (riquadro in home)

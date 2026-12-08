@@ -221,3 +221,12 @@
 .season-cb.ev-cb{--cb:#C8DBF8;--ca:#97B8EE;}
 .season-go{background:var(--ca) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172038' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
 .home-duo .season-go{width:34px;height:34px;}
+/* Natale: rosso acceso, scritte bianche (08/12/2026) */
+.season-cb:not(.ev-cb){--cb:#D3362C;--ca:#A9221A;color:#fff;}
+.season-cb:not(.ev-cb) .season-name{color:#fff;}
+.season-cb:not(.ev-cb) .season-sub{color:#FFE3DF;}
+.season-cb:not(.ev-cb) .season-tag{background:#fff;color:#B5261D;}
+.season-cb:not(.ev-cb) .season-go{background:var(--ca) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
+.hv-b .home-sec .home-sec-t{text-align:center;}
+.home-duo .season-tag{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;}
+@media (max-width:400px){.home-duo .season-tag{font-size:10.5px;padding:3px 8px;}}
