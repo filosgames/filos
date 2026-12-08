@@ -186,18 +186,18 @@
 .fl-theme .intesa-round-badge,.fl-theme .intesa-score-board [class*=badge],.fl-theme .intesa-score-board [class*=level]{background:#fff!important;color:#172038!important;}
 
 /* ── Palette «Pop notte» (scelta 08/12/2026): testi e bordi blu notte, giallo solo come accento ── */
-.fl-theme .ebtn,.fl-theme .pc-next,.fl-theme .codice-cta,.fl-theme .quiz-reveal-btn{background:#FFBE00!important;color:#172038!important;border:2px solid #172038!important;box-shadow:0 6px 16px rgba(255,190,0,.30)!important;}
+.fl-theme .ebtn,.fl-theme .pc-next,.fl-theme .codice-cta,.fl-theme .quiz-reveal-btn{background:#FFBE00!important;color:#172038!important;border:2.5px solid #172038!important;box-shadow:0 6px 16px rgba(255,190,0,.30)!important;}
 .fl-theme .lang-pill button.active{background:#172038!important;color:#fff!important;}
 .fl-theme .gbadge.new{background:#FFBE00!important;color:#172038!important;}
 .fl-theme .pc-bar,.fl-theme .pc-bar>*{background:#FFBE00!important;}
 .fl-theme .pick-pill{background:#fff!important;color:#172038!important;}
 .fl-theme .rl-n{background:#172038!important;color:#fff!important;}
-.fl-theme .grow,.fl-theme .cb,.fl-theme .pick-pill{box-shadow:0 0 0 1.5px #172038!important;}
-.fl-theme .dcard,.fl-theme .pc-card{box-shadow:0 0 0 1.5px #172038!important;}
-.fl-theme .pc-prev{box-shadow:0 0 0 1.5px #172038!important;}
+.fl-theme .grow,.fl-theme .cb,.fl-theme .pick-pill{box-shadow:0 0 0 2px #172038!important;}
+.fl-theme .dcard,.fl-theme .pc-card{box-shadow:0 0 0 2px #172038!important;}
+.fl-theme .pc-prev{box-shadow:0 0 0 2px #172038!important;}
 .fl-theme .ebtn:hover,.fl-theme .pc-next:hover,.fl-theme .codice-cta:hover,.fl-theme .quiz-reveal-btn:hover{background:#F5B000!important;color:#172038!important;}
 .fl-theme .ebtn.out:hover{background:#FAF7F1!important;}
 .fl-theme .ebtn:disabled,.fl-theme .codice-cta:disabled,.fl-theme .codice-cta[disabled]{background:#E8E2D8!important;color:#9599A8!important;border-color:#D6D0C2!important;box-shadow:none!important;}
 /* Categorie: quando si toccano resta il bordo blu notte e niente cerchio giallo */
 .fl-theme .cb::before{display:none!important;}
-.fl-theme .cb:hover,.fl-theme .cb:active,.fl-theme .cb:focus{box-shadow:0 0 0 1.5px #172038!important;}
+.fl-theme .cb:hover,.fl-theme .cb:active,.fl-theme .cb:focus{box-shadow:0 0 0 2px #172038!important;}

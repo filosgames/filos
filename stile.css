@@ -1040,7 +1040,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 .fl-score span:last-child{font-weight:800;}
 
 /* 37. DI STAGIONE: riquadro largo sopra le categorie (Natale, poi le altre feste) */
-.season-cb{--c:#E0483E;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:118px;margin:0 0 14px;padding:18px 18px 18px 20px;border:none;border-radius:28px;background:color-mix(in srgb,var(--c) 40%,#fff);box-shadow:0 0 0 1.5px #172038;text-align:left;cursor:pointer;font:inherit;color:#172038;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,.8,.2,1);overflow:hidden;}
+.season-cb{--c:#E0483E;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:118px;margin:0 0 14px;padding:18px 18px 18px 20px;border:none;border-radius:28px;background:color-mix(in srgb,var(--c) 40%,#fff);box-shadow:0 0 0 2px #172038;text-align:left;cursor:pointer;font:inherit;color:#172038;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,.8,.2,1);overflow:hidden;}
 .season-cb:active{transform:scale(.98);}
 .season-cb:focus-visible{outline:3px solid #172038;outline-offset:3px;}
 .season-txt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1;min-width:0;}
@@ -1056,7 +1056,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 .ac-ic{width:60px;height:60px;border-radius:18px;background:#172038;display:flex;align-items:center;justify-content:center;}
 .ac-title{font-size:24px;font-weight:800;color:#172038;letter-spacing:-.4px;text-align:center;}
 .ac-sub{font-size:15px;line-height:1.45;color:#4B5470;text-align:center;max-width:340px;margin-top:-6px;}
-.ac-card{width:100%;background:#fff;border-radius:20px;box-shadow:0 0 0 1.5px #172038;overflow:hidden;margin-top:6px;}
+.ac-card{width:100%;background:#fff;border-radius:20px;box-shadow:0 0 0 2px #172038;overflow:hidden;margin-top:6px;}
 .ac-field{display:flex;flex-direction:column;gap:5px;padding:13px 16px;border-bottom:1px solid #EEE8DA;}
 .ac-field:last-child{border-bottom:none;}
 .ac-lbl{font-size:12px;font-weight:800;color:#4B5470;}
