@@ -348,3 +348,12 @@
 @keyframes cp-pop3{0%{opacity:1;width:170px;height:170px}100%{opacity:0;width:260px;height:260px}}
 @keyframes cp-winp3{0%,100%{width:170px;height:170px}50%{width:200px;height:200px}}
 #chipaga-hint,#chipaga-msg{z-index:5;}#chipaga-close{z-index:6;}
+/* Chi paga: scritte grandi e conto alla rovescia gigante (08/12/2026) */
+#chipaga-hint{top:calc(env(safe-area-inset-top,0px) + 96px)!important;transform:translateX(-50%)!important;font-size:30px!important;font-weight:800!important;color:#172038!important;line-height:1.15!important;letter-spacing:-.4px!important;}
+#chipaga-hint.cp-bottom{top:auto!important;font-size:18px!important;font-weight:700!important;color:#5A3A3C!important;}
+#chipaga-msg{font-family:var(--f-font)!important;font-size:46px!important;font-weight:900!important;color:#172038!important;letter-spacing:-.8px!important;line-height:1.05;width:calc(100% - 40px);top:calc(env(safe-area-inset-top,0px) + 96px)!important;transform:translateX(-50%)!important;}
+#chipaga-count{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--f-font);font-size:min(46vw,240px);font-weight:900;line-height:1;color:#172038;opacity:0;pointer-events:none;z-index:4;font-variant-numeric:tabular-nums;}
+#chipaga-count.on{opacity:.9;}
+#chipaga-count.go{animation:cp-num .9s cubic-bezier(.2,1.4,.4,1);}
+@keyframes cp-num{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.08);opacity:.95}100%{transform:translate(-50%,-50%) scale(1);opacity:.9}}
+@media (prefers-reduced-motion:reduce){#chipaga-count.go{animation:none;}}

@@ -1174,7 +1174,7 @@ try {
 <script src="data-veneto.js?v=1"></script>
 <script src="data-eventi.js?v=7"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
-<link rel="stylesheet" href="tema.css?v=28">
+<link rel="stylesheet" href="tema.css?v=29">
 <script src="tema.js?v=6"></script>
 <script>
 
@@ -1705,7 +1705,7 @@ Object.assign(STRINGS.it,{
  ui_chi_paga_il_conto:"CHI PAGA IL CONTO?",
  ui_appoggiate_tutti_un_dito:"Appoggiate tutti un dito ",
  ui_non_alzate_il_dito:"Non alzate il dito... ",
- ui_paga_lui:"PAGA LUI!",
+ ui_paga_lui:"PAGA IL CONTO!",
  ui_tocca_per_chiudere:"Tocca per chiudere",
  ui_appoggiate_anche_gli_altri:"Appoggiate anche gli altri ",
  ui_dita_pronti:" dita — pronti?",
@@ -2041,7 +2041,7 @@ Object.assign(STRINGS.en,{
  ui_chi_paga_il_conto:"WHO PAYS THE BILL?",
  ui_appoggiate_tutti_un_dito:"Everyone put a finger down ",
  ui_non_alzate_il_dito:"Don't lift your finger... ",
- ui_paga_lui:"THEY PAY!",
+ ui_paga_lui:"PAYS THE BILL!",
  ui_tocca_per_chiudere:"Tap to close",
  ui_appoggiate_anche_gli_altri:"Others, put your fingers down too ",
  ui_dita_pronti:" fingers — ready?",
@@ -2377,7 +2377,7 @@ Object.assign(STRINGS.es,{
  ui_chi_paga_il_conto:"¿QUIÉN PAGA LA CUENTA?",
  ui_appoggiate_tutti_un_dito:"Poned todos un dedo ",
  ui_non_alzate_il_dito:"No levantéis el dedo... ",
- ui_paga_lui:"¡PAGA ÉL!",
+ ui_paga_lui:"¡PAGA LA CUENTA!",
  ui_tocca_per_chiudere:"Toca para cerrar",
  ui_appoggiate_anche_gli_altri:"Poned también los demás ",
  ui_dita_pronti:" dedos — ¿listos?",
@@ -4040,6 +4040,12 @@ document.getElementById("logoEl").addEventListener("click",function(){
  var msg = document.createElement('div');
  msg.id = 'chipaga-msg';
  ov.appendChild(msg);
+ // numero grande del conto alla rovescia, al centro dello schermo
+ var cnt = document.createElement('div');
+ cnt.id = 'chipaga-count';cnt.setAttribute('aria-live','assertive');
+ ov.appendChild(cnt);
+ function showCount(n){cnt.textContent=n;cnt.classList.remove('go');void cnt.offsetWidth;cnt.classList.add('go','on');}
+ function hideCount(){cnt.classList.remove('on','go');cnt.textContent='';}
 
  document.body.appendChild(ov);
 
@@ -4094,7 +4100,7 @@ document.getElementById("logoEl").addEventListener("click",function(){
  }
 
  function closeOverlay(){
- clearInterval(countIv); countIv = null;
+ clearInterval(countIv); countIv = null;hideCount();
  clearTimeout(countdownTimer);
  clearTimeout(elimTimer);
  cancelAnimationFrame(rafId);
@@ -4169,14 +4175,14 @@ document.getElementById("logoEl").addEventListener("click",function(){
  if(alive.length < 2) return;
  phase = 'countdown';
  var secs = 3;
- hint.textContent = T("ui_non_alzate_il_dito") + secs;
+ hint.textContent = T("ui_non_alzate_il_dito").replace(/[.\s]+$/,"")+"!";showCount(secs);
  clearInterval(countIv);
  countIv = setInterval(function(){
  secs--;
  if(secs > 0){
- hint.textContent = T("ui_non_alzate_il_dito") + secs;
+ showCount(secs);
  } else {
- clearInterval(countIv); countIv = null;
+ clearInterval(countIv); countIv = null;hideCount();
  startElimination();
  }
  }, 900);
@@ -4220,7 +4226,7 @@ document.getElementById("logoEl").addEventListener("click",function(){
  if(phase === 'done'){ closeOverlay(); return; }
  if(phase === 'eliminating') return;
  clearTimeout(countdownTimer);
- if(phase === 'countdown') phase = 'waiting';
+ if(phase === 'countdown'){ phase = 'waiting'; clearInterval(countIv); countIv = null; hideCount(); }
 
  var changed = e.changedTouches;
  for(var i=0;i<changed.length;i++){
