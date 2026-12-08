@@ -5376,7 +5376,7 @@ function endSlider(sel,onPick){
  box.appendChild(svg);
  var ends=div("es-ends");ends.appendChild(el("span","",EW.w[0]));ends.appendChild(el("span","",EW.w[N-1]));box.appendChild(ends);
  // stato: x posizione della palla, amp gonfiore della guida, v velocità (per allungare la «coperta»)
- var lv=sel>=0?sel:-1,st={x:X0+STEP*(sel>=0?sel:1),tx:null,amp:0,v:0,drag:false,lastX:0,lastT:0},raf=0;
+ var lv=sel>=0?sel:-1,st={x:X0+STEP*(sel>=0?sel:1),tx:null,amp:9,v:0,drag:false,lastX:0,lastT:0},raf=0;
  if(sel<0)box.classList.add("idle");
  function levelAt(x){return Math.max(0,Math.min(N-1,Math.round((x-X0)/STEP)));}
  function draw(){
@@ -5387,7 +5387,7 @@ function endSlider(sel,onPick){
  function tick(){
   raf=0;var moving=false;
   if(!st.drag&&st.tx!==null){var d=st.tx-st.x;st.v=d*.18;st.x+=d*.22;if(Math.abs(d)<.3){st.x=st.tx;st.tx=null;st.v=0;}else moving=true;}
-  var ta=st.drag?9:0;st.amp+=(ta-st.amp)*.2;if(Math.abs(ta-st.amp)>.05)moving=true;else st.amp=ta;
+  var ta=9;st.amp+=(ta-st.amp)*.2;if(Math.abs(ta-st.amp)>.05)moving=true;else st.amp=ta; // la guida resta sempre gonfia intorno alla palla
   if(!st.drag&&st.tx===null){st.v*=.8;if(Math.abs(st.v)>.01)moving=true;else st.v=0;}
   draw();if(moving)raf=requestAnimationFrame(tick);
  }
