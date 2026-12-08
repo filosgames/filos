@@ -27,7 +27,7 @@ var EV_TXT={
   eTitle:"Scrivi il titolo",eDate:"Scegli una data di oggi o dei prossimi giorni",ePlace:"Scrivi il luogo",eTown:"Scrivi il comune",eProv:"Scegli la provincia",eLink:"Il link deve iniziare con https://",eImg:"Questa locandina non si può usare: prova con un'altra immagine o PDF",
  pubList:"Eventi pubblicati",noAcct:"Per proporre eventi il locale deve avere email e password: aggiungile da questa area.",
   fKind:"Tipo di evento",eKind:"Scegli il tipo di evento",
-  map:"Mappa",list:"Elenco",tap:"Tocca un punto per vedere le locandine",here:"Sei qui",close:"Chiudi",zoom:"Tocca per ingrandire",nPts:"eventi",
+  map:"Mappa",list:"Elenco",tap:"Tocca un punto per vedere le locandine",here:"Sei qui",close:"Chiudi",zoom:"Tocca per ingrandire",nPts:"eventi",nPt1:"evento",
   eTownL:"Scegli un comune del Veneto dall'elenco",readPdf:"Preparo la locandina…",fTownPH:"Inizia a scrivere…",
   relogin:"Per continuare entra di nuovo con l'email e la password del locale.",login:"Accedi",back:"Indietro",cancel:"Annulla",busy:"Un momento…",err:"Non è stato possibile salvare: riprova"},
  en:{tag:"Veneto",title:"Events",sub:"What's on around you",screen:"Events in Veneto",all:"All",
@@ -42,7 +42,7 @@ var EV_TXT={
   eTitle:"Type the title",eDate:"Choose today or a coming date",ePlace:"Type the place",eTown:"Type the town",eProv:"Choose the province",eLink:"The link must start with https://",eImg:"This poster can't be used: try another image or PDF",
  pubList:"Published events",noAcct:"To suggest events the venue needs an email and password: add them from this area.",
   fKind:"Type of event",eKind:"Choose the type of event",
-  map:"Map",list:"List",tap:"Tap a point to see the posters",here:"You are here",close:"Close",zoom:"Tap to zoom",nPts:"events",
+  map:"Map",list:"List",tap:"Tap a point to see the posters",here:"You are here",close:"Close",zoom:"Tap to zoom",nPts:"events",nPt1:"event",
   eTownL:"Choose a town in Veneto from the list",readPdf:"Preparing the poster…",fTownPH:"Start typing…",
   relogin:"To continue, sign in again with the venue's email and password.",login:"Sign in",back:"Back",cancel:"Cancel",busy:"Just a moment…",err:"Couldn't save: try again"},
  es:{tag:"Véneto",title:"Eventos",sub:"Qué pasa a tu alrededor",screen:"Eventos en el Véneto",all:"Todas",
@@ -57,7 +57,7 @@ var EV_TXT={
   eTitle:"Escribe el título",eDate:"Elige hoy o una fecha próxima",ePlace:"Escribe el lugar",eTown:"Escribe el municipio",eProv:"Elige la provincia",eLink:"El enlace debe empezar por https://",eImg:"Este cartel no se puede usar: prueba con otra imagen o PDF",
  pubList:"Eventos publicados",noAcct:"Para proponer eventos el local necesita email y contraseña: añádelos desde esta área.",
   fKind:"Tipo de evento",eKind:"Elige el tipo de evento",
-  map:"Mapa",list:"Lista",tap:"Toca un punto para ver los carteles",here:"Estás aquí",close:"Cerrar",zoom:"Toca para ampliar",nPts:"eventos",
+  map:"Mapa",list:"Lista",tap:"Toca un punto para ver los carteles",here:"Estás aquí",close:"Cerrar",zoom:"Toca para ampliar",nPts:"eventos",nPt1:"evento",
   eTownL:"Elige un municipio del Véneto de la lista",readPdf:"Preparando el cartel…",fTownPH:"Empieza a escribir…",
   relogin:"Para continuar, entra otra vez con el email y la contraseña del local.",login:"Entrar",back:"Atrás",cancel:"Cancelar",busy:"Un momento…",err:"No se ha podido guardar: inténtalo de nuevo"}
 };
@@ -224,10 +224,13 @@ function evFillMap(box){
  cl.forEach(function(c){
   var ev=c.ev,x=c.x,y=c.y,n=ev.length,pick=S.evPick===c.key,cn=c.names.join(", ");
   var r=(9+Math.min(n,6)*1.3)*u;
-  var gg=evSvg("g",{"class":"ev-pt"+(pick?" on":""),tabindex:"0",role:"button","aria-label":cn+" · "+n+" "+evT("nPts")});
+  var gg=evSvg("g",{"class":"ev-pt"+(pick?" on":""),tabindex:"0",role:"button","aria-label":cn+" · "+n+" "+evT(n===1?"nPt1":"nPts")});
   gg.appendChild(evSvg("circle",{cx:x,cy:y,r:Math.max(r,15*u),fill:"transparent"}));
-  gg.appendChild(evSvg("circle",{cx:x,cy:y,r:r,fill:pick?"#FFD43B":"#E0483E",stroke:"#172038","stroke-width":2*u}));
-  if(n>1){var nt=evSvg("text",{x:x,y:y+4*u,"text-anchor":"middle","font-size":11*u,"class":"ev-pt-n"+(pick?" on":"")});nt.textContent=n>9?"9+":String(n);gg.appendChild(nt);}
+  // colore del tipo di evento (se nel punto ci sono tipi diversi: blu notte)
+  var ks={};ev.forEach(function(e){ks[e.k]=1;});var kl=Object.keys(ks),mono=kl.length===1,pc=mono?evKind(kl[0])[3]:"#172038";
+  if(pick)gg.appendChild(evSvg("circle",{cx:x,cy:y,r:r+5*u,fill:"none",stroke:"#172038","stroke-width":2.5*u}));
+  gg.appendChild(evSvg("circle",{cx:x,cy:y,r:r,fill:pc,stroke:"#fff","stroke-width":2.5*u,"class":"ev-pt-dot"}));
+  if(n>1){var nt=evSvg("text",{x:x,y:y+4*u,"text-anchor":"middle","font-size":11*u,"class":"ev-pt-n"+(mono?" on":"")});nt.textContent=n>9?"9+":String(n);gg.appendChild(nt);}
   var go=function(ev2){if(ev2)ev2.stopPropagation();S.evPick=pick?"":c.key;evFillMap(box);};
   gg.addEventListener("click",go);gg.addEventListener("keydown",function(k){if(k.key==="Enter"||k.key===" "){k.preventDefault();go();}});
   svg.appendChild(gg);
@@ -251,7 +254,7 @@ function evFillMap(box){
  if(!S.evPick||!groups[S.evPick]){box.appendChild(div("ev-maphint",evT("tap")));return;}
  var ev=groups[S.evPick].ev,nm=groups[S.evPick].names,pan=div("ev-pan");
  var ttl=nm.length===1?nm[0]+" ("+ev[0].p+")":nm.slice(0,3).join(", ")+(nm.length>3?" +"+(nm.length-3):"");
- pan.appendChild(div("ev-pan-t",ttl+" · "+ev.length+" "+evT("nPts")));
+ pan.appendChild(div("ev-pan-t",ttl+" · "+ev.length+" "+evT(ev.length===1?"nPt1":"nPts")));
  var row=div("ev-strip");
  ev.forEach(function(e){
   var b=document.createElement("button");b.type="button";b.className="ev-tile";
