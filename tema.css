@@ -198,3 +198,6 @@
 .fl-theme .ebtn:hover,.fl-theme .pc-next:hover,.fl-theme .codice-cta:hover,.fl-theme .quiz-reveal-btn:hover{background:#F5B000!important;color:#172038!important;}
 .fl-theme .ebtn.out:hover{background:#FAF7F1!important;}
 .fl-theme .ebtn:disabled,.fl-theme .codice-cta:disabled,.fl-theme .codice-cta[disabled]{background:#E8E2D8!important;color:#9599A8!important;border-color:#D6D0C2!important;box-shadow:none!important;}
+/* Categorie: quando si toccano resta il bordo blu notte e niente cerchio giallo */
+.fl-theme .cb::before{display:none!important;}
+.fl-theme .cb:hover,.fl-theme .cb:active,.fl-theme .cb:focus{box-shadow:0 0 0 1.5px #172038!important;}
