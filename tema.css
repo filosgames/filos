@@ -252,3 +252,21 @@
 .fl-theme .quiz-level-card:nth-child(1),.fl-theme .intesa-level-card:nth-child(1){background:color-mix(in srgb,var(--f-chip,#E9C94A) 28%,#fff)!important;}
 .fl-theme .quiz-level-card:nth-child(2),.fl-theme .intesa-level-card:nth-child(2){background:color-mix(in srgb,var(--f-chip,#E9C94A) 60%,#fff)!important;}
 .fl-theme .quiz-level-card:nth-child(3),.fl-theme .intesa-level-card:nth-child(3){background:var(--f-chip,#E9C94A)!important;}
+/* Fine gioco: ruota di valutazione e menu a richiesta (08/12/2026) */
+.ew{max-width:340px;margin:6px auto 0;touch-action:none;}
+.ew-svg{display:block;width:100%;height:auto;overflow:visible;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+.ew-seg{cursor:pointer;outline:none;transition:opacity .2s;}
+.ew-seg path{transition:transform .2s var(--fl-ease,ease);transform-origin:160px 176px;}
+.ew-seg.on path{transform:scale(1.035);}
+.ew-seg.off{opacity:.55;}
+.ew-seg:focus-visible path{stroke:#172038;stroke-width:3;}
+.ew-lbl{font-family:inherit;font-size:13px;font-weight:800;fill:#172038;pointer-events:none;}
+.ew-needle{transform-origin:160px 176px;transition:transform .45s cubic-bezier(.3,1.4,.5,1);}
+.ew-word{font-size:24px;font-weight:800;color:#172038;letter-spacing:-.3px;margin:10px 0 2px;min-height:30px;}
+.ew-word.hint{font-size:15px;font-weight:600;color:#4B5470;letter-spacing:0;}
+.fl-theme .end2-offer{background:color-mix(in srgb,var(--f-chip,#E9C94A) 35%,#fff)!important;box-shadow:none!important;}
+.fl-theme .end2-offer-l{color:#172038!important;}
+.end2-menu-open{display:block;margin:0 auto 14px!important;}
+.end2-menu .menu-tab.on,.fl-theme .end2-menu .menu-tab.on{background:var(--f-chip,#FFBE00)!important;border-color:transparent!important;}
+.end2-menu .menu-tab{border-color:transparent!important;}
+@media (prefers-reduced-motion:reduce){.ew-needle,.ew-seg path{transition:none;}}
