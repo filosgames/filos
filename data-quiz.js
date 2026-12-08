@@ -4686,7 +4686,8 @@ function agStartTb(top){
  S.screen="annogiusto";return true;
 }
 // ===== Stile "a turni": comune a tutti i giochi in cui il telefono passa di mano =====
-var FL_TURN_COLS=["#FFBE00","#FF6FA0","#3FC57A","#8F7CFF","#38BDF8","#FF7043","#22C3B4","#E5487F"];
+// Colori dei giocatori presi dalla palette Pop notte (il giallo solo più avanti, per non abusarne)
+var FL_TURN_COLS=["#FF8A5B","#FF6FA0","#3FC57A","#8F7CFF","#38BDF8","#22C3B4","#FFBE00","#E5487F"];
 function flTurnS(){
  var L=(typeof LANG!=="undefined"&&(LANG==="en"||LANG==="es"))?LANG:"it";
  return {it:{turn:"Tocca a {n}",hide:"Gli altri non guardano!",next:"Poi tocca a",drag:"Trascina il righello a destra o a sinistra"},

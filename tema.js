@@ -5,7 +5,7 @@
  */
 (function(){
 // ── Colori delle categorie (testata dei giochi e fondo pagina) ──
-var FL_COL={amici:"#F7D867",coppia:"#F4A9D3",bambini:"#AFC48C",indovinelli:"#BDAEF2",azione:"#F7A585",creativi:"#93D5B9",cultura:"#A3BCF3",adulti:"#E98BB6",relax:"#93D1E8",solitario:"#CFC6B6"};
+var FL_COL={amici:"#FFC4AD",coppia:"#FFB7D0",bambini:"#9FE2BC",indovinelli:"#C7BEFF",azione:"#FFACA6",creativi:"#90E1DA",cultura:"#9DC0FA",adulti:"#F2A4BF",relax:"#9CDEFC",solitario:"#DEDAD0"};
 try{if(typeof CAT_PASTEL!=="undefined"){for(var k in FL_COL)CAT_PASTEL[k]=FL_COL[k];}else{window.CAT_PASTEL=FL_COL;}}catch(e){}
 window.FL_COL=FL_COL;
 
