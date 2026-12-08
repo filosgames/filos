@@ -126,9 +126,11 @@ function renderEventi(){
  var vp=evVenueProv();
  // filtro per provincia (vale per mappa ed elenco)
  var chips=div("ev-chips");
- [["",evT("all")]].concat(EV_PROV).forEach(function(pv){
+ // la provincia del locale è la prima dopo «Tutte»
+ var _pl=EV_PROV.slice();if(vp)_pl.sort(function(a,b){return (a[0]===vp?0:1)-(b[0]===vp?0:1);});
+ [["",evT("all")]].concat(_pl).forEach(function(pv){
   var b=document.createElement("button");b.type="button";b.className="ev-chip"+((S.evFilter||"")===pv[0]?" on":"");
-  b.textContent=pv[1]+(vp&&pv[0]===vp?" •":"");b.onclick=function(){S.evFilter=pv[0];S.evPick="";renderEventi();};chips.appendChild(b);
+  b.textContent=pv[1];b.onclick=function(){S.evFilter=pv[0];S.evPick="";renderEventi();};chips.appendChild(b);
  });
  w.appendChild(chips);
  var listBox=div(view==="map"?"ev-mapbox":"ev-list");w.appendChild(listBox);
@@ -175,7 +177,9 @@ function evFillMap(box){
  });
  EV_PROV.forEach(function(pv){
   if(f)return;var c=M.prov[pv[0]+"_c"]; // con una provincia scelta il nome è già nel filtro
-  var t=evSvg("text",{x:c[0],y:c[1]-(f?0:34*u),"text-anchor":"middle","class":"ev-prov-t","font-size":12*u});t.textContent=pv[1].toUpperCase();svg.appendChild(t);
+  var t=evSvg("text",{x:c[0],y:c[1]+4*u,"text-anchor":"middle","class":"ev-prov-t","font-size":12*u});
+  if(pv[0]==="VE")t.setAttribute("transform","rotate(-25 "+c[0]+" "+c[1]+")");
+  t.textContent=pv[1].toUpperCase();svg.appendChild(t); // Venezia è lunga e stretta: il suo nome segue la costa
  });
  // un punto per comune; i comuni troppo vicini a questo ingrandimento diventano un punto solo
  var byC={},cl=[];
