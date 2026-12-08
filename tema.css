@@ -248,3 +248,7 @@
 .ev-mapframe{background:transparent!important;padding:0!important;border-radius:0!important;}
 .ev-chip{background:transparent!important;}
 .ev-chip.on{background:#172038!important;color:#fff!important;}
+/* Livelli Facile/Media/Difficile: tre sfumature del colore della categoria (08/12/2026) */
+.fl-theme .quiz-level-card:nth-child(1),.fl-theme .intesa-level-card:nth-child(1){background:color-mix(in srgb,var(--f-chip,#E9C94A) 28%,#fff)!important;}
+.fl-theme .quiz-level-card:nth-child(2),.fl-theme .intesa-level-card:nth-child(2){background:color-mix(in srgb,var(--f-chip,#E9C94A) 60%,#fff)!important;}
+.fl-theme .quiz-level-card:nth-child(3),.fl-theme .intesa-level-card:nth-child(3){background:var(--f-chip,#E9C94A)!important;}
