@@ -6118,6 +6118,12 @@ function renderStarter(){
 function renderMenuEditor(panel){
  var me=div("");me.style.marginTop="28px";
  var metitle=div("");metitle.style.cssText="font-family:'Space Grotesk',sans-serif;font-size:28px;letter-spacing:2px;color:var(--dark);margin-bottom:16px;";metitle.textContent=T("ui_modifica_menu");me.appendChild(metitle);
+ // Menu da PDF: si leggono i prodotti in automatico e si controllano prima di salvare
+ if(typeof menuPdfPick==="function"){
+  var mpw=div("mp-launch");me.appendChild(mpw);
+  mpw.appendChild(menuPdfButton(function(){buildEditor(S.menuEdTab);}));
+  mpw.appendChild(div("mp-hint",mpT("hint")));
+ }
  var mtabs=div("me-tabs");me.appendChild(mtabs);
  var tD=div("me-tab "+(S.menuEdTab==="drink"?"on":""));tD.textContent=T("menuDrink");
  var tF=div("me-tab "+(S.menuEdTab==="food"?"on":""));tF.textContent=T("menuFood");
