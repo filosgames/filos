@@ -626,3 +626,6 @@ body{overflow-x:hidden;}
 .mf-sub-b.on{color:#172038;background:#EDE6D6;}
 .mf-sub-b:focus-visible{outline:2px solid #172038;outline-offset:1px;}
 @media (max-height:680px){.mf-subs{margin-top:6px;}}
+.mf-card{transform-origin:50% 100%!important;}
+.mf-track{padding-bottom:60px!important;}
+@media (max-height:680px){.mf-track{padding-bottom:48px!important;}}

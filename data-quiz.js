@@ -757,7 +757,9 @@ function renderMenuView(){
   if(!geo||!geo.w)measure();var mid=trk.scrollLeft+geo.w/2,best=0,bd=1e9;
   cards.forEach(function(c,i){var g=geo.c[i],d=(g.x-mid)/g.w;
    var a=Math.max(-1.6,Math.min(1.6,d));
-   c.style.transform="translate3d(0,"+(Math.abs(a)*18).toFixed(1)+"px,0) rotate("+(a*9).toFixed(2)+"deg) scale("+(1-Math.min(1,Math.abs(a))*.05).toFixed(3)+")";
+   // movimento ad arco: allontanandosi dal centro la scheda scende (curva) e ruota, come su una ruota
+   var a2=a*a;
+   c.style.transform="translate3d(0,"+(a2*34).toFixed(1)+"px,0) rotate("+(a*11).toFixed(2)+"deg) scale("+(1-Math.min(1,Math.abs(a))*.05).toFixed(3)+")";
    if(Math.abs(d)<bd){bd=Math.abs(d);best=i;}});
   if(best!==cur){cur=best;cnt.innerHTML="";cnt.appendChild(document.createTextNode((best+1)+"/"+cards.length));var ic=endPic({},tab,"mf-count-ic");cnt.appendChild(ic);}
  }
