@@ -245,6 +245,14 @@ function pubProfileFetch(v,cb){
 // Proposta del momento scelta dal gestore (sul suo telefono): {on, tab, name, note}
 function offerLocal(){try{var o=JSON.parse(localStorage.getItem("filos_offer")||"null");return o&&typeof o==="object"?o:null;}catch(e){return null;}}
 function offerSaveLocal(o){try{localStorage.setItem("filos_offer",JSON.stringify(o||null));}catch(e){}}
+// Tipi dei prodotti (facoltativi) dentro Drink e Cibo
+// Con i tipi (cocktail, birre, dolci…) servono più prodotti per categoria
+var MENU_MAX=25;
+var MENU_SUBS={
+ drink:[["cocktail",{it:"Cocktail",en:"Cocktails",es:"Cócteles"}],["birre",{it:"Birre",en:"Beers",es:"Cervezas"}],["vini",{it:"Vini",en:"Wines",es:"Vinos"}],["super",{it:"Superalcolici",en:"Spirits",es:"Licores"}],["analc",{it:"Analcolici",en:"Soft drinks",es:"Sin alcohol"}]],
+ food:[["piatti",{it:"Da mangiare",en:"Food",es:"Para comer"}],["dolci",{it:"Dolci",en:"Desserts",es:"Postres"}]]
+};
+function menuSubName(tab,id){var f=(MENU_SUBS[tab]||[]).filter(function(x){return x[0]===id;})[0];return f?(f[1][LANG]||f[1].it):"";}
 // Menu pulito da pubblicare (solo i campi che servono ai clienti)
 function pubMenuClean(m){
  var out={drink:[],food:[]};
@@ -254,6 +262,7 @@ function pubMenuClean(m){
   var o={name:String(it.name).slice(0,60),desc:String(it.desc||"").slice(0,160),price:String(it.price||"").slice(0,12)};
   if(typeof it.photo==="string"&&/^data:image\//.test(it.photo)&&it.photo.length<400000)o.photo=it.photo;
   var al=arr(it.allergeni);if(al.length)o.allergeni=al.slice(0,14).map(String);
+  if(it.sub&&menuSubName(t,it.sub))o.sub=it.sub;
   out[t].push(o);
  });});
  return out;
@@ -711,14 +720,26 @@ function renderMenuView(){
   var seg=div("mf-seg");top.appendChild(seg);
   tabs.forEach(function(t){var b=btn("mf-seg-b"+(t===S.mfTab?" on":""),t==="food"?T("menuFood"):T("menuDrink"),function(){if(S.mfTab===t)return;S.mfTab=t;renderMenuView();});b.setAttribute("aria-pressed",t===S.mfTab?"true":"false");seg.appendChild(b);});
  } else top.appendChild(div("mf-sub",tabs[0]==="food"?T("menuFood"):T("menuDrink")));
- var tab=S.mfTab;var its=(m[tab]||[]).filter(function(it){return it&&it.name;});
+ var tab=S.mfTab;var all=(m[tab]||[]).filter(function(it){return it&&it.name;});
+ // Tipi: compaiono solo se almeno un prodotto ne ha uno; «Tutti» mostra anche quelli senza tipo
+ var subs=(MENU_SUBS[tab]||[]).filter(function(sx){return all.some(function(it){return it.sub===sx[0];});});
+ if(S.mfSubTab!==tab){S.mfSubTab=tab;S.mfSub="";}
+ if(S.mfSub&&!subs.some(function(sx){return sx[0]===S.mfSub;}))S.mfSub="";
+ if(subs.length){
+  var chips=div("mf-subs");top.appendChild(chips);
+  [["",{it:"Tutti",en:"All",es:"Todos"}]].concat(subs).forEach(function(sx){
+   var b=btn("mf-sub-b"+(S.mfSub===sx[0]?" on":""),sx[1][LANG]||sx[1].it,function(){if(S.mfSub===sx[0])return;S.mfSub=sx[0];renderMenuView();});
+   b.setAttribute("aria-pressed",S.mfSub===sx[0]?"true":"false");chips.appendChild(b);
+  });
+ }
+ var its=S.mfSub?all.filter(function(it){return it.sub===S.mfSub;}):all;
  var trk=div("mf-track");w.appendChild(trk);trk.setAttribute("role","list");
  var cards=[];
  its.forEach(function(it,i){
   var col=MC_COL[i%MC_COL.length];
   var c=document.createElement("button");c.type="button";c.className="mf-card";c.style.setProperty("--ma",col[1]);c.style.setProperty("--mb",col[0]);c.setAttribute("role","listitem");
   var body=div("mf-body");c.appendChild(body);
-  body.appendChild(div("mf-lbl",tab==="food"?T("menuFood"):T("menuDrink")));
+  body.appendChild(div("mf-lbl",(it.sub&&menuSubName(tab,it.sub))||(tab==="food"?T("menuFood"):T("menuDrink"))));
   body.appendChild(div("mf-name",it.name));
   var ph=endPic(it,tab,"mf-pic");body.appendChild(ph);
   var ft=div("mf-ft");ft.appendChild(div("mf-price",it.price?"€ "+it.price:""));
@@ -6143,6 +6164,17 @@ function renderMenuEditor(panel){
    algGrid.appendChild(chip);
   });
 
+  // Tipo (facoltativo): si tocca per sceglierlo, si ritocca per toglierlo
+  var subGrid=document.createElement("div");subGrid.style.cssText="display:flex;flex-wrap:wrap;gap:6px;";
+  function paintSubs(){[].forEach.call(subGrid.children,function(ch){var on=MENU[tab][idx].sub===ch._id;ch.style.background=on?"#172038":"#EBEFF3";ch.style.color=on?"#fff":"#5B626B";ch.setAttribute("aria-pressed",on?"true":"false");});}
+  (MENU_SUBS[tab]||[]).forEach(function(sx){
+   var ch=document.createElement("button");ch.type="button";ch._id=sx[0];ch.textContent=sx[1][LANG]||sx[1].it;
+   ch.style.cssText="padding:5px 12px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;border:none;font-family:inherit;";
+   ch.onclick=function(){var cur=MENU[tab][idx];if(cur.sub===sx[0])delete cur.sub;else cur.sub=sx[0];saveMenu();paintSubs();};
+   subGrid.appendChild(ch);
+  });
+  paintSubs();
+
   function saveFields(){
    MENU[tab][idx].name=inName.value.toUpperCase();
    MENU[tab][idx].desc=inDesc.value;
@@ -6157,6 +6189,7 @@ function renderMenuEditor(panel){
   delBtn.onclick=function(){if(confirm(T("ui_eliminare_questo_prodotto"))){MENU[tab].splice(idx,1);saveMenu();buildEditor(tab);}};
 
   body.appendChild(mkLabel(T("ui_titolo")));body.appendChild(inName);
+  body.appendChild(mkLabel(({it:"Tipo",en:"Type",es:"Tipo"})[LANG]||"Tipo"));body.appendChild(subGrid);
   body.appendChild(mkLabel(T("ui_descrizione")));body.appendChild(inDesc);
   body.appendChild(mkLabel(T("ui_prezzo")));body.appendChild(inPrice);
   body.appendChild(mkLabel(T("ui_allergeni")));body.appendChild(algGrid);
@@ -6174,7 +6207,7 @@ function renderMenuEditor(panel){
   var addBtn=document.createElement("button");
   addBtn.textContent=T("ui_aggiungi_prodotto");
   addBtn.style.cssText="width:100%;padding:14px;margin-top:4px;border:2px dashed #ddd;border-radius:14px;background:none;font-size:14px;font-weight:700;letter-spacing:1px;color:#aaa;cursor:pointer;";
-  addBtn.onclick=function(){if(MENU[tab].length>=10){alert(T("ui_massimo_10_prodotti_per_categoria"));return;}MENU[tab].push({name:T("ui_nuovo_prodotto"),desc:"",price:"0.00",photo:null,allergeni:[]});saveMenu();buildEditor(tab);};
+  addBtn.onclick=function(){if(MENU[tab].length>=MENU_MAX){alert(({it:"Massimo "+MENU_MAX+" prodotti per categoria",en:"Maximum "+MENU_MAX+" items per category",es:"Máximo "+MENU_MAX+" productos por categoría"})[LANG]||"Max");return;}MENU[tab].push({name:T("ui_nuovo_prodotto"),desc:"",price:"0.00",photo:null,allergeni:[]});saveMenu();buildEditor(tab);};
   list.appendChild(addBtn);
   var resetBtn=document.createElement("button");
   resetBtn.textContent=T("ui_ripristina_menu_default");
