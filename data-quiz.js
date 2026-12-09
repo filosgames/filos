@@ -247,7 +247,7 @@ function offerLocal(){try{var o=JSON.parse(localStorage.getItem("filos_offer")||
 function offerSaveLocal(o){try{localStorage.setItem("filos_offer",JSON.stringify(o||null));}catch(e){}}
 // Tipi dei prodotti (facoltativi) dentro Drink e Cibo
 // Con i tipi (cocktail, birre, dolci…) servono più prodotti per categoria
-var MENU_MAX=25;
+var MENU_MAX=50;
 var MENU_SUBS={
  drink:[["cocktail",{it:"Cocktail",en:"Cocktails",es:"Cócteles"}],["birre",{it:"Birre",en:"Beers",es:"Cervezas"}],["vini",{it:"Vini",en:"Wines",es:"Vinos"}],["super",{it:"Superalcolici",en:"Spirits",es:"Licores"}],["analc",{it:"Analcolici",en:"Soft drinks",es:"Sin alcohol"}]],
  food:[["antipasti",{it:"Antipasti",en:"Starters",es:"Entrantes"}],["primi",{it:"Primi",en:"First courses",es:"Primeros"}],["secondi",{it:"Secondi",en:"Main courses",es:"Segundos"}],["dolci",{it:"Dolci",en:"Desserts",es:"Postres"}]]
@@ -265,6 +265,7 @@ function pubMenuClean(m){
   if(typeof it.photo==="string"&&/^data:image\//.test(it.photo)&&it.photo.length<400000)o.photo=it.photo;
   var al=arr(it.allergeni);if(al.length)o.allergeni=al.slice(0,14).map(String);
   if(it.sub&&menuSubName(t,it.sub))o.sub=it.sub;
+  if(typeof it.ph==="string"&&/^[a-z0-9]{6,24}$/.test(it.ph))o.ph=it.ph;
   out[t].push(o);
  });});
  return out;
@@ -759,6 +760,9 @@ function renderMenuView(){
  // Scorrimento guidato dal dito (niente scroll del browser): una scheda per gesto,
  // si ferma sempre al centro con una molla morbida che parte dalla velocità del dito.
  var n=cards.length,p=0,pv=0,target=null,raf=0,lastT=0,drag=null,geo=null,cur=-1,moved=false;
+ // Foto grande (nitida) scaricata solo per la scheda al centro e le due vicine
+ function mfBig(i){var it=its[i],c=cards[i];if(!it||!c||!it.ph||c._big||typeof menuPhotoBig!=="function")return;c._big=1;
+  menuPhotoBig(MENU_HOME.v||filosVenue(),it.ph).then(function(d){var im=d&&c.querySelector(".mf-pic img");if(im)im.src=d;});}
  function measure(){var c0=cards[0];geo={W:trk.clientWidth,H:trk.clientHeight,w:c0?c0.offsetWidth:0,h:c0?c0.offsetHeight:0};geo.step=geo.w+14;}
  function layout(){
   if(!geo||!geo.w)measure();
@@ -770,7 +774,7 @@ function renderMenuView(){
    c.style.transform="translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0) rotate("+(ac*11).toFixed(2)+"deg) scale("+(1-Math.min(1,Math.abs(ac))*.05).toFixed(3)+")";
   }
   var best=Math.max(0,Math.min(n-1,Math.round(p)));
-  if(best!==cur){cur=best;cnt.innerHTML="";cnt.appendChild(document.createTextNode((best+1)+"/"+n));cnt.appendChild(endPic({},tab,"mf-count-ic"));
+  if(best!==cur){cur=best;mfBig(best);mfBig(best+1);mfBig(best-1);cnt.innerHTML="";cnt.appendChild(document.createTextNode((best+1)+"/"+n));cnt.appendChild(endPic({},tab,"mf-count-ic"));
    cards.forEach(function(c,i){c.setAttribute("aria-current",i===best?"true":"false");c.tabIndex=i===best?0:-1;});}
  }
  function kick(){if(!raf){lastT=0;raf=requestAnimationFrame(tick);}}
@@ -5692,7 +5696,9 @@ function menuStrips(menu){
   var k=n>1?(W-(n-1)*GAP)/sum:W/sum;var x=0;
   for(var sl2=0;sl2<n;sl2++){var i=rev()?(n-1-sl2):sl2;var s=strips[i];var w2=ws[sl2][0]*k;var on=ws[sl2][1]>.5;
    s.style.transform="translate3d("+x.toFixed(2)+"px,0,0)";s.style.width=w2.toFixed(2)+"px";
-   if(s._on!==on){s._on=on;s.classList.toggle("on",on);s.setAttribute("aria-selected",on?"true":"false");}
+   if(s._on!==on){s._on=on;s.classList.toggle("on",on);s.setAttribute("aria-selected",on?"true":"false");
+    // striscia larga: foto grande nitida al posto della miniatura
+    var _it=grp().items[i];if(on&&_it&&_it.ph&&!s._big&&typeof menuPhotoBig==="function"){s._big=1;(function(st){menuPhotoBig(filosVenue(),_it.ph).then(function(d){var im=d&&st.querySelector("img");if(im)im.src=d;});})(s);}}
    x+=w2+GAP;}
  }
  function kick(){if(!raf){lastT=0;raf=requestAnimationFrame(tick);}}
@@ -6156,7 +6162,7 @@ function renderMenuEditor(panel){
     var rmBtn=document.createElement("button");
     rmBtn.innerHTML=T("ui_rimuovi_foto");
     rmBtn.style.cssText="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;";
-    rmBtn.onclick=function(){MENU[tab][idx].photo=null;saveMenu();refreshPhoto();};
+    rmBtn.onclick=function(){var c=MENU[tab][idx];if(c.ph&&typeof menuPhotoDelete==="function")menuPhotoDelete(c.ph);c.photo=null;delete c.ph;saveMenu();refreshPhoto();};
     photoZone.appendChild(rmBtn);
    } else {
     var addLbl=document.createElement("label");
@@ -6166,6 +6172,13 @@ function renderMenuEditor(panel){
     var fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.style.display="none";
     fi.onchange=function(){
      var file=this.files[0];if(!file)return;
+     // Ritaglio automatico sul prodotto e foto grande a parte (come il caricamento di tante foto)
+     if(typeof menuPhotoMake==="function"){
+      lt.textContent="…";
+      menuPhotoMake(file).then(function(ph){var c=MENU[tab][idx];return menuPhotoUpload(ph.big,c.ph).then(function(id){c.photo=ph.thumb;if(id)c.ph=id;else delete c.ph;saveMenu();refreshPhoto();});})
+      .catch(function(){lt.textContent=T("ui_tocca_per_aggiungere_foto");});
+      return;
+     }
      var reader=new FileReader();
      reader.onload=function(e){
       var img=new Image();

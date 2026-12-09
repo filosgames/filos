@@ -240,7 +240,7 @@ Licensed under the SIL Open Font License, Version 1.1 — full text in fonts/OFL
 
 ================================================================
 PDF.js 3.11.174 (legacy build) — lib/pdfjs/pdf.min.js, lib/pdfjs/pdf.worker.min.js
-Usato solo per trasformare in immagine la prima pagina di una locandina in PDF.
+Usato per trasformare in immagine la prima pagina di una locandina in PDF e per leggere il testo del menu caricato in PDF.
 Copyright Mozilla Foundation — https://github.com/mozilla/pdf.js — Licenza Apache 2.0 (testo completo in lib/pdfjs/LICENSE)
 
 ================================================================
@@ -248,3 +248,8 @@ Confini di province e comuni del Veneto (semplificati) — data-veneto.js
 Fonte: openpolis/geojson-italy — https://github.com/openpolis/geojson-italy
 Dati ISTAT, licenza Creative Commons Attribuzione 4.0 (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
 Modifiche: geometrie semplificate e convertite in coordinate per il disegno della mappa.
+
+================================================================
+fflate 0.8.2 — lib/fflate/fflate.min.js
+Usato per aprire i file ZIP con le foto del menu.
+Copyright (c) 2023 Arjun Barrett — https://github.com/101arrowz/fflate — Licenza MIT (testo completo in lib/fflate/LICENSE)

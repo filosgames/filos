@@ -223,18 +223,18 @@ function menuPdfReview(items,onDone){
 // il nome del file e la descrizione salvata dentro la foto (titolo/descrizione EXIF, XMP o PNG).
 // Poi una schermata di controllo per correggere gli abbinamenti prima di salvare.
 var MFOTO_TX={
- it:{btn:"Carica le foto insieme",hint:"Le abbino ai prodotti dal nome del file o dalla descrizione della foto (es. «negroni.jpg»).",reading:"Preparo le foto…",
+ it:{btn:"Carica le foto insieme",hint:"Foto o un file ZIP con le foto chiamate come i prodotti (es. «negroni.jpg»): le abbino e le ritaglio da solo.",reading:"Preparo le foto…",
   title:"Abbina le foto",sub:"{a} foto su {n} abbinate da sole. Controlla e scegli il prodotto per quelle che mancano.",none:"Nessun prodotto",
   auto:"abbinata",manual:"da scegliere",save:"Salva le foto",cancel:"Annulla",noItems:"Prima aggiungi i prodotti al menu (anche dal PDF), poi carica le foto.",
-  done:"Fatto: {n} foto salvate.",full:"Lo spazio del telefono per il menu è pieno: alcune foto potrebbero non essere state salvate. Prova con meno foto.",dup:"già scelto per un'altra foto",replace:"sostituisce la foto attuale"},
- en:{btn:"Upload all photos",hint:"I match them to items by file name or by the photo's description (e.g. “negroni.jpg”).",reading:"Preparing photos…",
+  zipEmpty:"Nello ZIP non ho trovato foto (jpg o png).",zipErr:"Non riesco ad aprire lo ZIP. Prova a crearlo di nuovo.",done:"Fatto: {n} foto salvate.",full:"Lo spazio del telefono per il menu è pieno: alcune foto potrebbero non essere state salvate. Prova con meno foto.",dup:"già scelto per un'altra foto",replace:"sostituisce la foto attuale"},
+ en:{btn:"Upload all photos",hint:"Photos or a ZIP file with photos named like the items (e.g. “negroni.jpg”): I match and crop them automatically.",reading:"Preparing photos…",
   title:"Match the photos",sub:"{a} of {n} photos matched automatically. Check them and choose the item for the missing ones.",none:"No item",
   auto:"matched",manual:"to choose",save:"Save photos",cancel:"Cancel",noItems:"First add the items to the menu (also from PDF), then upload the photos.",
-  done:"Done: {n} photos saved.",full:"The phone's space for the menu is full: some photos may not have been saved. Try with fewer photos.",dup:"already chosen for another photo",replace:"replaces the current photo"},
- es:{btn:"Subir todas las fotos",hint:"Las asocio a los productos por el nombre del archivo o la descripción de la foto (p. ej. «negroni.jpg»).",reading:"Preparando las fotos…",
+  zipEmpty:"I found no photos (jpg or png) in the ZIP.",zipErr:"I can't open the ZIP. Try creating it again.",done:"Done: {n} photos saved.",full:"The phone's space for the menu is full: some photos may not have been saved. Try with fewer photos.",dup:"already chosen for another photo",replace:"replaces the current photo"},
+ es:{btn:"Subir todas las fotos",hint:"Fotos o un ZIP con las fotos llamadas como los productos (p. ej. «negroni.jpg»): las asocio y las recorto solo.",reading:"Preparando las fotos…",
   title:"Asocia las fotos",sub:"{a} de {n} fotos asociadas automáticamente. Revísalas y elige el producto para las que faltan.",none:"Ningún producto",
   auto:"asociada",manual:"por elegir",save:"Guardar fotos",cancel:"Cancelar",noItems:"Primero añade los productos a la carta (también desde PDF) y luego sube las fotos.",
-  done:"Hecho: {n} fotos guardadas.",full:"El espacio del teléfono para la carta está lleno: puede que algunas fotos no se hayan guardado. Prueba con menos fotos.",dup:"ya elegido para otra foto",replace:"sustituye la foto actual"}
+  zipEmpty:"No he encontrado fotos (jpg o png) en el ZIP.",zipErr:"No puedo abrir el ZIP. Prueba a crearlo de nuevo.",done:"Hecho: {n} fotos guardadas.",full:"El espacio del teléfono para la carta está lleno: puede que algunas fotos no se hayan guardado. Prueba con menos fotos.",dup:"ya elegido para otra foto",replace:"sustituye la foto actual"}
 };
 function mfT(k,v){var s=(MFOTO_TX[LANG]||MFOTO_TX.it)[k]||MFOTO_TX.it[k]||k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s;}
 
@@ -293,8 +293,14 @@ function mfShrink(file){
 function menuFotoButton(onDone){
  var lb=document.createElement("label");lb.className="ebtn out mp-btn mf-btn";lb.tabIndex=0;lb.setAttribute("role","button");
  lb.appendChild(document.createTextNode(mfT("btn")));
- var fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.multiple=true;fi.className="mp-file";
- fi.onchange=function(){var fs=[].slice.call(fi.files||[]);fi.value="";if(fs.length)menuFotoRead(fs,onDone);};
+ var fi=document.createElement("input");fi.type="file";fi.accept="image/*,.zip,application/zip,application/x-zip-compressed";fi.multiple=true;fi.className="mp-file";
+ fi.onchange=function(){var fs=[].slice.call(fi.files||[]);fi.value="";if(!fs.length)return;
+  // uno o più ZIP: si aprono e si prendono le foto che contengono
+  var zips=fs.filter(function(f){return /\.zip$/i.test(f.name)||/zip/.test(f.type);}),imgs=fs.filter(function(f){return zips.indexOf(f)<0;});
+  if(!zips.length){menuFotoRead(imgs,onDone);return;}
+  var busy=div("mp-busy",mfT("reading"));document.body.appendChild(busy);
+  Promise.all(zips.map(mphUnzip)).then(function(arr){busy.remove();var all=imgs.concat([].concat.apply([],arr));if(!all.length){alert(mfT("zipEmpty"));return;}menuFotoRead(all,onDone);})
+  .catch(function(){busy.remove();alert(mfT("zipErr"));});};
  lb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click();}});
  lb.appendChild(fi);return lb;
 }
@@ -340,9 +346,12 @@ function menuFotoReview(ph,prods,onDone){
  var ft=div("mp-ft");box.appendChild(ft);
  var saveB=btn("ebtn mp-save",mfT("save"),function(){
   var todo=ph.filter(function(x){return x.pick>=0;});saveB.disabled=true;
-  todo.reduce(function(pr,x){return pr.then(function(n){return mfShrink(x.file).then(function(d){if(d){var p=prods[x.pick];MENU[p.tab][p.idx].photo=d;return n+1;}return n;});});},Promise.resolve(0))
+  var prog=div("mp-busy","0/"+todo.length);document.body.appendChild(prog);
+  todo.reduce(function(pr,x){return pr.then(function(n){return menuPhotoMake(x.file).then(function(ph){var p=prods[x.pick];var it=MENU[p.tab][p.idx];
+    return menuPhotoUpload(ph.big,it.ph).then(function(id){it.photo=ph.thumb;if(id)it.ph=id;else delete it.ph;prog.textContent=(n+1)+"/"+todo.length;return n+1;});
+   }).catch(function(){return n;});});},Promise.resolve(0))
   .then(function(n){
-   saveMenu();
+   prog.remove();saveMenu();
    var okSaved=true;try{okSaved=localStorage.getItem("filos_menu")===JSON.stringify(MENU);}catch(e){okSaved=false;}
    close();alert(okSaved?mfT("done",{n:n}):mfT("full"));if(onDone)onDone();
   });
@@ -360,4 +369,120 @@ function menuFotoReview(ph,prods,onDone){
  }
  check();
  ov.addEventListener("click",function(e){if(e.target===ov)close();});
+}
+
+// ══ Foto del menu: ritaglio automatico, alta qualità, ZIP ══
+// Ogni foto viene ritagliata da sola in un quadrato centrato sul prodotto (si cerca la parte con più
+// dettagli e colori diversi dallo sfondo), poi salvata in due misure:
+//  - miniatura 240×240 dentro il menu (leggera: strisce, elenco, primo colpo d'occhio)
+//  - foto grande 1000×1000 a parte su Firebase (filos_ph/{locale}/{id}), scaricata solo quando la scheda si guarda.
+var MPH_BIG=1000,MPH_THUMB=240;
+function mphLoadImg(file){
+ return new Promise(function(ok,ko){var url=URL.createObjectURL(file);var img=new Image();
+  img.onload=function(){ok({img:img,url:url});};img.onerror=function(){URL.revokeObjectURL(url);ko();};img.src=url;});
+}
+// Quadrato da ritagliare: {x,y,s} in pixel della foto originale
+function mphSmartCrop(img){
+ var W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;var m=Math.min(W,H);
+ var N=72,sc=N/Math.max(W,H),w=Math.max(8,Math.round(W*sc)),h=Math.max(8,Math.round(H*sc));
+ var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,w,h);
+ var d=x.getImageData(0,0,w,h).data;
+ // colore dello sfondo: media del bordo
+ var br=0,bg=0,bb=0,bn=0;function px(i){return [d[i],d[i+1],d[i+2]];}
+ for(var xx=0;xx<w;xx++){[0,h-1].forEach(function(yy){var i=(yy*w+xx)*4;br+=d[i];bg+=d[i+1];bb+=d[i+2];bn++;});}
+ for(var yy=0;yy<h;yy++){[0,w-1].forEach(function(xq){var i=(yy*w+xq)*4;br+=d[i];bg+=d[i+1];bb+=d[i+2];bn++;});}
+ br/=bn;bg/=bn;bb/=bn;
+ // sfondo uniforme (foto su fondo liscio)? allora si può allargare il quadrato oltre la foto riempiendo con lo stesso colore
+ var vs=0;function bv(i){vs+=Math.pow(d[i]-br,2)+Math.pow(d[i+1]-bg,2)+Math.pow(d[i+2]-bb,2);}
+ for(var xv=0;xv<w;xv++){bv(xv*4);bv(((h-1)*w+xv)*4);}for(var yv=0;yv<h;yv++){bv((yv*w)*4);bv((yv*w+w-1)*4);}
+ var flat=Math.sqrt(vs/(bn*3))<16;var bgc="rgb("+Math.round(br)+","+Math.round(bg)+","+Math.round(bb)+")";
+ var L=new Float32Array(w*h),I=new Float32Array(w*h);
+ for(var k=0;k<w*h;k++){var r=d[k*4],g=d[k*4+1],b=d[k*4+2];L[k]=.299*r+.587*g+.114*b;}
+ var mx=0;
+ for(var y=1;y<h-1;y++)for(var q=1;q<w-1;q++){var k2=y*w+q;
+  var gx=L[k2+1]-L[k2-1],gy=L[k2+w]-L[k2-w];var edge=Math.sqrt(gx*gx+gy*gy);
+  var r2=d[k2*4],g2=d[k2*4+1],b2=d[k2*4+2];var diff=Math.sqrt((r2-br)*(r2-br)+(g2-bg)*(g2-bg)+(b2-bb)*(b2-bb));
+  var v=edge*1.2+diff*.8;I[k2]=v;if(v>mx)mx=v;}
+ if(mx<=0)return {x:(W-m)/2,y:(H-m)/2,s:m,bg:bgc};
+ // zona del prodotto: i punti più interessanti (90% del «peso») → rettangolo che li contiene
+ var thr=mx*.18,tot=0,sx=0,sy=0,x0=w,x1=0,y0=h,y1=0;
+ for(var y3=0;y3<h;y3++)for(var x3=0;x3<w;x3++){var v3=I[y3*w+x3];if(v3<thr)continue;tot+=v3;sx+=v3*x3;sy+=v3*y3;}
+ if(!tot)return {x:(W-m)/2,y:(H-m)/2,s:m,bg:bgc};
+ var cx=sx/tot,cy=sy/tot;
+ // percentili 2–98% lungo x e y
+ function pct(axis){var arr=[];for(var y4=0;y4<h;y4++)for(var x4=0;x4<w;x4++){var v4=I[y4*w+x4];if(v4>=thr)arr.push([axis?y4:x4,v4]);}
+  arr.sort(function(a,b){return a[0]-b[0];});var acc=0,lo=arr[0][0],hi=arr[arr.length-1][0],a5=tot*.02,a95=tot*.98,got=false;
+  arr.forEach(function(p){acc+=p[1];if(!got&&acc>=a5){lo=p[0];got=true;}if(acc<=a95)hi=p[0];});return [lo,hi];}
+ var px2=pct(0),py2=pct(1);
+ var bw=(px2[1]-px2[0]+1)/sc,bh=(py2[1]-py2[0]+1)/sc;
+ // lato del quadrato: il prodotto con un po' d'aria intorno, mai più piccolo del 55% né più grande della foto
+ var s=Math.max(bw,bh)*1.4;s=Math.max(m*.55,Math.min(m,s));
+ var ccx=((px2[0]+px2[1])/2*.6+cx*.4)/sc,ccy=((py2[0]+py2[1])/2*.6+cy*.4)/sc;
+ var ox,oy;
+ if(flat){
+  // fondo liscio: il prodotto resta al centro, anche se il quadrato esce un po' dalla foto
+  ox=Math.max(-s*.3,Math.min(W-s*.7,ccx-s/2));oy=Math.max(-s*.3,Math.min(H-s*.7,ccy-s/2));
+ } else {ox=Math.max(0,Math.min(W-s,ccx-s/2));oy=Math.max(0,Math.min(H-s,ccy-s/2));}
+ return {x:ox,y:oy,s:s,bg:bgc};
+}
+function mphRender(img,cr,size,q){
+ var c=document.createElement("canvas");c.width=size;c.height=size;var x=c.getContext("2d");
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+ var W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+ // ridimensionamento a passi per una foto più nitida: prima si riduce tutta la foto, poi si ritaglia
+ var src=img,k=1;
+ while(Math.max(W,H)*k/2>size*1.6*Math.max(W,H)/cr.s){var t=document.createElement("canvas");t.width=Math.max(1,Math.round(W*k/2));t.height=Math.max(1,Math.round(H*k/2));var tx=t.getContext("2d");tx.imageSmoothingQuality="high";tx.drawImage(src,0,0,t.width,t.height);src=t;k/=2;}
+ if(cr.bg){x.fillStyle=cr.bg;x.fillRect(0,0,size,size);}
+ var sc=size/cr.s;x.drawImage(src,0,0,src.width||W,src.height||H,-cr.x*sc,-cr.y*sc,W*sc,H*sc);
+ return c.toDataURL("image/jpeg",q);
+}
+// File → {thumb, big}
+function menuPhotoMake(file){
+ return mphLoadImg(file).then(function(o){
+  var cr=mphSmartCrop(o.img);
+  var out={thumb:mphRender(o.img,cr,MPH_THUMB,.74),big:mphRender(o.img,cr,MPH_BIG,.84)};
+  URL.revokeObjectURL(o.url);return out;
+ });
+}
+function mphId(){var a="abcdefghijkmnpqrstuvwxyz23456789",s="";for(var i=0;i<12;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+// Foto grande su Firebase (serve l'account del gestore). Ritorna l'id, oppure null se non si può (resta la miniatura)
+function menuPhotoUpload(big,oldId){
+ var v=(typeof nfcCleanVenue==="function"&&typeof getPubCode==="function")?nfcCleanVenue(getPubCode()):"";
+ if(!v||typeof acctToken!=="function"||typeof acctDb!=="function")return Promise.resolve(null);
+ var id=mphId();
+ return acctToken().then(function(s){
+  return acctDb("PUT","filos_ph/"+v+"/"+id,s.idToken,big).then(function(){
+   MPH_CACHE[v+"/"+id]=big;
+   if(oldId)acctDb("DELETE","filos_ph/"+v+"/"+oldId,s.idToken).catch(function(){});
+   return id;});
+ }).catch(function(){return null;});
+}
+function menuPhotoDelete(id){
+ var v=(typeof nfcCleanVenue==="function")?nfcCleanVenue(getPubCode()):"";if(!v||!id||typeof acctToken!=="function")return;
+ acctToken().then(function(s){return acctDb("DELETE","filos_ph/"+v+"/"+id,s.idToken);}).catch(function(){});
+}
+// Foto grande per i clienti (lettura pubblica), con memoria
+var MPH_CACHE={},MPH_WAIT={};
+function menuPhotoBig(v,id){
+ var k=v+"/"+id;if(MPH_CACHE[k])return Promise.resolve(MPH_CACHE[k]);if(MPH_WAIT[k])return MPH_WAIT[k];
+ if(!v||!id||!/^[a-z0-9]{6,24}$/.test(id)||typeof ACCT_CFG==="undefined")return Promise.resolve(null);
+ MPH_WAIT[k]=fetch(ACCT_CFG.db+"/filos_ph/"+encodeURIComponent(v)+"/"+id+".json").then(function(r){return r.ok?r.json():null;})
+  .then(function(d){delete MPH_WAIT[k];if(typeof d==="string"&&/^data:image\//.test(d)){MPH_CACHE[k]=d;return d;}return null;})
+  .catch(function(){delete MPH_WAIT[k];return null;});
+ return MPH_WAIT[k];
+}
+// Foto messe in uno ZIP: si estraggono con il loro nome (così l'abbinamento ai prodotti funziona)
+var MPH_ZIP=null;
+function mphZipLib(){
+ if(MPH_ZIP)return MPH_ZIP;
+ MPH_ZIP=new Promise(function(ok,ko){if(window.fflate){ok(window.fflate);return;}
+  var sc=document.createElement("script");sc.src="lib/fflate/fflate.min.js?v=0.8.2";sc.onload=function(){window.fflate?ok(window.fflate):ko();};sc.onerror=function(){MPH_ZIP=null;ko();};document.head.appendChild(sc);});
+ return MPH_ZIP;
+}
+function mphUnzip(file){
+ return Promise.all([mphZipLib(),file.arrayBuffer()]).then(function(r){
+  var fl=r[0],files=fl.unzipSync(new Uint8Array(r[1]),{filter:function(f){return /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)&&!/(^|\/)(__MACOSX|\.)/.test(f.name);}});
+  return Object.keys(files).map(function(n){var ext=n.split(".").pop().toLowerCase();var ty=ext==="png"?"image/png":ext==="webp"?"image/webp":/hei[cf]/.test(ext)?"image/heic":"image/jpeg";
+   return new File([files[n]],n.split("/").pop(),{type:ty});});
+ });
 }
