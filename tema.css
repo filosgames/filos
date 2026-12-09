@@ -616,3 +616,6 @@ body{overflow-x:hidden;}
 .mf-track{position:relative;}
 .mf-card{flex:0 0 min(70vw,360px)!important;max-width:none!important;height:min(100%,calc(min(70vw,360px) * 1.42),520px)!important;}
 .mf-track{padding-left:calc(50% - min(35vw,180px))!important;padding-right:calc(50% - min(35vw,180px))!important;}
+.mf-band{display:none!important;}
+.mf-card{backface-visibility:hidden;}
+.mf-body{padding-bottom:16px!important;}

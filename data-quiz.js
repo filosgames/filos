@@ -724,23 +724,25 @@ function renderMenuView(){
   var ft=div("mf-ft");ft.appendChild(div("mf-price",it.price?"€ "+it.price:""));
   if(it.allergeni&&it.allergeni.length)ft.appendChild(div("mf-al",it.allergeni.length+" "+(({it:"allergeni",en:"allergens",es:"alérgenos"})[LANG]||"allergeni")));
   ft.appendChild(el("span","mf-go",""));body.appendChild(ft);
-  c.appendChild(div("mf-band"));
   c.setAttribute("aria-label",it.name+(it.price?" · € "+it.price:""));
   c.onclick=function(){logMenuClick(tab,it.name);endSheet(it,tab,"",false);};
   trk.appendChild(c);cards.push(c);
  });
- var cur=-1;
+ var cur=-1,geo=null;
+ // Misure lette una volta sola (e al cambio di dimensioni): durante lo scorrimento si legge solo scrollLeft
+ // e si scrivono solo le trasformazioni, così il telefono non ricalcola la pagina a ogni fotogramma.
+ function measure(){geo={w:trk.clientWidth,c:cards.map(function(c){return {x:c.offsetLeft+c.offsetWidth/2,w:c.offsetWidth};})};}
  function tilt(){
-  var r=trk.getBoundingClientRect(),mid=r.left+r.width/2,best=0,bd=1e9;
-  cards.forEach(function(c,i){var cw=c.offsetWidth,cc=c.offsetLeft-trk.scrollLeft+cw/2+r.left,d=(cc-mid)/cw;
+  if(!geo||!geo.w)measure();var mid=trk.scrollLeft+geo.w/2,best=0,bd=1e9;
+  cards.forEach(function(c,i){var g=geo.c[i],d=(g.x-mid)/g.w;
    var a=Math.max(-1.6,Math.min(1.6,d));
    c.style.transform="translate3d(0,"+(Math.abs(a)*18).toFixed(1)+"px,0) rotate("+(a*9).toFixed(2)+"deg) scale("+(1-Math.min(1,Math.abs(a))*.05).toFixed(3)+")";
    if(Math.abs(d)<bd){bd=Math.abs(d);best=i;}});
   if(best!==cur){cur=best;cnt.innerHTML="";cnt.appendChild(document.createTextNode((best+1)+"/"+cards.length));var ic=endPic({},tab,"mf-count-ic");cnt.appendChild(ic);}
  }
  var raf=0;trk.addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;tilt();});},{passive:true});
- window.addEventListener("resize",tilt,{passive:true});
- setTimeout(tilt,0);tilt();
+ window.addEventListener("resize",function(){geo=null;tilt();},{passive:true});
+ setTimeout(function(){geo=null;tilt();},0);tilt();
 }
 function homeDuoMount(wrap,duo){
  var v=window.FL_HOMEV||HOME_DUO_STYLE;if(v)wrap.classList.add("hv-"+v);
