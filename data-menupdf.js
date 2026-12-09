@@ -12,7 +12,7 @@ var MPDF_TX={
   name:"Nome",price:"Prezzo",desc:"Descrizione",group:"Gruppo",type:"Tipo",noType:"Nessun tipo",
   add:"Aggiungi ai prodotti attuali",replace:"Sostituisci tutto il menu",save:"Salva nel menu",cancel:"Annulla",
   over:"Nel menu ci stanno al massimo {m} prodotti per gruppo: i prodotti in più non verranno salvati ({g}: {k} di troppo).",
-  done:"Fatto: {n} prodotti salvati nel menu.",sel:"{n} selezionati",confirmReplace:"Sostituire tutto il menu attuale con i prodotti trovati?"},
+  done:"Fatto: {n} prodotti salvati nel menu.",wipe:"Elimina tutto il menu",wipeQ:"Eliminare tutto il menu attuale ({n} prodotti, con le loro foto)? Non si può annullare.",wiped:"Menu eliminato. Ora puoi caricare quello nuovo.",empty:"Il menu è già vuoto.",sel:"{n} selezionati",confirmReplace:"Sostituire tutto il menu attuale con i prodotti trovati?"},
  en:{btn:"Upload menu from PDF",hint:"I read names, prices and descriptions. You add the photos afterwards.",reading:"Reading the PDF…",
   scan:"I can't find any text in this PDF: it's probably a photo or a scan of the menu. Please use the original PDF (the one made on a computer).",
   none:"I couldn't find any items with a price in this PDF. Check that it's the menu and that prices are written next to the names.",
@@ -21,7 +21,7 @@ var MPDF_TX={
   name:"Name",price:"Price",desc:"Description",group:"Group",type:"Type",noType:"No type",
   add:"Add to current items",replace:"Replace the whole menu",save:"Save to menu",cancel:"Cancel",
   over:"The menu holds at most {m} items per group: extra items won't be saved ({g}: {k} too many).",
-  done:"Done: {n} items saved to the menu.",sel:"{n} selected",confirmReplace:"Replace the whole current menu with the items found?"},
+  done:"Done: {n} items saved to the menu.",wipe:"Delete the whole menu",wipeQ:"Delete the whole current menu ({n} items, with their photos)? This can't be undone.",wiped:"Menu deleted. You can now upload the new one.",empty:"The menu is already empty.",sel:"{n} selected",confirmReplace:"Replace the whole current menu with the items found?"},
  es:{btn:"Subir la carta en PDF",hint:"Leo nombres, precios y descripciones. Las fotos las añades tú después.",reading:"Leyendo el PDF…",
   scan:"No encuentro texto en este PDF: probablemente es una foto o un escaneo de la carta. Usa el PDF original (el hecho en el ordenador).",
   none:"No he encontrado productos con precio en este PDF. Comprueba que sea la carta y que los precios estén junto a los nombres.",
@@ -30,7 +30,7 @@ var MPDF_TX={
   name:"Nombre",price:"Precio",desc:"Descripción",group:"Grupo",type:"Tipo",noType:"Sin tipo",
   add:"Añadir a los productos actuales",replace:"Sustituir toda la carta",save:"Guardar en la carta",cancel:"Cancelar",
   over:"La carta admite como máximo {m} productos por grupo: los que sobran no se guardarán ({g}: {k} de más).",
-  done:"Hecho: {n} productos guardados en la carta.",sel:"{n} seleccionados",confirmReplace:"¿Sustituir toda la carta actual por los productos encontrados?"}
+  done:"Hecho: {n} productos guardados en la carta.",wipe:"Eliminar toda la carta",wipeQ:"¿Eliminar toda la carta actual ({n} productos, con sus fotos)? No se puede deshacer.",wiped:"Carta eliminada. Ahora puedes subir la nueva.",empty:"La carta ya está vacía.",sel:"{n} seleccionados",confirmReplace:"¿Sustituir toda la carta actual por los productos encontrados?"}
 };
 function mpT(k,v){var s=(MPDF_TX[LANG]||MPDF_TX.it)[k]||MPDF_TX.it[k]||k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s;}
 
@@ -485,4 +485,17 @@ function mphUnzip(file){
   return Object.keys(files).map(function(n){var ext=n.split(".").pop().toLowerCase();var ty=ext==="png"?"image/png":ext==="webp"?"image/webp":/hei[cf]/.test(ext)?"image/heic":"image/jpeg";
    return new File([files[n]],n.split("/").pop(),{type:ty});});
  });
+}
+
+// Elimina tutto il menu: prodotti, foto grandi su Firebase e proposta del momento (che puntava a un prodotto vecchio)
+function menuWipe(onDone){
+ var all=(MENU.drink||[]).concat(MENU.food||[]).filter(function(x){return x&&x.name;});
+ if(!all.length){alert(mpT("empty"));return;}
+ if(!confirm(mpT("wipeQ",{n:all.length})))return;
+ all.forEach(function(x){if(x.ph&&typeof menuPhotoDelete==="function")menuPhotoDelete(x.ph);});
+ MENU.drink=[];MENU.food=[];
+ if(typeof offerLocal==="function"&&typeof offerSaveLocal==="function"){var of=offerLocal();if(of){of.on=false;offerSaveLocal(of);}}
+ saveMenu();
+ if(typeof MENU_HOME!=="undefined")MENU_HOME.asked=false;
+ alert(mpT("wiped"));if(onDone)onDone();
 }

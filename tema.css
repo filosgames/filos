@@ -690,3 +690,5 @@ body{overflow-x:hidden;}
 .mf-sel{width:100%;}
 .mf-st{font-size:12.5px;font-weight:700;}
 .mf-st.ok{color:#2E7D4F;}.mf-st.todo{color:#B26A00;}.mf-st.warn{color:#B5261D;}
+.mp-wipe{display:block;width:100%;margin:16px 0 0;padding:12px;border:none;border-radius:999px;background:transparent;font:inherit;font-size:14px;font-weight:800;color:#B5261D;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+.mp-wipe:focus-visible{outline:2px solid #B5261D;outline-offset:2px;}
