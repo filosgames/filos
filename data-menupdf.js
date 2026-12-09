@@ -334,7 +334,7 @@ function menuFotoReview(ph,prods,onDone){
   var u=URL.createObjectURL(x.file);urls.push(u);
   var th=document.createElement("img");th.className="mf-th";th.alt="";row.appendChild(th);
   // foto troppo piccola: si avvisa che nel menu si vedrà sgranata
-  th.onload=function(){x.small=Math.min(th.naturalWidth,th.naturalHeight)<MPH_SMALL;x.px=Math.min(th.naturalWidth,th.naturalHeight);check();};th.src=u;
+  th.onload=function(){x.px=Math.max(th.naturalWidth,th.naturalHeight);x.small=x.px<MPH_SMALL;check();};th.src=u;
   var f=div("mp-f");row.appendChild(f);
   f.appendChild(div("mf-fn",x.file.name));
   var sel=document.createElement("select");sel.className="mp-sel mf-sel";sel.setAttribute("aria-label",x.file.name);
@@ -461,10 +461,39 @@ function mphRender(img,cr,size,q){
  }
  return c.toDataURL("image/jpeg",q);
 }
+// Foto normale (con sfondo): non si taglia niente. Se è quasi quadrata riempie il riquadro;
+// altrimenti si vede tutta intera al centro e i lati vuoti si riempiono con la stessa foto sfocata.
+function mphFit(img,size,q){
+ var W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+ var c=document.createElement("canvas");c.width=size;c.height=size;var x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+ // sfondo: la foto che copre tutto, rimpicciolita a pochi punti e poi ingrandita = sfocata (funziona su tutti i telefoni)
+ var t=document.createElement("canvas");t.width=12;t.height=12;var tx=t.getContext("2d");tx.imageSmoothingEnabled=true;
+ var cs=Math.max(12/W,12/H);tx.drawImage(img,(12-W*cs)/2,(12-H*cs)/2,W*cs,H*cs);
+ x.drawImage(t,0,0,12,12,-size*.08,-size*.08,size*1.16,size*1.16);
+ x.fillStyle="rgba(255,255,255,.18)";x.fillRect(0,0,size,size);
+ // la foto intera, il più grande possibile
+ var src=img,k=1;while(Math.max(W,H)*k/2>size*1.6){var u=document.createElement("canvas");u.width=Math.max(1,Math.round(W*k/2));u.height=Math.max(1,Math.round(H*k/2));var ux=u.getContext("2d");ux.imageSmoothingQuality="high";ux.drawImage(src,0,0,u.width,u.height);src=u;k/=2;}
+ var fs=Math.min(size/W,size/H),dw=W*fs,dh=H*fs;
+ x.drawImage(src,0,0,src.width||W,src.height||H,(size-dw)/2,(size-dh)/2,dw,dh);
+ return c.toDataURL("image/jpeg",q);
+}
 // File → {thumb, big}
 function menuPhotoMake(file){
  return mphLoadImg(file).then(function(o){
   var cr=mphSmartCrop(o.img);
+  if(!cr.alpha){
+   var W=o.img.naturalWidth||o.img.width,H=o.img.naturalHeight||o.img.height,ar=W/H;
+   var out0;
+   if(ar>=.87&&ar<=1.15){
+    // quasi quadrata: riempie il riquadro tagliando solo una striscia sottilissima
+    var m=Math.min(W,H),sq={x:(W-m)/2,y:(H-m)/2,s:m};var bs=Math.max(MPH_THUMB,Math.min(MPH_BIG,Math.round(m)));
+    out0={thumb:mphRender(o.img,sq,MPH_THUMB,.78),big:mphRender(o.img,sq,bs,.86),src:Math.round(m),alpha:false,edge:false};
+   } else {
+    var bs2=Math.max(MPH_THUMB,Math.min(MPH_BIG,Math.round(Math.max(W,H))));
+    out0={thumb:mphFit(o.img,MPH_THUMB,.78),big:mphFit(o.img,bs2,.86),src:Math.round(Math.max(W,H)),alpha:false,edge:false};
+   }
+   URL.revokeObjectURL(o.url);return out0;
+  }
   // la foto grande non si ingrandisce oltre la foto originale (sarebbe solo più pesante, non più nitida)
   var bigSize=Math.max(MPH_THUMB,Math.min(MPH_BIG,Math.round(cr.s)));
   var big=mphRender(o.img,cr,bigSize,.86);
