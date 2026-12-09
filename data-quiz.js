@@ -250,9 +250,11 @@ function offerSaveLocal(o){try{localStorage.setItem("filos_offer",JSON.stringify
 var MENU_MAX=25;
 var MENU_SUBS={
  drink:[["cocktail",{it:"Cocktail",en:"Cocktails",es:"Cócteles"}],["birre",{it:"Birre",en:"Beers",es:"Cervezas"}],["vini",{it:"Vini",en:"Wines",es:"Vinos"}],["super",{it:"Superalcolici",en:"Spirits",es:"Licores"}],["analc",{it:"Analcolici",en:"Soft drinks",es:"Sin alcohol"}]],
- food:[["piatti",{it:"Da mangiare",en:"Food",es:"Para comer"}],["dolci",{it:"Dolci",en:"Desserts",es:"Postres"}]]
+ food:[["antipasti",{it:"Antipasti",en:"Starters",es:"Entrantes"}],["primi",{it:"Primi",en:"First courses",es:"Primeros"}],["secondi",{it:"Secondi",en:"Main courses",es:"Segundos"}],["dolci",{it:"Dolci",en:"Desserts",es:"Postres"}]]
 };
-function menuSubName(tab,id){var f=(MENU_SUBS[tab]||[]).filter(function(x){return x[0]===id;})[0];return f?(f[1][LANG]||f[1].it):"";}
+// Tipi vecchi non più mostrati (i prodotti che li avevano restano visibili in «Tutti»)
+var MENU_SUBS_OLD={food:[["piatti",{it:"Da mangiare",en:"Food",es:"Para comer"}]]};
+function menuSubName(tab,id){var f=(MENU_SUBS[tab]||[]).concat(MENU_SUBS_OLD[tab]||[]).filter(function(x){return x[0]===id;})[0];return f?(f[1][LANG]||f[1].it):"";}
 // Menu pulito da pubblicare (solo i campi che servono ai clienti)
 function pubMenuClean(m){
  var out={drink:[],food:[]};
@@ -694,7 +696,7 @@ function menuHomeData(){
 function menuCount(m){if(!m)return 0;return ["drink","food"].reduce(function(a,t){return a+(m[t]||[]).filter(function(it){return it&&it.name;}).length;},0);}
 function menuHomeTile(){
  var m=menuHomeData();var n=menuCount(m);if(!n)return null;
- var L=({it:["Dal locale","Menu",n===1?"1 proposta":n+" proposte tra drink e cibo"],en:["From the venue","Menu",n===1?"1 item":n+" drinks & food"],es:["Del local","Menú",n===1?"1 propuesta":n+" propuestas entre bebida y comida"]})[LANG]||["Dal locale","Menu",n+" proposte"];
+ var L=({it:["Dal locale","Menu",n===1?"1 proposta":n+" proposte tra drink e food"],en:["From the venue","Menu",n===1?"1 item":n+" drinks & food"],es:["Del local","Menú",n===1?"1 propuesta":n+" propuestas entre bebida y comida"]})[LANG]||["Dal locale","Menu",n+" proposte"];
  var b=document.createElement("button");b.type="button";b.className="season-cb ev-cb menu-cb";
  var st=div("season-txt");
  st.appendChild(el("span","season-tag",L[0]));
@@ -743,7 +745,8 @@ function renderMenuView(){
   var col=MC_COL[i%MC_COL.length];
   var c=document.createElement("button");c.type="button";c.className="mf-card";c.style.setProperty("--ma",col[1]);c.style.setProperty("--mb",col[0]);c.setAttribute("role","listitem");
   var body=div("mf-body");c.appendChild(body);
-  body.appendChild(div("mf-lbl",(it.sub&&menuSubName(tab,it.sub))||(tab==="food"?T("menuFood"):T("menuDrink"))));
+  var _sl=(MENU_SUBS[tab]||[]).filter(function(x){return x[0]===it.sub;})[0];
+  body.appendChild(div("mf-lbl",_sl?(_sl[1][LANG]||_sl[1].it):(tab==="food"?T("menuFood"):T("menuDrink"))));
   body.appendChild(div("mf-name",it.name));
   var ph=endPic(it,tab,"mf-pic");body.appendChild(ph);
   var ft=div("mf-ft");ft.appendChild(div("mf-price",it.price?"€ "+it.price:""));

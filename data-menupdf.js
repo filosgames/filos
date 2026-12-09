@@ -42,7 +42,10 @@ var MPDF_HEADS=[
  [/\b(superalcolici|distillati|amari|grappe?|whiske?y|rum|liquori|spirits?|licores|destilados|cognac|brandy|gin ?(list|tonic)?|vodka)\b/i,"drink","super"],
  [/\b(analcolici|bibite|soft ?drinks?|succhi|juices?|zumos?|refrescos?|sin alcohol|non[- ]alcoholic|caffetteria|caff[eè]|coffee|bevande calde|tisane|t[eè]s?)\b/i,"drink","analc"],
  [/\b(dolci|desserts?|postres|gelat[oi]|ice ?cream|torte|pasticceria)\b/i,"food","dolci"],
- [/\b(antipasti|primi|secondi|panini|pizz[ae]|piatti|taglieri|stuzzichini|cucina|burgers?|hamburger|insalat[ae]|contorni|piadin[ae]|toast|tapas|starters?|mains?|sandwich(es)?|bocadillos?|entrantes|platos|food|da mangiare|snacks?|fritti|bruschett[ae])\b/i,"food","piatti"],
+ [/\b(antipasti|starters?|appetizers?|entrantes|taglieri|stuzzichini|bruschett[ae]|tapas)\b/i,"food","antipasti"],
+ [/\b(primi|primi piatti|first courses?|primeros|pasta|risotti|zuppe)\b/i,"food","primi"],
+ [/\b(secondi|secondi piatti|main courses?|mains?|segundos|carne|pesce|grigliat[ae])\b/i,"food","secondi"],
+ [/\b(panini|pizz[ae]|piatti|cucina|burgers?|hamburger|insalat[ae]|contorni|piadin[ae]|toast|sandwich(es)?|bocadillos?|platos|food|da mangiare|snacks?|fritti)\b/i,"food",""],
  [/^(drinks?|bevande|bebidas|da bere|to drink)$/i,"drink",""],
  [/^(cibo|food|comida|da mangiare|menu cucina)$/i,"food",""]
 ];
