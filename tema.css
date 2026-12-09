@@ -545,7 +545,7 @@ body{overflow-x:hidden;}
 .ms-track:focus-visible{outline:3px solid #172038;outline-offset:3px;}
 .ms-strip{position:absolute;top:0;left:0;height:100%;border:none;padding:0;margin:0;border-radius:8px;background:var(--mb);overflow:hidden;cursor:pointer;will-change:transform,width;-webkit-tap-highlight-color:transparent;}
 .ms-strip img{width:100%;height:100%;object-fit:cover;display:block;}
-.ms-strip.on.has-ph{background:color-mix(in srgb,var(--mb) 30%,#fff);}
+.ms-strip.on.has-ph{background:var(--mb);}
 .ms-strip.on img{object-fit:contain;padding:8px;box-sizing:border-box;}
 .end2 .menu-note{margin-top:10px!important;}
 @media (max-height:680px){.ms-track{height:172px;}.end2 .end2-shop{margin-top:16px;}}
@@ -696,3 +696,6 @@ body{overflow-x:hidden;}
 .mf-card{height:auto!important;}
 .mf-pic{flex:none!important;width:100%;aspect-ratio:1/1;min-height:0!important;}
 .mf-pic img{object-fit:cover;}
+/* Foto senza sfondo: dietro si vede il colore del prodotto (quello della scheda) */
+.mf-pic{background:transparent!important;}
+.mf-pic.ico{background:color-mix(in srgb,var(--mb) 70%,#fff)!important;}

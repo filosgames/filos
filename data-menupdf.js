@@ -391,6 +391,17 @@ function mphSmartCrop(img){
  var N=72,sc=N/Math.max(W,H),w=Math.max(8,Math.round(W*sc)),h=Math.max(8,Math.round(H*sc));
  var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,w,h);
  var d=x.getImageData(0,0,w,h).data;
+ // Foto senza sfondo (PNG trasparente): il prodotto è dove la foto non è trasparente
+ var tr=0;for(var ai=3;ai<d.length;ai+=4)if(d[ai]<235)tr++;
+ if(tr>w*h*.03){
+  var ax0=w,ax1=-1,ay0=h,ay1=-1;
+  for(var ay=0;ay<h;ay++)for(var ax=0;ax<w;ax++)if(d[(ay*w+ax)*4+3]>40){if(ax<ax0)ax0=ax;if(ax>ax1)ax1=ax;if(ay<ay0)ay0=ay;if(ay>ay1)ay1=ay;}
+  if(ax1<0)return {x:(W-m)/2,y:(H-m)/2,s:m,alpha:true};
+  var abw=(ax1-ax0+1)/sc,abh=(ay1-ay0+1)/sc,as=Math.max(abw,abh)*1.16;
+  var acx=(ax0+ax1+1)/2/sc,acy=(ay0+ay1+1)/2/sc;
+  // fuori dalla foto è trasparente: il prodotto resta sempre al centro, con lo stesso spazio intorno
+  return {x:acx-as/2,y:acy-as/2,s:as,alpha:true};
+ }
  // colore dello sfondo: media del bordo
  var br=0,bg=0,bb=0,bn=0;function px(i){return [d[i],d[i+1],d[i+2]];}
  for(var xx=0;xx<w;xx++){[0,h-1].forEach(function(yy){var i=(yy*w+xx)*4;br+=d[i];bg+=d[i+1];bb+=d[i+2];bn++;});}
@@ -434,8 +445,13 @@ function mphRender(img,cr,size,q){
  // ridimensionamento a passi per una foto più nitida: prima si riduce tutta la foto, poi si ritaglia
  var src=img,k=1;
  while(Math.max(W,H)*k/2>size*1.6*Math.max(W,H)/cr.s){var t=document.createElement("canvas");t.width=Math.max(1,Math.round(W*k/2));t.height=Math.max(1,Math.round(H*k/2));var tx=t.getContext("2d");tx.imageSmoothingQuality="high";tx.drawImage(src,0,0,t.width,t.height);src=t;k/=2;}
- if(cr.bg){x.fillStyle=cr.bg;x.fillRect(0,0,size,size);}
+ if(cr.bg&&!cr.alpha){x.fillStyle=cr.bg;x.fillRect(0,0,size,size);}
  var sc=size/cr.s;x.drawImage(src,0,0,src.width||W,src.height||H,-cr.x*sc,-cr.y*sc,W*sc,H*sc);
+ if(cr.alpha){
+  // senza sfondo: si tiene la trasparenza (WebP dove il telefono lo sa fare, altrimenti PNG); dietro si vede il colore della scheda
+  var wb=c.toDataURL("image/webp",q);if(/^data:image\/webp/.test(wb))return wb;
+  return c.toDataURL("image/png");
+ }
  return c.toDataURL("image/jpeg",q);
 }
 // File → {thumb, big}
@@ -444,7 +460,11 @@ function menuPhotoMake(file){
   var cr=mphSmartCrop(o.img);
   // la foto grande non si ingrandisce oltre la foto originale (sarebbe solo più pesante, non più nitida)
   var bigSize=Math.max(MPH_THUMB,Math.min(MPH_BIG,Math.round(cr.s)));
-  var out={thumb:mphRender(o.img,cr,MPH_THUMB,.78),big:mphRender(o.img,cr,bigSize,.86),src:Math.round(cr.s)};
+  var big=mphRender(o.img,cr,bigSize,.86);
+  // foto trasparenti in PNG sono pesanti: si rimpicciolisce finché sta sotto il limite di Firebase
+  while(big.length>560000&&bigSize>420){bigSize=Math.round(bigSize*.82);big=mphRender(o.img,cr,bigSize,.82);}
+  // miniatura: con la trasparenza più piccola (il PNG pesa di più); la foto grande arriva subito dopo
+  var out={thumb:mphRender(o.img,cr,cr.alpha?140:MPH_THUMB,.78),big:big,src:Math.round(cr.s),alpha:!!cr.alpha};
   URL.revokeObjectURL(o.url);return out;
  });
 }
