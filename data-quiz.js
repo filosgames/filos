@@ -695,28 +695,52 @@ function menuHomeTile(){
  b.onclick=function(){S.screen="menuv";render();window.scrollTo(0,0);};
  return b;
 }
+// Menu a tutto schermo come il video di riferimento: schede grandi colorate che si scorrono,
+// quella al centro dritta, le vicine inclinate ai lati; contatore in alto a destra; Drink / Cibo.
 function renderMenuView(){
  clr();addBackArrow(goHome);
- var root=document.getElementById("root");var w=div("mv-wrap");root.appendChild(w);
- w.appendChild(el("h2","mv-title",({it:"Menu",en:"Menu",es:"Menú"})[LANG]||"Menu"));
+ var root=document.getElementById("root");var w=div("mf");root.appendChild(w);
  var m=MENU_HOME.menu||{drink:[],food:[]};
- [["drink",T("menuDrink")],["food",T("menuFood")]].forEach(function(g){
-  var its=(m[g[0]]||[]).filter(function(it){return it&&it.name;});if(!its.length)return;
-  var sec=div("mv-sec");w.appendChild(sec);
-  sec.appendChild(div("mv-h",g[1]));
-  its.forEach(function(it){
-   var row=document.createElement("button");row.type="button";row.className="mv-row";
-   row.appendChild(endPic(it,g[0],"mv-pic"));
-   var tx=div("mv-tx");tx.appendChild(div("mv-name",it.name));
-   if(it.desc)tx.appendChild(div("mv-desc",it.desc));
-   if(it.allergeni&&it.allergeni.length)tx.appendChild(div("mv-al",T("allergLabel")+": "+it.allergeni.map(allergName).join(", ")));
-   row.appendChild(tx);
-   row.appendChild(div("mv-price",it.price?"€ "+it.price:""));
-   row.onclick=function(){logMenuClick(g[0],it.name);endSheet(it,g[0],"",false);};
-   sec.appendChild(row);
-  });
+ var tabs=["drink","food"].filter(function(t){return (m[t]||[]).some(function(it){return it&&it.name;});});
+ if(!tabs.length){goHome();return;}
+ if(tabs.indexOf(S.mfTab)<0)S.mfTab=tabs[0];
+ var top=div("mf-top");w.appendChild(top);
+ var cnt=div("mf-count");top.appendChild(cnt);
+ top.appendChild(el("h2","mf-title",({it:"Menu",en:"Menu",es:"Menú"})[LANG]||"Menu"));
+ if(tabs.length>1){
+  var seg=div("mf-seg");top.appendChild(seg);
+  tabs.forEach(function(t){var b=btn("mf-seg-b"+(t===S.mfTab?" on":""),t==="food"?T("menuFood"):T("menuDrink"),function(){if(S.mfTab===t)return;S.mfTab=t;renderMenuView();});b.setAttribute("aria-pressed",t===S.mfTab?"true":"false");seg.appendChild(b);});
+ } else top.appendChild(div("mf-sub",tabs[0]==="food"?T("menuFood"):T("menuDrink")));
+ var tab=S.mfTab;var its=(m[tab]||[]).filter(function(it){return it&&it.name;});
+ var trk=div("mf-track");w.appendChild(trk);trk.setAttribute("role","list");
+ var cards=[];
+ its.forEach(function(it,i){
+  var col=MC_COL[i%MC_COL.length];
+  var c=document.createElement("button");c.type="button";c.className="mf-card";c.style.setProperty("--ma",col[1]);c.style.setProperty("--mb",col[0]);c.setAttribute("role","listitem");
+  var body=div("mf-body");c.appendChild(body);
+  body.appendChild(div("mf-lbl",tab==="food"?T("menuFood"):T("menuDrink")));
+  body.appendChild(div("mf-name",it.name));
+  var ph=endPic(it,tab,"mf-pic");body.appendChild(ph);
+  var ft=div("mf-ft");ft.appendChild(div("mf-price",it.price?"€ "+it.price:""));
+  if(it.allergeni&&it.allergeni.length)ft.appendChild(div("mf-al",it.allergeni.length+" "+(({it:"allergeni",en:"allergens",es:"alérgenos"})[LANG]||"allergeni")));
+  ft.appendChild(el("span","mf-go",""));body.appendChild(ft);
+  c.appendChild(div("mf-band"));
+  c.setAttribute("aria-label",it.name+(it.price?" · € "+it.price:""));
+  c.onclick=function(){logMenuClick(tab,it.name);endSheet(it,tab,"",false);};
+  trk.appendChild(c);cards.push(c);
  });
- w.appendChild(div("menu-note mv-note",T("menuNote")));
+ var cur=-1;
+ function tilt(){
+  var r=trk.getBoundingClientRect(),mid=r.left+r.width/2,best=0,bd=1e9;
+  cards.forEach(function(c,i){var cw=c.offsetWidth,cc=c.offsetLeft-trk.scrollLeft+cw/2+r.left,d=(cc-mid)/cw;
+   var a=Math.max(-1.6,Math.min(1.6,d));
+   c.style.transform="translate3d(0,"+(Math.abs(a)*18).toFixed(1)+"px,0) rotate("+(a*9).toFixed(2)+"deg) scale("+(1-Math.min(1,Math.abs(a))*.05).toFixed(3)+")";
+   if(Math.abs(d)<bd){bd=Math.abs(d);best=i;}});
+  if(best!==cur){cur=best;cnt.innerHTML="";cnt.appendChild(document.createTextNode((best+1)+"/"+cards.length));var ic=endPic({},tab,"mf-count-ic");cnt.appendChild(ic);}
+ }
+ var raf=0;trk.addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;tilt();});},{passive:true});
+ window.addEventListener("resize",tilt,{passive:true});
+ setTimeout(tilt,0);tilt();
 }
 function homeDuoMount(wrap,duo){
  var v=window.FL_HOMEV||HOME_DUO_STYLE;if(v)wrap.classList.add("hv-"+v);
