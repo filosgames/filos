@@ -557,3 +557,9 @@ body{overflow-x:hidden;}
 .ms-grp.on{opacity:1;}
 @media (max-height:680px){.ms-head{margin-bottom:6px;}.ms-track{height:166px;}}
 @media (prefers-reduced-motion:reduce){.ms-grp{transition:none;}}
+.ms-track.in{animation:msIn .3s ease both;}
+.ms-head{min-height:0!important;height:18px!important;margin:0 0 8px!important;}
+.end2 .end2-shop{margin-top:18px!important;}
+@media (max-height:680px){.ms-track{height:182px!important;}}
+.ms-track.in{animation:msIn2 .25s ease both;}
+@keyframes msIn2{from{opacity:.35}to{opacity:1}}
