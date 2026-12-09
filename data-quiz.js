@@ -763,7 +763,16 @@ function renderMenuView(){
  // Foto grande (nitida) scaricata solo per la scheda al centro e le due vicine
  function mfBig(i){var it=its[i],c=cards[i];if(!it||!c||!it.ph||c._big||typeof menuPhotoBig!=="function")return;c._big=1;
   menuPhotoBig(MENU_HOME.v||filosVenue(),it.ph).then(function(d){var im=d&&c.querySelector(".mf-pic img");if(im)im.src=d;});}
- function measure(){var c0=cards[0];geo={W:trk.clientWidth,H:trk.clientHeight,w:c0?c0.offsetWidth:0,h:c0?c0.offsetHeight:0};geo.step=geo.w+14;}
+ function measure(){
+  // foto quadrata intera: la larghezza della scheda si adatta all'altezza disponibile
+  var TW=trk.clientWidth,TH=trk.clientHeight,base=Math.min(window.innerWidth*.78,420);
+  cards.forEach(function(c){c.style.width=base+"px";});
+  var extra=0;cards.forEach(function(c){var pic=c.querySelector(".mf-pic");if(pic)extra=Math.max(extra,c.offsetHeight-pic.offsetHeight);});
+  var w=Math.max(180,Math.min(base,TH-34-extra+32));
+  cards.forEach(function(c){c.style.width=w+"px";});
+  var hmax=0;cards.forEach(function(c){hmax=Math.max(hmax,c.offsetHeight);});
+  geo={W:TW,H:TH,w:w,h:hmax};geo.step=geo.w+14;
+ }
  function layout(){
   if(!geo||!geo.w)measure();
   for(var i=0;i<n;i++){var c=cards[i],a=i-p;

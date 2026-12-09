@@ -226,15 +226,15 @@ var MFOTO_TX={
  it:{btn:"Carica le foto insieme",hint:"Foto o un file ZIP con le foto chiamate come i prodotti (es. «negroni.jpg»): le abbino e le ritaglio da solo.",reading:"Preparo le foto…",
   title:"Abbina le foto",sub:"{a} foto su {n} abbinate da sole. Controlla e scegli il prodotto per quelle che mancano.",none:"Nessun prodotto",
   auto:"abbinata",manual:"da scegliere",save:"Salva le foto",cancel:"Annulla",noItems:"Prima aggiungi i prodotti al menu (anche dal PDF), poi carica le foto.",
-  zipEmpty:"Nello ZIP non ho trovato foto (jpg o png).",zipErr:"Non riesco ad aprire lo ZIP. Prova a crearlo di nuovo.",done:"Fatto: {n} foto salvate.",full:"Lo spazio del telefono per il menu è pieno: alcune foto potrebbero non essere state salvate. Prova con meno foto.",dup:"già scelto per un'altra foto",replace:"sostituisce la foto attuale"},
+  zipEmpty:"Nello ZIP non ho trovato foto (jpg o png).",zipErr:"Non riesco ad aprire lo ZIP. Prova a crearlo di nuovo.",done:"Fatto: {n} foto salvate.",full:"Lo spazio del telefono per il menu è pieno: alcune foto potrebbero non essere state salvate. Prova con meno foto.",dup:"già scelto per un'altra foto",small:"foto piccola ({px} px): si vedrà poco nitida",smallAll:"{n} foto sono piccole (meno di 700 px) e si vedranno poco nitide: per una qualità migliore usa le foto originali, grandi almeno 1000 px.",replace:"sostituisce la foto attuale"},
  en:{btn:"Upload all photos",hint:"Photos or a ZIP file with photos named like the items (e.g. “negroni.jpg”): I match and crop them automatically.",reading:"Preparing photos…",
   title:"Match the photos",sub:"{a} of {n} photos matched automatically. Check them and choose the item for the missing ones.",none:"No item",
   auto:"matched",manual:"to choose",save:"Save photos",cancel:"Cancel",noItems:"First add the items to the menu (also from PDF), then upload the photos.",
-  zipEmpty:"I found no photos (jpg or png) in the ZIP.",zipErr:"I can't open the ZIP. Try creating it again.",done:"Done: {n} photos saved.",full:"The phone's space for the menu is full: some photos may not have been saved. Try with fewer photos.",dup:"already chosen for another photo",replace:"replaces the current photo"},
+  zipEmpty:"I found no photos (jpg or png) in the ZIP.",zipErr:"I can't open the ZIP. Try creating it again.",done:"Done: {n} photos saved.",full:"The phone's space for the menu is full: some photos may not have been saved. Try with fewer photos.",dup:"already chosen for another photo",small:"small photo ({px} px): it will look soft",smallAll:"{n} photos are small (under 700 px) and will look soft: for better quality use the original photos, at least 1000 px.",replace:"replaces the current photo"},
  es:{btn:"Subir todas las fotos",hint:"Fotos o un ZIP con las fotos llamadas como los productos (p. ej. «negroni.jpg»): las asocio y las recorto solo.",reading:"Preparando las fotos…",
   title:"Asocia las fotos",sub:"{a} de {n} fotos asociadas automáticamente. Revísalas y elige el producto para las que faltan.",none:"Ningún producto",
   auto:"asociada",manual:"por elegir",save:"Guardar fotos",cancel:"Cancelar",noItems:"Primero añade los productos a la carta (también desde PDF) y luego sube las fotos.",
-  zipEmpty:"No he encontrado fotos (jpg o png) en el ZIP.",zipErr:"No puedo abrir el ZIP. Prueba a crearlo de nuevo.",done:"Hecho: {n} fotos guardadas.",full:"El espacio del teléfono para la carta está lleno: puede que algunas fotos no se hayan guardado. Prueba con menos fotos.",dup:"ya elegido para otra foto",replace:"sustituye la foto actual"}
+  zipEmpty:"No he encontrado fotos (jpg o png) en el ZIP.",zipErr:"No puedo abrir el ZIP. Prueba a crearlo de nuevo.",done:"Hecho: {n} fotos guardadas.",full:"El espacio del teléfono para la carta está lleno: puede que algunas fotos no se hayan guardado. Prueba con menos fotos.",dup:"ya elegido para otra foto",small:"foto pequeña ({px} px): se verá poco nítida",smallAll:"{n} fotos son pequeñas (menos de 700 px) y se verán poco nítidas: para mejor calidad usa las fotos originales, de al menos 1000 px.",replace:"sustituye la foto actual"}
 };
 function mfT(k,v){var s=(MFOTO_TX[LANG]||MFOTO_TX.it)[k]||MFOTO_TX.it[k]||k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s;}
 
@@ -332,7 +332,9 @@ function menuFotoReview(ph,prods,onDone){
  ph.forEach(function(x,i){
   var row=div("mp-row mf-row");list.appendChild(row);
   var u=URL.createObjectURL(x.file);urls.push(u);
-  var th=document.createElement("img");th.className="mf-th";th.src=u;th.alt="";row.appendChild(th);
+  var th=document.createElement("img");th.className="mf-th";th.alt="";row.appendChild(th);
+  // foto troppo piccola: si avvisa che nel menu si vedrà sgranata
+  th.onload=function(){x.small=Math.min(th.naturalWidth,th.naturalHeight)<MPH_SMALL;x.px=Math.min(th.naturalWidth,th.naturalHeight);check();};th.src=u;
   var f=div("mp-f");row.appendChild(f);
   f.appendChild(div("mf-fn",x.file.name));
   var sel=document.createElement("select");sel.className="mp-sel mf-sel";sel.setAttribute("aria-label",x.file.name);
@@ -353,7 +355,8 @@ function menuFotoReview(ph,prods,onDone){
   .then(function(n){
    prog.remove();saveMenu();
    var okSaved=true;try{okSaved=localStorage.getItem("filos_menu")===JSON.stringify(MENU);}catch(e){okSaved=false;}
-   close();alert(okSaved?mfT("done",{n:n}):mfT("full"));if(onDone)onDone();
+   var nSmall=todo.filter(function(x){return x.small;}).length;
+   close();alert((okSaved?mfT("done",{n:n}):mfT("full"))+(nSmall?"\n\n"+mfT("smallAll",{n:nSmall}):""));if(onDone)onDone();
   });
  });
  ft.appendChild(btn("ebtn out mp-cancel",mfT("cancel"),close));ft.appendChild(saveB);
@@ -363,6 +366,7 @@ function menuFotoReview(ph,prods,onDone){
    if(x.pick<0){t=mfT("manual");cls="todo";}
    else if(cnt[x.pick]>1){t=mfT("dup");cls="warn";}
    else{t=(x.auto?"✓ "+mfT("auto"):"✓")+(prods[x.pick].has?" · "+mfT("replace"):"");cls="ok";}
+   if(x.small){t+=(t?" · ":"")+mfT("small",{px:x.px});if(cls==="ok")cls="todo";}
    s.st.textContent=t;s.st.className="mf-st "+cls;});
   var dup=Object.keys(cnt).some(function(k){return cnt[k]>1;});
   saveB.textContent=mfT("save")+" ("+n+")";saveB.disabled=!n||dup;
@@ -376,7 +380,7 @@ function menuFotoReview(ph,prods,onDone){
 // dettagli e colori diversi dallo sfondo), poi salvata in due misure:
 //  - miniatura 240×240 dentro il menu (leggera: strisce, elenco, primo colpo d'occhio)
 //  - foto grande 1000×1000 a parte su Firebase (filos_ph/{locale}/{id}), scaricata solo quando la scheda si guarda.
-var MPH_BIG=1000,MPH_THUMB=240;
+var MPH_BIG=1000,MPH_THUMB=320,MPH_SMALL=700;
 function mphLoadImg(file){
  return new Promise(function(ok,ko){var url=URL.createObjectURL(file);var img=new Image();
   img.onload=function(){ok({img:img,url:url});};img.onerror=function(){URL.revokeObjectURL(url);ko();};img.src=url;});
@@ -419,11 +423,9 @@ function mphSmartCrop(img){
  var s=Math.max(bw,bh)*1.4;s=Math.max(m*.55,Math.min(m,s));
  var ccx=((px2[0]+px2[1])/2*.6+cx*.4)/sc,ccy=((py2[0]+py2[1])/2*.6+cy*.4)/sc;
  var ox,oy;
- if(flat){
-  // fondo liscio: il prodotto resta al centro, anche se il quadrato esce un po' dalla foto
-  ox=Math.max(-s*.3,Math.min(W-s*.7,ccx-s/2));oy=Math.max(-s*.3,Math.min(H-s*.7,ccy-s/2));
- } else {ox=Math.max(0,Math.min(W-s,ccx-s/2));oy=Math.max(0,Math.min(H-s,ccy-s/2));}
- return {x:ox,y:oy,s:s,bg:bgc};
+ // il quadrato resta sempre dentro la foto (niente bande di colore aggiunte ai bordi)
+ ox=Math.max(0,Math.min(W-s,ccx-s/2));oy=Math.max(0,Math.min(H-s,ccy-s/2));
+ return {x:ox,y:oy,s:s};
 }
 function mphRender(img,cr,size,q){
  var c=document.createElement("canvas");c.width=size;c.height=size;var x=c.getContext("2d");
@@ -440,7 +442,9 @@ function mphRender(img,cr,size,q){
 function menuPhotoMake(file){
  return mphLoadImg(file).then(function(o){
   var cr=mphSmartCrop(o.img);
-  var out={thumb:mphRender(o.img,cr,MPH_THUMB,.74),big:mphRender(o.img,cr,MPH_BIG,.84)};
+  // la foto grande non si ingrandisce oltre la foto originale (sarebbe solo più pesante, non più nitida)
+  var bigSize=Math.max(MPH_THUMB,Math.min(MPH_BIG,Math.round(cr.s)));
+  var out={thumb:mphRender(o.img,cr,MPH_THUMB,.78),big:mphRender(o.img,cr,bigSize,.86),src:Math.round(cr.s)};
   URL.revokeObjectURL(o.url);return out;
  });
 }
