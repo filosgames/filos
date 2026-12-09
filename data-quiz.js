@@ -266,6 +266,7 @@ function pubMenuClean(m){
   var al=arr(it.allergeni);if(al.length)o.allergeni=al.slice(0,14).map(String);
   if(it.sub&&menuSubName(t,it.sub))o.sub=it.sub;
   if(typeof it.ph==="string"&&/^[a-z0-9]{6,24}$/.test(it.ph))o.ph=it.ph;
+  if(it.phe)o.phe=1;
   out[t].push(o);
  });});
  return out;
@@ -749,7 +750,7 @@ function renderMenuView(){
   var _sl=(MENU_SUBS[tab]||[]).filter(function(x){return x[0]===it.sub;})[0];
   body.appendChild(div("mf-lbl",_sl?(_sl[1][LANG]||_sl[1].it):(tab==="food"?T("menuFood"):T("menuDrink"))));
   body.appendChild(div("mf-name",it.name));
-  var ph=endPic(it,tab,"mf-pic");body.appendChild(ph);
+  var ph=endPic(it,tab,"mf-pic");if(it.phe)ph.classList.add("edge");body.appendChild(ph);
   var ft=div("mf-ft");ft.appendChild(div("mf-price",it.price?"€ "+it.price:""));
   if(it.allergeni&&it.allergeni.length)ft.appendChild(div("mf-al",it.allergeni.length+" "+(({it:"allergeni",en:"allergens",es:"alérgenos"})[LANG]||"allergeni")));
   ft.appendChild(el("span","mf-go",""));body.appendChild(ft);
@@ -6186,7 +6187,7 @@ function renderMenuEditor(panel){
      // Ritaglio automatico sul prodotto e foto grande a parte (come il caricamento di tante foto)
      if(typeof menuPhotoMake==="function"){
       lt.textContent="…";
-      menuPhotoMake(file).then(function(ph){var c=MENU[tab][idx];return menuPhotoUpload(ph.big,c.ph).then(function(id){c.photo=ph.thumb;if(id)c.ph=id;else delete c.ph;saveMenu();refreshPhoto();});})
+      menuPhotoMake(file).then(function(ph){var c=MENU[tab][idx];return menuPhotoUpload(ph.big,c.ph).then(function(id){c.photo=ph.thumb;if(id)c.ph=id;else delete c.ph;if(ph.edge)c.phe=1;else delete c.phe;saveMenu();refreshPhoto();});})
       .catch(function(){lt.textContent=T("ui_tocca_per_aggiungere_foto");});
       return;
      }

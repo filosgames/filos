@@ -350,7 +350,7 @@ function menuFotoReview(ph,prods,onDone){
   var todo=ph.filter(function(x){return x.pick>=0;});saveB.disabled=true;
   var prog=div("mp-busy","0/"+todo.length);document.body.appendChild(prog);
   todo.reduce(function(pr,x){return pr.then(function(n){return menuPhotoMake(x.file).then(function(ph){var p=prods[x.pick];var it=MENU[p.tab][p.idx];
-    return menuPhotoUpload(ph.big,it.ph).then(function(id){it.photo=ph.thumb;if(id)it.ph=id;else delete it.ph;prog.textContent=(n+1)+"/"+todo.length;return n+1;});
+    return menuPhotoUpload(ph.big,it.ph).then(function(id){it.photo=ph.thumb;if(id)it.ph=id;else delete it.ph;if(ph.edge)it.phe=1;else delete it.phe;prog.textContent=(n+1)+"/"+todo.length;return n+1;});
    }).catch(function(){return n;});});},Promise.resolve(0))
   .then(function(n){
    prog.remove();saveMenu();
@@ -400,7 +400,14 @@ function mphSmartCrop(img){
   var abw=(ax1-ax0+1)/sc,abh=(ay1-ay0+1)/sc,as=Math.max(abw,abh)*1.16;
   var acx=(ax0+ax1+1)/2/sc,acy=(ay0+ay1+1)/2/sc;
   // fuori dalla foto è trasparente: il prodotto resta sempre al centro, con lo stesso spazio intorno
-  return {x:acx-as/2,y:acy-as/2,s:as,alpha:true};
+  var ox2=acx-as/2,oy2=acy-as/2;
+  // Prodotto già tagliato nella foto originale (tocca un bordo): quel lato si appoggia al bordo del riquadro,
+  // così il taglio coincide con il bordo e non resta a metà del colore
+  function edgeCount(vert,pos){var n=0,len=vert?h:w;for(var e=0;e<len;e++){var ii=vert?(e*w+pos):(pos*w+e);if(d[ii*4+3]>200)n++;}return n;}
+  var tL=edgeCount(true,0)>h*.04,tR=edgeCount(true,w-1)>h*.04,tT=edgeCount(false,0)>w*.04,tB=edgeCount(false,h-1)>w*.04;
+  if(tL&&!tR)ox2=0;else if(tR&&!tL)ox2=W-as;else if(tL&&tR){as=Math.max(as,W);ox2=(W-as)/2;}
+  if(tT&&!tB)oy2=0;else if(tB&&!tT)oy2=H-as;else if(tT&&tB){as=Math.max(as,H);oy2=(H-as)/2;}
+  return {x:ox2,y:oy2,s:as,alpha:true,edge:(tL||tR||tT||tB)};
  }
  // colore dello sfondo: media del bordo
  var br=0,bg=0,bb=0,bn=0;function px(i){return [d[i],d[i+1],d[i+2]];}
@@ -464,7 +471,7 @@ function menuPhotoMake(file){
   // foto trasparenti in PNG sono pesanti: si rimpicciolisce finché sta sotto il limite di Firebase
   while(big.length>560000&&bigSize>420){bigSize=Math.round(bigSize*.82);big=mphRender(o.img,cr,bigSize,.82);}
   // miniatura: con la trasparenza più piccola (il PNG pesa di più); la foto grande arriva subito dopo
-  var out={thumb:mphRender(o.img,cr,cr.alpha?140:MPH_THUMB,.78),big:big,src:Math.round(cr.s),alpha:!!cr.alpha};
+  var out={thumb:mphRender(o.img,cr,cr.alpha?140:MPH_THUMB,.78),big:big,src:Math.round(cr.s),alpha:!!cr.alpha,edge:!!cr.edge};
   URL.revokeObjectURL(o.url);return out;
  });
 }

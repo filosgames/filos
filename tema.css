@@ -699,3 +699,5 @@ body{overflow-x:hidden;}
 /* Foto senza sfondo: dietro si vede il colore del prodotto (quello della scheda) */
 .mf-pic{background:transparent!important;}
 .mf-pic.ico{background:color-mix(in srgb,var(--mb) 70%,#fff)!important;}
+/* foto senza sfondo ma già tagliata nell'originale: riquadro visibile, così il taglio sta sul bordo */
+.mf-pic.edge{background:color-mix(in srgb,var(--mb) 55%,#fff)!important;}
