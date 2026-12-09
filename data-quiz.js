@@ -5469,13 +5469,8 @@ function renderEnd(){
   var tabs=["drink","food"].filter(function(t){return (menu[t]||[]).length>0;});
   if(!tabs.length)return;
   if(tabs.indexOf(S.menuTab)<0)S.menuTab=tabs[0];
-  // Il menu intero resta chiuso: si apre con «Vedi tutto il menu»
-  var EWm=endWheelTxt();
-  var mOpen=document.createElement("button");mOpen.type="button";mOpen.className="ebtn out end2-menu-open";
-  mOpen.textContent=ofItem?EWm.menuAll:EWm.menuOpen;shop.appendChild(mOpen);
-  var ms=div("end2-menu");ms.style.display="none";shop.appendChild(ms);
-  mOpen.onclick=function(){var op=ms.style.display==="none";ms.style.display=op?"":"none";mOpen.textContent=op?EWm.menuClose:(ofItem?EWm.menuAll:EWm.menuOpen);if(op){var _t=ms.querySelector(".mc-track");if(_t)setTimeout(function(){_t.dispatchEvent(new Event("scroll"));},20);try{ms.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}}};
-  ms.appendChild(div("end2-menu-t",T("endMenuTitle")));
+  // Il menu è sempre aperto: subito Drink / Cibo e le schede
+  var ms=div("end2-menu");shop.appendChild(ms);
   var tb=null;
   if(tabs.length>1){tb=div("menu-tabs");ms.appendChild(tb);}
   var grid=div("mc-wrap");ms.appendChild(grid);
