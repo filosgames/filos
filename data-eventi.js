@@ -596,6 +596,9 @@ function evRenderApprove(){
  }).catch(function(){box.innerHTML="";box.appendChild(div("ev-empty",evT("err")));});
 }
 // Riquadro in home (accanto a «Di stagione»)
+// EVENTI IN PAUSA (decisione dell'utente del 09/12/2026): la sezione è stata sostituita dal Menu in home.
+// Tutto il codice resta qui: per riaccenderla basta mettere EVENTI_ON=true.
+var EVENTI_ON=false;
 function evHomeTile(){
  var b=document.createElement("button");b.type="button";b.className="season-cb ev-cb";b.style.setProperty("--c","#3B82F6");
  var st=div("season-txt");

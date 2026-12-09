@@ -570,3 +570,18 @@ body{overflow-x:hidden;}
 .ms-old.out{opacity:0;}
 .ms-track.in{animation:none!important;}
 .ms-grp{transition:opacity .32s ease!important;}
+/* Menu del locale (dalla home, al posto di Eventi): elenco elegante, niente riquadri bianchi */
+.mv-wrap{max-width:560px;margin:0 auto;padding:4px 20px 28px;text-align:left;}
+.mv-title{font-size:30px;font-weight:800;color:#172038;letter-spacing:-.5px;margin:6px 0 14px;}
+.mv-sec{margin:0 0 22px;}
+.mv-h{font-size:13px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#172038;padding:0 0 8px;border-bottom:1.5px solid #172038;}
+.mv-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border-bottom:1px solid rgba(23,32,56,.12);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mv-row:focus-visible{outline:2px solid #172038;outline-offset:2px;border-radius:6px;}
+.mv-pic{flex:0 0 58px;width:58px;height:58px;border-radius:12px;overflow:hidden;background:#EFE8DA;display:flex;align-items:center;justify-content:center;color:#7A7F8E;}
+.mv-pic img{width:100%;height:100%;object-fit:cover;display:block;}
+.mv-tx{flex:1;min-width:0;}
+.mv-name{font-size:17px;font-weight:800;color:#172038;line-height:1.2;}
+.mv-desc{font-size:13.5px;color:#4B5470;line-height:1.35;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.mv-al{font-size:11.5px;color:#7A7F8E;margin-top:4px;}
+.mv-price{flex:0 0 auto;font-size:16px;font-weight:800;color:#172038;white-space:nowrap;}
+.mv-note{text-align:center;margin-top:6px!important;}

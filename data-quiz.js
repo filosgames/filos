@@ -659,9 +659,64 @@ function pigDrop(pig){
 var HOME_DUO_STYLE="b";
 function homeIco(k){
  var d=k==="pin"?'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'
+  :k==="menu"?'<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/>'
   :'<path d="M12 3l2.2 5.6L20 9.3l-4.5 3.8 1.5 5.9L12 15.8 7 19l1.5-5.9L4 9.3l5.8-.7z"/>';
  var x=document.createElement("span");x.className="home-ico";x.setAttribute("aria-hidden","true");
  x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#172038" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+d+'</svg>';return x;
+}
+// ══ Menu del locale in home ══ (al posto di Eventi, in pausa)
+// Il riquadro compare solo se il locale ha almeno un drink o un piatto. Dentro: elenco completo, drink e poi cibo.
+var MENU_HOME={v:null,menu:null,asked:false,at:0};
+function menuHomeData(){
+ var v=filosVenue();
+ if(MENU_HOME.v!==v){MENU_HOME={v:v,menu:null,asked:false,at:0};}
+ // si richiede al massimo ogni 5 minuti (il gestore può cambiare il menu)
+ if(!MENU_HOME.asked||Date.now()-MENU_HOME.at>300000){MENU_HOME.asked=true;MENU_HOME.at=Date.now();
+  pubMenuFor(v,function(d){
+   var m=d&&d.menu?d.menu:(typeof MENU!=="undefined"?MENU:null);
+   var had=menuCount(MENU_HOME.menu);MENU_HOME.menu=m;
+   // arrivato il menu: si ridisegna la home solo se il riquadro deve comparire o cambiare
+   // (dopo: la risposta può arrivare subito, mentre la home si sta ancora disegnando)
+   if(menuCount(m)!==had)setTimeout(function(){if(S.screen==="home")render();},0);
+  });
+ }
+ return MENU_HOME.menu;
+}
+function menuCount(m){if(!m)return 0;return ["drink","food"].reduce(function(a,t){return a+(m[t]||[]).filter(function(it){return it&&it.name;}).length;},0);}
+function menuHomeTile(){
+ var m=menuHomeData();var n=menuCount(m);if(!n)return null;
+ var L=({it:["Dal locale","Menu",n===1?"1 proposta":n+" proposte tra drink e cibo"],en:["From the venue","Menu",n===1?"1 item":n+" drinks & food"],es:["Del local","Menú",n===1?"1 propuesta":n+" propuestas entre bebida y comida"]})[LANG]||["Dal locale","Menu",n+" proposte"];
+ var b=document.createElement("button");b.type="button";b.className="season-cb ev-cb menu-cb";
+ var st=div("season-txt");
+ st.appendChild(el("span","season-tag",L[0]));
+ st.appendChild(el("span","season-name",L[1]));
+ st.appendChild(el("span","season-sub",L[2]));
+ b.appendChild(st);b.appendChild(div("season-go"));b.appendChild(homeIco("menu"));
+ b.onclick=function(){S.screen="menuv";render();window.scrollTo(0,0);};
+ return b;
+}
+function renderMenuView(){
+ clr();addBackArrow(goHome);
+ var root=document.getElementById("root");var w=div("mv-wrap");root.appendChild(w);
+ w.appendChild(el("h2","mv-title",({it:"Menu",en:"Menu",es:"Menú"})[LANG]||"Menu"));
+ var m=MENU_HOME.menu||{drink:[],food:[]};
+ [["drink",T("menuDrink")],["food",T("menuFood")]].forEach(function(g){
+  var its=(m[g[0]]||[]).filter(function(it){return it&&it.name;});if(!its.length)return;
+  var sec=div("mv-sec");w.appendChild(sec);
+  sec.appendChild(div("mv-h",g[1]));
+  its.forEach(function(it){
+   var row=document.createElement("button");row.type="button";row.className="mv-row";
+   row.appendChild(endPic(it,g[0],"mv-pic"));
+   var tx=div("mv-tx");tx.appendChild(div("mv-name",it.name));
+   if(it.desc)tx.appendChild(div("mv-desc",it.desc));
+   if(it.allergeni&&it.allergeni.length)tx.appendChild(div("mv-al",T("allergLabel")+": "+it.allergeni.map(allergName).join(", ")));
+   row.appendChild(tx);
+   row.appendChild(div("mv-price",it.price?"€ "+it.price:""));
+   row.onclick=function(){logMenuClick(g[0],it.name);endSheet(it,g[0],"",false);};
+   sec.appendChild(row);
+  });
+ });
+ w.appendChild(div("menu-note mv-note",T("menuNote")));
 }
 function homeDuoMount(wrap,duo){
  var v=window.FL_HOMEV||HOME_DUO_STYLE;if(v)wrap.classList.add("hv-"+v);
@@ -695,11 +750,14 @@ function renderHome(){
   if(SEASON.img){var si=document.createElement("img");si.src=SEASON.img;si.alt="";si.draggable=false;si.className="season-img";sb.appendChild(si);}
   sb.appendChild(div("season-go"));sb.appendChild(homeIco("star"));
   sb.onclick=function(){S.cat="stagione";S.screen="games";render();};
-  // Di stagione ed Eventi affiancati, metà e metà
+  // Di stagione e Menu del locale affiancati, metà e metà (Eventi in pausa: vedi EVENTI_ON)
   var duo=div("home-duo");duo.appendChild(sb);
-  if(typeof evHomeTile==="function")duo.appendChild(evHomeTile());
+  var _mt=menuHomeTile();if(_mt)duo.appendChild(_mt);
+  if(typeof evHomeTile==="function"&&typeof EVENTI_ON!=="undefined"&&EVENTI_ON)duo.appendChild(evHomeTile());
   homeDuoMount(wrap,duo);
- } else if(typeof evHomeTile==="function"){var duo2=div("home-duo");duo2.appendChild(evHomeTile());homeDuoMount(wrap,duo2);}
+ } else {var duo2=div("home-duo");var _mt2=menuHomeTile();if(_mt2)duo2.appendChild(_mt2);
+  if(typeof evHomeTile==="function"&&typeof EVENTI_ON!=="undefined"&&EVENTI_ON)duo2.appendChild(evHomeTile());
+  if(duo2.children.length)homeDuoMount(wrap,duo2);}
  for(var i=0;i<CATS.length;i++){
  if(CATS[i].season)continue;
  (function(cat,idx){
@@ -6358,7 +6416,7 @@ function renderAnalytics(){
   {id:"speciali",label:T("tabSerate")},
   {id:"eventi",label:(typeof evT==="function"?evT("title"):"Eventi")},
   {id:"admin",label:T("tabAdmin")}
- ];
+ ].filter(function(td){return td.id!=="eventi"||(typeof EVENTI_ON!=="undefined"&&EVENTI_ON);}); // Eventi in pausa
  TAB_DEFS.forEach(function(td){
   var t=document.createElement("button");t.className="as-tab"+(S.settingsTab===td.id?" on":"");
   t.textContent=td.label;t.onclick=function(){S.settingsTab=td.id;renderAnalytics();};tabsEl.appendChild(t);
