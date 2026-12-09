@@ -563,3 +563,10 @@ body{overflow-x:hidden;}
 @media (max-height:680px){.ms-track{height:182px!important;}}
 .ms-track.in{animation:msIn2 .25s ease both;}
 @keyframes msIn2{from{opacity:.35}to{opacity:1}}
+/* strisce fluide: niente animazioni CSS sulla posizione (la muove il codice a ogni fotogramma) */
+.ms-strip{transition:opacity .3s ease;backface-visibility:hidden;contain:layout paint;}
+.ms-strip.new{opacity:0;}
+.ms-old{position:absolute;inset:0;pointer-events:none;transition:opacity .32s ease;z-index:2;}
+.ms-old.out{opacity:0;}
+.ms-track.in{animation:none!important;}
+.ms-grp{transition:opacity .32s ease!important;}

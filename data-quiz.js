@@ -5505,58 +5505,82 @@ function menuStrips(menu){
  var gD=div("ms-grp l",T("menuDrink"));var gF=div("ms-grp r",T("menuFood"));head.appendChild(gD);head.appendChild(gF);
  var trk=div("ms-track");box.appendChild(trk);
  trk.tabIndex=0;trk.setAttribute("role","listbox");trk.setAttribute("aria-label",T("menuDrink")+" · "+T("menuFood"));
- var G=groups.length,gi=0,q=0,raf=0,drag=null,target=null,vel=0,moved=false,strips=[];
+ var G=groups.length,gi=0,q=0,qv=0,raf=0,lastT=0,drag=null,target=null,vel=0,moved=false,strips=[];
  function grp(){return groups[gi];}
  function rev(){return grp().tab==="food";} // il cibo va da destra a sinistra
  function len(){return grp().items.length;}
  function openAt(i){var g=grp(),it=g.items[i];logMenuClick(g.tab,it.name);endSheet(it,g.tab,"",false);}
- function build(){
-  trk.innerHTML="";strips=[];var g=grp();
+ function build(fade){
+  // Cambio di gruppo: le strisce vecchie sfumano via sopra le nuove (dissolvenza incrociata, niente salti)
+  if(fade&&strips.length){var old=div("ms-old");strips.forEach(function(s){old.appendChild(s);});trk.appendChild(old);
+   requestAnimationFrame(function(){old.classList.add("out");});setTimeout(function(){old.remove();},380);}
+  else trk.innerHTML="";
+  strips=[];var g=grp();
   g.items.forEach(function(it,i){
    var s=document.createElement("button");s.type="button";s.className="ms-strip";s.style.setProperty("--mb",g.cols[i][1]);
    s.setAttribute("aria-label",it.name+(it.price?" · € "+it.price:""));
    if(it.photo&&/^data:image\//.test(it.photo)){var im=document.createElement("img");im.src=it.photo;im.alt="";s.appendChild(im);s.classList.add("has-ph");}
    s.addEventListener("click",function(){if(moved)return;if(Math.round(q)===i)openAt(i);else go(i);});
+   if(fade)s.classList.add("new");
    trk.appendChild(s);strips.push(s);
   });
   gD.classList.toggle("on",g.tab==="drink");gF.classList.toggle("on",g.tab==="food");
-  trk.classList.remove("in");void trk.offsetWidth;trk.classList.add("in");
+  if(fade)requestAnimationFrame(function(){strips.forEach(function(s){s.classList.remove("new");});});
  }
  function layout(){
   var W=trk.clientWidth||320,n=len(),GAP=1;
   var thin=n>1?Math.max(8,Math.min(W*.2,(W*.4-(n-1)*GAP)/(n-1))):0,wide=W-(n-1)*(thin+GAP);
-  var qc=Math.max(0,Math.min(n-1,q));var sq=rev()?(n-1-qc):qc;var x=0;
-  for(var sl=0;sl<n;sl++){var i=rev()?(n-1-sl):sl;var t=Math.max(0,1-Math.abs(sl-sq));var w=thin+(wide-thin)*t;var s=strips[i];
-   s.style.transform="translateX("+x.toFixed(1)+"px)";s.style.width=w.toFixed(1)+"px";s.classList.toggle("on",t>.5);s.setAttribute("aria-selected",t>.5?"true":"false");x+=w+GAP;}
+  // larghezze continue; oltre i bordi (trascinando) si riscalano per riempire sempre tutta la riga
+  var sq=rev()?(n-1-q):q;var ws=[],sum=0;
+  for(var sl=0;sl<n;sl++){var t=Math.max(0,1-Math.abs(sl-sq));var w=thin+(wide-thin)*t;ws.push([w,t]);sum+=w;}
+  var k=n>1?(W-(n-1)*GAP)/sum:W/sum;var x=0;
+  for(var sl2=0;sl2<n;sl2++){var i=rev()?(n-1-sl2):sl2;var s=strips[i];var w2=ws[sl2][0]*k;var on=ws[sl2][1]>.5;
+   s.style.transform="translate3d("+x.toFixed(2)+"px,0,0)";s.style.width=w2.toFixed(2)+"px";
+   if(s._on!==on){s._on=on;s.classList.toggle("on",on);s.setAttribute("aria-selected",on?"true":"false");}
+   x+=w2+GAP;}
  }
- function kick(){if(!raf)raf=requestAnimationFrame(tick);}
- function tick(){raf=0;if(drag){layout();return;}if(target!==null){var dd=target-q;q+=dd*.18;if(Math.abs(dd)<.002){q=target;target=null;}layout();if(target!==null)kick();}}
+ function kick(){if(!raf){lastT=0;raf=requestAnimationFrame(tick);}}
+ // Molla smorzata a tempo (uguale a 60 o 120 Hz): parte con la velocità del dito, così non c'è il «fermo e riparto»
+ function tick(now){
+  raf=0;if(drag){layout();return;}
+  if(target===null)return;
+  var dt=lastT?Math.min(.034,(now-lastT)/1000):.016;lastT=now;
+  var K=210,C=2*Math.sqrt(K)*.92;
+  var a=-K*(q-target)-C*qv;qv+=a*dt;q+=qv*dt;
+  if(Math.abs(q-target)<.0015&&Math.abs(qv)<.02){q=target;qv=0;target=null;}
+  layout();if(target!==null)raf=requestAnimationFrame(tick);
+ }
  function go(i){target=i;kick();}
- // Oltre la fine del gruppo si passa all'altro (dal suo primo prodotto); prima dell'inizio, all'ultimo dell'altro
- function switchTo(next){gi=((gi+(next?1:-1))%G+G)%G;q=next?0:len()-1;target=null;build();layout();}
+ // Oltre la fine del gruppo si passa all'altro (dal suo primo prodotto); prima dell'inizio, all'ultimo dell'altro.
+ // Il nuovo gruppo entra dal bordo con la stessa spinta (q parte appena fuori e la molla lo porta al posto).
+ function switchTo(next){gi=((gi+(next?1:-1))%G+G)%G;var n=len();q=next?-.55:n-1+.55;qv=next?Math.abs(qv)*.5+1.2:-(Math.abs(qv)*.5+1.2);build(true);layout();go(next?0:n-1);}
  function settle(k){
   var n=len();
   if(k>n-1){if(G>1)switchTo(true);else go(0);return;}
   if(k<0){if(G>1)switchTo(false);else go(n-1);return;}
   go(k);
  }
- trk.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,q:q,lx:e.clientX,lt:performance.now(),axis:null,dir:rev()?1:-1};vel=0;target=null;moved=false;});
+ trk.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,q:q,lx:e.clientX,lt:performance.now(),axis:null,dir:rev()?1:-1};vel=0;qv=0;target=null;moved=false;});
  trk.addEventListener("pointermove",function(e){
   if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.axis){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;drag.axis=Math.abs(dx)>Math.abs(dy)?"x":"y";if(drag.axis==="x"){moved=true;try{trk.setPointerCapture(e.pointerId);}catch(x){}}}
   if(drag.axis!=="x")return;
   var W=trk.clientWidth||320;var step=Math.max(40,W*.3);
-  var t=performance.now();vel=vel*.5+(drag.dir*(e.clientX-drag.lx)/step/Math.max(8,t-drag.lt))*.5;drag.lx=e.clientX;drag.lt=t;
+  var t=performance.now(),dtm=Math.max(4,t-drag.lt);vel=vel*.6+(drag.dir*(e.clientX-drag.lx)/step/dtm)*.4;drag.lx=e.clientX;drag.lt=t;
   var n=len();var raw=drag.q+drag.dir*dx/step;
   // oltre i bordi si va avanti solo un poco (poi, lasciando, si cambia gruppo)
   q=raw<0?raw*.35:raw>n-1?(n-1)+(raw-(n-1))*.35:raw;q=Math.max(-.6,Math.min(n-1+.6,q));drag.raw=raw;
   kick();e.preventDefault();
  });
  function end(){
-  if(!drag)return;var was=drag.axis==="x",raw=drag.raw;drag=null;
+  if(!drag)return;var was=drag.axis==="x",raw=drag.raw,drag_lt=drag.lt;drag=null;
   if(was){var n=len();
-   if(raw>n-1+.35)settle(n);else if(raw<-.35)settle(-1);
-   else settle(Math.max(0,Math.min(n-1,Math.round(q+Math.max(-1.4,Math.min(1.4,vel*110))))));}
+   // se il dito si è fermato prima di lasciare, niente spinta
+   if(performance.now()-drag_lt>90)vel=0;
+   qv=Math.max(-14,Math.min(14,vel*1000));
+   var proj=q+qv*.09;
+   if(raw>n-1+.35||proj>n-1+.6)settle(n);else if(raw<-.35||proj<-.6)settle(-1);
+   else settle(Math.max(0,Math.min(n-1,Math.round(Math.max(Math.round(q)-1,Math.min(Math.round(q)+1,proj))))));}
   setTimeout(function(){moved=false;},0);
  }
  trk.addEventListener("pointerup",end);trk.addEventListener("pointercancel",end);
