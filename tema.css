@@ -637,3 +637,10 @@ body{overflow-x:hidden;}
 .mf-card img{-webkit-user-drag:none;pointer-events:none;}
 .mf-card{height:min(calc(100% - 70px),calc(min(70vw,360px) * 1.42),520px)!important;}
 .mf-card{width:min(70vw,360px)!important;flex:none!important;}
+.mf-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 32px;font-size:16px;font-weight:700;color:#4B5470;}
+.mf-subs{justify-content:flex-start!important;}
+.mf-subs::before,.mf-subs::after{content:"";flex:1 0 0;}
+/* tutti i tipi sempre visibili: vanno a capo al centro invece di uscire dallo schermo */
+.mf-subs{flex-wrap:wrap!important;justify-content:center!important;overflow:visible!important;gap:2px 4px!important;margin:8px 0 0!important;padding:0 8px!important;}
+.mf-subs::before,.mf-subs::after{content:none!important;}
+.mf-sub-b{font-size:13.5px!important;padding:5px 10px!important;}

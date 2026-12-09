@@ -721,8 +721,8 @@ function renderMenuView(){
   tabs.forEach(function(t){var b=btn("mf-seg-b"+(t===S.mfTab?" on":""),t==="food"?T("menuFood"):T("menuDrink"),function(){if(S.mfTab===t)return;S.mfTab=t;renderMenuView();});b.setAttribute("aria-pressed",t===S.mfTab?"true":"false");seg.appendChild(b);});
  } else top.appendChild(div("mf-sub",tabs[0]==="food"?T("menuFood"):T("menuDrink")));
  var tab=S.mfTab;var all=(m[tab]||[]).filter(function(it){return it&&it.name;});
- // Tipi: compaiono solo se almeno un prodotto ne ha uno; «Tutti» mostra anche quelli senza tipo
- var subs=(MENU_SUBS[tab]||[]).filter(function(sx){return all.some(function(it){return it.sub===sx[0];});});
+ // Tipi: sempre tutti (decisione dell'utente); «Tutti» mostra anche i prodotti senza tipo
+ var subs=(MENU_SUBS[tab]||[]).slice();
  if(S.mfSubTab!==tab){S.mfSubTab=tab;S.mfSub="";}
  if(S.mfSub&&!subs.some(function(sx){return sx[0]===S.mfSub;}))S.mfSub="";
  if(subs.length){
@@ -733,6 +733,10 @@ function renderMenuView(){
   });
  }
  var its=S.mfSub?all.filter(function(it){return it.sub===S.mfSub;}):all;
+ if(!its.length){
+  var em=div("mf-empty",({it:"Nessun prodotto in questa categoria",en:"No items in this category",es:"No hay productos en esta categoría"})[LANG]||"");
+  w.appendChild(em);cnt.textContent="0/0";return;
+ }
  var trk=div("mf-track");w.appendChild(trk);trk.setAttribute("role","list");
  var cards=[];
  its.forEach(function(it,i){
