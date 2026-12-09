@@ -496,9 +496,18 @@ function mphRemoveBg(img){
  var T1=22,T2=58;
  function dist(j){var o=j*4;var dr=d[o]-R,dg=d[o+1]-G,db=d[o+2]-B;return Math.sqrt(dr*dr*.9+dg*dg*1.2+db*db*.9);}
  var dv=new Float32Array(N);for(var j=0;j<N;j++)dv[j]=dist(j);
+ // contorni: lo sfondo è liscio, il prodotto ha bordi (anche il vetro ha linee chiare e scure);
+ // l'allagamento si ferma dove c'è un bordo, così non «mangia» il bicchiere anche se ha il colore dello sfondo
+ var lum=new Float32Array(N);for(var jl=0;jl<N;jl++){var ol=jl*4;lum[jl]=.299*d[ol]+.587*d[ol+1]+.114*d[ol+2];}
+ var gr=new Float32Array(N);
+ for(var yg=1;yg<H-1;yg++)for(var xg=1;xg<W-1;xg++){var og=yg*W+xg;
+  var gx=(lum[og-W+1]+2*lum[og+1]+lum[og+W+1])-(lum[og-W-1]+2*lum[og-1]+lum[og+W-1]);
+  var gy=(lum[og+W-1]+2*lum[og+W]+lum[og+W+1])-(lum[og-W-1]+2*lum[og-W]+lum[og-W+1]);
+  gr[og]=Math.sqrt(gx*gx+gy*gy)/4;}
+ var GT=9;
  // allagamento dai bordi
  var bgm=new Uint8Array(N),st=new Int32Array(N),sp=0;
- function push(j){if(!bgm[j]&&dv[j]<T2){bgm[j]=1;st[sp++]=j;}}
+ function push(j){if(!bgm[j]&&dv[j]<T2&&(gr[j]<GT||dv[j]<T1*.6)){bgm[j]=1;st[sp++]=j;}}
  for(var a=0;a<W;a++){push(a);push((H-1)*W+a);}for(var b2=0;b2<H;b2++){push(b2*W);push(b2*W+W-1);}
  while(sp){var q=st[--sp],qx=q%W;if(qx>0)push(q-1);if(qx<W-1)push(q+1);if(q>=W)push(q-W);if(q<N-W)push(q+W);}
  var cnt=0;for(var j2=0;j2<N;j2++)if(bgm[j2])cnt++;
@@ -506,12 +515,25 @@ function mphRemoveBg(img){
  if(cnt<N*.12||cnt>N*.93)return null;
  var al=new Float32Array(N);
  for(var j3=0;j3<N;j3++)al[j3]=bgm[j3]?Math.max(0,Math.min(1,(dv[j3]-T1)/(T2-T1))):1;
- // contorno morbido (media 3×3 solo vicino al bordo del prodotto)
- var out=new Float32Array(N);
- for(var y=0;y<H;y++)for(var xq=0;xq<W;xq++){var o2=y*W+xq;
-  if(xq===0||y===0||xq===W-1||y===H-1){out[o2]=al[o2];continue;}
-  var s9=0;for(var oy=-1;oy<=1;oy++)for(var ox=-1;ox<=1;ox++)s9+=al[o2+oy*W+ox];
-  out[o2]=(s9/9<.999&&s9/9>.001)?s9/9:al[o2];}
+ // Alone chiaro intorno al prodotto: i punti del prodotto attaccati allo sfondo e ancora simili allo sfondo
+ // diventano in parte trasparenti (due giri, cioè fino a 2 punti di spessore)
+ var T3=95;
+ for(var pass=0;pass<2;pass++){
+  var add=[];
+  for(var y0=1;y0<H-1;y0++)for(var x0=1;x0<W-1;x0++){var o0=y0*W+x0;if(bgm[o0]||dv[o0]>=T3||gr[o0]>GT*2.2)continue;
+   if(bgm[o0-1]||bgm[o0+1]||bgm[o0-W]||bgm[o0+W])add.push(o0);}
+  add.forEach(function(o1){bgm[o1]=2;al[o1]=Math.min(al[o1],Math.max(0,Math.min(1,(dv[o1]-T1)/(T3-T1))));});
+ }
+ // Contorno liscio: due passate di media 3×3 solo sulla fascia di confine (niente scalini)
+ var out=al;
+ for(var it2=0;it2<2;it2++){
+  var nx=new Float32Array(N);
+  for(var y=0;y<H;y++)for(var xq=0;xq<W;xq++){var o2=y*W+xq;
+   if(xq===0||y===0||xq===W-1||y===H-1){nx[o2]=out[o2];continue;}
+   var mn=1,mxa=0,s9=0;for(var oy=-1;oy<=1;oy++)for(var ox=-1;ox<=1;ox++){var v9=out[o2+oy*W+ox];s9+=v9;if(v9<mn)mn=v9;if(v9>mxa)mxa=v9;}
+   nx[o2]=(mxa-mn>.02)?s9/9:out[o2];}
+  out=nx;
+ }
  for(var j4=0;j4<N;j4++){d[j4*4+3]=Math.round(out[j4]*255);
   // tolgo il riflesso del colore dello sfondo sui bordi semitrasparenti
   var a4=out[j4];if(a4>0&&a4<1){var o4=j4*4;for(var ch=0;ch<3;ch++){var bgv=[R,G,B][ch];d[o4+ch]=Math.max(0,Math.min(255,Math.round((d[o4+ch]-bgv*(1-a4))/a4)));}}}
