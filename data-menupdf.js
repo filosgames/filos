@@ -477,10 +477,53 @@ function mphFit(img,size,q){
  x.drawImage(src,0,0,src.width||W,src.height||H,(size-dw)/2,(size-dh)/2,dw,dh);
  return c.toDataURL("image/jpeg",q);
 }
+// Sfondo liscio (bianco, grigio, colore unico): si toglie e il prodotto resta sul colore della scheda.
+// Si parte dai bordi e si «allaga» tutto ciò che ha il colore dello sfondo ed è collegato al bordo;
+// i punti al confine diventano semitrasparenti per un contorno morbido. Se lo sfondo non è uniforme → null.
+function mphRemoveBg(img){
+ var W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height;
+ var k=Math.min(1,1000/Math.max(W0,H0)),W=Math.max(8,Math.round(W0*k)),H=Math.max(8,Math.round(H0*k));
+ var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d",{willReadFrequently:true});
+ x.imageSmoothingQuality="high";x.drawImage(img,0,0,W,H);
+ var id=x.getImageData(0,0,W,H),d=id.data,N=W*H;
+ // colore dello sfondo = mediana dei bordi; uniforme se quasi tutti i punti del bordo gli somigliano
+ var br=[],bgc=[],bb=[];function addB(i){br.push(d[i]);bgc.push(d[i+1]);bb.push(d[i+2]);}
+ for(var xx=0;xx<W;xx+=2){addB(xx*4);addB(((H-1)*W+xx)*4);}for(var yy=0;yy<H;yy+=2){addB(yy*W*4);addB((yy*W+W-1)*4);}
+ function med(a){var b=a.slice().sort(function(p,q){return p-q;});return b[b.length>>1];}
+ var R=med(br),G=med(bgc),B=med(bb);
+ var near=0;for(var i=0;i<br.length;i++){var dd=Math.abs(br[i]-R)+Math.abs(bgc[i]-G)+Math.abs(bb[i]-B);if(dd<36)near++;}
+ if(near<br.length*.75)return null;
+ var T1=22,T2=58;
+ function dist(j){var o=j*4;var dr=d[o]-R,dg=d[o+1]-G,db=d[o+2]-B;return Math.sqrt(dr*dr*.9+dg*dg*1.2+db*db*.9);}
+ var dv=new Float32Array(N);for(var j=0;j<N;j++)dv[j]=dist(j);
+ // allagamento dai bordi
+ var bgm=new Uint8Array(N),st=new Int32Array(N),sp=0;
+ function push(j){if(!bgm[j]&&dv[j]<T2){bgm[j]=1;st[sp++]=j;}}
+ for(var a=0;a<W;a++){push(a);push((H-1)*W+a);}for(var b2=0;b2<H;b2++){push(b2*W);push(b2*W+W-1);}
+ while(sp){var q=st[--sp],qx=q%W;if(qx>0)push(q-1);if(qx<W-1)push(q+1);if(q>=W)push(q-W);if(q<N-W)push(q+W);}
+ var cnt=0;for(var j2=0;j2<N;j2++)if(bgm[j2])cnt++;
+ // poco sfondo o quasi tutto sfondo: meglio non toccare la foto
+ if(cnt<N*.12||cnt>N*.93)return null;
+ var al=new Float32Array(N);
+ for(var j3=0;j3<N;j3++)al[j3]=bgm[j3]?Math.max(0,Math.min(1,(dv[j3]-T1)/(T2-T1))):1;
+ // contorno morbido (media 3×3 solo vicino al bordo del prodotto)
+ var out=new Float32Array(N);
+ for(var y=0;y<H;y++)for(var xq=0;xq<W;xq++){var o2=y*W+xq;
+  if(xq===0||y===0||xq===W-1||y===H-1){out[o2]=al[o2];continue;}
+  var s9=0;for(var oy=-1;oy<=1;oy++)for(var ox=-1;ox<=1;ox++)s9+=al[o2+oy*W+ox];
+  out[o2]=(s9/9<.999&&s9/9>.001)?s9/9:al[o2];}
+ for(var j4=0;j4<N;j4++){d[j4*4+3]=Math.round(out[j4]*255);
+  // tolgo il riflesso del colore dello sfondo sui bordi semitrasparenti
+  var a4=out[j4];if(a4>0&&a4<1){var o4=j4*4;for(var ch=0;ch<3;ch++){var bgv=[R,G,B][ch];d[o4+ch]=Math.max(0,Math.min(255,Math.round((d[o4+ch]-bgv*(1-a4))/a4)));}}}
+ x.putImageData(id,0,0);
+ return c;
+}
 // File → {thumb, big}
 function menuPhotoMake(file){
  return mphLoadImg(file).then(function(o){
   var cr=mphSmartCrop(o.img);
+  // sfondo liscio: si toglie, e da qui si procede come con le foto senza sfondo
+  if(!cr.alpha){var nb=null;try{nb=mphRemoveBg(o.img);}catch(e){nb=null;}if(nb){var cr2=mphSmartCrop(nb);if(cr2.alpha){o={img:nb,url:o.url};cr=cr2;}}}
   if(!cr.alpha){
    var W=o.img.naturalWidth||o.img.width,H=o.img.naturalHeight||o.img.height,ar=W/H;
    var out0;
