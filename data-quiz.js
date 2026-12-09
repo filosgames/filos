@@ -6126,6 +6126,7 @@ function renderMenuEditor(panel){
   var mpw=div("mp-launch");me.appendChild(mpw);
   mpw.appendChild(menuPdfButton(function(){buildEditor(S.menuEdTab);}));
   mpw.appendChild(div("mp-hint",mpT("hint")));
+  if(typeof menuFotoButton==="function"){mpw.appendChild(menuFotoButton(function(){buildEditor(S.menuEdTab);}));mpw.appendChild(div("mp-hint",mfT("hint")));}
  }
  var mtabs=div("me-tabs");me.appendChild(mtabs);
  var tD=div("me-tab "+(S.menuEdTab==="drink"?"on":""));tD.textContent=T("menuDrink");

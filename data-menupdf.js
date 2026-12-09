@@ -217,3 +217,147 @@ function menuPdfReview(items,onDone){
  check();
  ov.addEventListener("click",function(e){if(e.target===ov)close();});
 }
+
+// ══ Foto del menu tutte insieme ══
+// Il gestore sceglie tante foto dalla galleria: ognuna viene abbinata al prodotto giusto leggendo
+// il nome del file e la descrizione salvata dentro la foto (titolo/descrizione EXIF, XMP o PNG).
+// Poi una schermata di controllo per correggere gli abbinamenti prima di salvare.
+var MFOTO_TX={
+ it:{btn:"Carica le foto insieme",hint:"Le abbino ai prodotti dal nome del file o dalla descrizione della foto (es. «negroni.jpg»).",reading:"Preparo le foto…",
+  title:"Abbina le foto",sub:"{a} foto su {n} abbinate da sole. Controlla e scegli il prodotto per quelle che mancano.",none:"Nessun prodotto",
+  auto:"abbinata",manual:"da scegliere",save:"Salva le foto",cancel:"Annulla",noItems:"Prima aggiungi i prodotti al menu (anche dal PDF), poi carica le foto.",
+  done:"Fatto: {n} foto salvate.",full:"Lo spazio del telefono per il menu è pieno: alcune foto potrebbero non essere state salvate. Prova con meno foto.",dup:"già scelto per un'altra foto",replace:"sostituisce la foto attuale"},
+ en:{btn:"Upload all photos",hint:"I match them to items by file name or by the photo's description (e.g. “negroni.jpg”).",reading:"Preparing photos…",
+  title:"Match the photos",sub:"{a} of {n} photos matched automatically. Check them and choose the item for the missing ones.",none:"No item",
+  auto:"matched",manual:"to choose",save:"Save photos",cancel:"Cancel",noItems:"First add the items to the menu (also from PDF), then upload the photos.",
+  done:"Done: {n} photos saved.",full:"The phone's space for the menu is full: some photos may not have been saved. Try with fewer photos.",dup:"already chosen for another photo",replace:"replaces the current photo"},
+ es:{btn:"Subir todas las fotos",hint:"Las asocio a los productos por el nombre del archivo o la descripción de la foto (p. ej. «negroni.jpg»).",reading:"Preparando las fotos…",
+  title:"Asocia las fotos",sub:"{a} de {n} fotos asociadas automáticamente. Revísalas y elige el producto para las que faltan.",none:"Ningún producto",
+  auto:"asociada",manual:"por elegir",save:"Guardar fotos",cancel:"Cancelar",noItems:"Primero añade los productos a la carta (también desde PDF) y luego sube las fotos.",
+  done:"Hecho: {n} fotos guardadas.",full:"El espacio del teléfono para la carta está lleno: puede que algunas fotos no se hayan guardado. Prueba con menos fotos.",dup:"ya elegido para otra foto",replace:"sustituye la foto actual"}
+};
+function mfT(k,v){var s=(MFOTO_TX[LANG]||MFOTO_TX.it)[k]||MFOTO_TX.it[k]||k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s;}
+
+// Testo per l'abbinamento: minuscolo, senza accenti, solo lettere e numeri
+function mfNorm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
+var MF_STOP={"di":1,"al":1,"alla":1,"alle":1,"ai":1,"agli":1,"allo":1,"e":1,"con":1,"il":1,"la":1,"lo":1,"le":1,"i":1,"gli":1,"del":1,"della":1,"dei":1,"in":1,"the":1,"of":1,"and":1,"with":1,"de":1,"y":1,"con":1,"el":1,"img":1,"dsc":1,"photo":1,"foto":1,"image":1,"jpg":1,"jpeg":1,"png":1,"heic":1,"copy":1,"copia":1,"final":1,"web":1};
+function mfTokens(s){return mfNorm(s).split(" ").filter(function(w){return w&&!MF_STOP[w]&&!/^\d+$/.test(w)&&w.length>1;});}
+// Somiglianza fra il testo della foto e il nome del prodotto (0..1)
+function mfScore(text,name){
+ var a=mfTokens(text),b=mfTokens(name);if(!a.length||!b.length)return 0;
+ var na=mfNorm(text).replace(/ /g,""),nb=mfNorm(name).replace(/ /g,"");
+ if(na&&nb&&(na===nb))return 1;
+ var hit=0;b.forEach(function(w){if(a.some(function(x){return x===w||(w.length>=4&&x.length>=4&&(x.indexOf(w)===0||w.indexOf(x)===0));}))hit++;});
+ var s=hit/b.length*0.8+hit/Math.max(a.length,b.length)*0.2;
+ if(nb.length>=4&&na.indexOf(nb)>=0)s=Math.max(s,0.85);
+ return s;
+}
+
+// Descrizione salvata dentro la foto: EXIF (ImageDescription, XPTitle, XPSubject, XPComment), XMP (dc:title, dc:description), PNG (tEXt/iTXt)
+function mfMeta(buf){
+ var out=[];var u=new Uint8Array(buf);var dv=new DataView(buf);
+ try{
+  if(u[0]===0xFF&&u[1]===0xD8){ // JPEG
+   var p=2;while(p+4<u.length){if(u[p]!==0xFF)break;var mk=u[p+1],ln=dv.getUint16(p+2);
+    if(mk===0xE1){var st=p+4;
+     if(u[st]===0x45&&u[st+1]===0x78&&u[st+2]===0x69&&u[st+3]===0x66){mfExif(dv,u,st+6,out);}
+     else{var tx=new TextDecoder("utf-8").decode(u.subarray(st,st+ln-2));mfXmp(tx,out);}}
+    if(mk===0xDA)break;p+=2+ln;}
+  } else if(u[0]===0x89&&u[1]===0x50){ // PNG
+   var q=8;while(q+8<u.length){var L=dv.getUint32(q),ty=String.fromCharCode(u[q+4],u[q+5],u[q+6],u[q+7]);
+    if(ty==="tEXt"||ty==="iTXt"){var t2=new TextDecoder(ty==="iTXt"?"utf-8":"latin1").decode(u.subarray(q+8,q+8+L));var k=t2.split("\0")[0];
+     if(/title|description|comment|subject/i.test(k))out.push(t2.split("\0").filter(Boolean).pop());if(/XML:com\.adobe\.xmp/.test(k))mfXmp(t2,out);}
+    if(ty==="IEND")break;q+=12+L;}
+  }
+ }catch(e){}
+ return out.filter(function(s){return s&&String(s).trim();}).map(function(s){return String(s).trim().slice(0,200);});
+}
+function mfExif(dv,u,t,out){
+ var le=dv.getUint16(t)===0x4949;function g16(o){return dv.getUint16(o,le);}function g32(o){return dv.getUint32(o,le);}
+ var ifd=t+g32(t+4);var n=g16(ifd);
+ for(var i=0;i<n;i++){var e=ifd+2+i*12,tag=g16(e),type=g16(e+2),cnt=g32(e+4),vo=cnt>4?t+g32(e+8):e+8;
+  if(tag===0x010E&&type===2)out.push(new TextDecoder("utf-8").decode(u.subarray(vo,vo+cnt)).replace(/\0+$/,""));
+  if((tag===0x9C9B||tag===0x9C9F||tag===0x9C9C)&&type===1)out.push(new TextDecoder("utf-16le").decode(u.subarray(vo,vo+cnt)).replace(/\0+$/,""));
+ }
+}
+function mfXmp(tx,out){
+ ["title","description","subject"].forEach(function(k){var m=tx.match(new RegExp("<dc:"+k+">[\\s\\S]*?</dc:"+k+">"));if(m){var li=m[0].match(/<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/g);if(li)li.forEach(function(x){out.push(x.replace(/<[^>]+>/g,""));});}});
+}
+// Foto ridotta come quelle caricate una alla volta (leggera per i telefoni dei clienti)
+function mfShrink(file){
+ return new Promise(function(ok){var url=URL.createObjectURL(file);var img=new Image();
+  img.onload=function(){var mW=560,mH=420,w=img.width,h=img.height;if(w>mW){h=Math.round(h*mW/w);w=mW;}if(h>mH){w=Math.round(w*mH/h);h=mH;}
+   var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);ok(c.toDataURL("image/jpeg",0.7));};
+  img.onerror=function(){URL.revokeObjectURL(url);ok(null);};img.src=url;});
+}
+function menuFotoButton(onDone){
+ var lb=document.createElement("label");lb.className="ebtn out mp-btn mf-btn";lb.tabIndex=0;lb.setAttribute("role","button");
+ lb.appendChild(document.createTextNode(mfT("btn")));
+ var fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.multiple=true;fi.className="mp-file";
+ fi.onchange=function(){var fs=[].slice.call(fi.files||[]);fi.value="";if(fs.length)menuFotoRead(fs,onDone);};
+ lb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click();}});
+ lb.appendChild(fi);return lb;
+}
+function menuFotoRead(files,onDone){
+ var prods=[];["drink","food"].forEach(function(t){(MENU[t]||[]).forEach(function(it,i){if(it&&it.name)prods.push({tab:t,idx:i,name:it.name,has:!!it.photo});});});
+ if(!prods.length){alert(mfT("noItems"));return;}
+ var busy=div("mp-busy",mfT("reading"));document.body.appendChild(busy);
+ var list=files.slice(0,60);
+ Promise.all(list.map(function(f){
+  return new Promise(function(ok){var rd=new FileReader();rd.onload=function(){ok({file:f,meta:mfMeta(rd.result)});};rd.onerror=function(){ok({file:f,meta:[]});};rd.readAsArrayBuffer(f.slice(0,262144));});
+ })).then(function(ph){
+  // testo di ogni foto: nome del file (senza estensione) + descrizioni interne
+  ph.forEach(function(x){x.text=[x.file.name.replace(/\.[a-z0-9]+$/i,"").replace(/[_\-.]+/g," ")].concat(x.meta).join(" ");x.pick=-1;x.auto=false;});
+  // abbinamento: le coppie più sicure per prime, ogni prodotto una volta sola
+  var pairs=[];ph.forEach(function(x,i){prods.forEach(function(p,j){var s=mfScore(x.text,p.name);if(s>=0.6)pairs.push([s,i,j]);});});
+  pairs.sort(function(a,b){return b[0]-a[0];});var usedP={};
+  pairs.forEach(function(pr){var x=ph[pr[1]];if(x.pick>=0||usedP[pr[2]])return;x.pick=pr[2];x.auto=true;usedP[pr[2]]=1;});
+  busy.remove();menuFotoReview(ph,prods,onDone);
+ });
+}
+function menuFotoReview(ph,prods,onDone){
+ var ov=div("mp-ov");var box=div("mp-box");ov.appendChild(box);document.body.appendChild(ov);
+ var prevOverflow=document.body.style.overflow;document.body.style.overflow="hidden";
+ var urls=[];function close(){urls.forEach(function(u){URL.revokeObjectURL(u);});ov.remove();document.body.style.overflow=prevOverflow;}
+ box.appendChild(el("h3","mp-title",mfT("title")));
+ box.appendChild(div("mp-sub",mfT("sub",{a:ph.filter(function(x){return x.auto;}).length,n:ph.length})));
+ var list=div("mp-list");box.appendChild(list);
+ var sels=[];
+ ph.forEach(function(x,i){
+  var row=div("mp-row mf-row");list.appendChild(row);
+  var u=URL.createObjectURL(x.file);urls.push(u);
+  var th=document.createElement("img");th.className="mf-th";th.src=u;th.alt="";row.appendChild(th);
+  var f=div("mp-f");row.appendChild(f);
+  f.appendChild(div("mf-fn",x.file.name));
+  var sel=document.createElement("select");sel.className="mp-sel mf-sel";sel.setAttribute("aria-label",x.file.name);
+  var o0=document.createElement("option");o0.value="-1";o0.textContent=mfT("none");sel.appendChild(o0);
+  prods.forEach(function(p,j){var o=document.createElement("option");o.value=String(j);o.textContent=(p.tab==="food"?T("menuFood"):T("menuDrink"))+" · "+p.name;sel.appendChild(o);});
+  sel.value=String(x.pick);f.appendChild(sel);
+  var st=div("mf-st");f.appendChild(st);
+  sel.onchange=function(){x.pick=+sel.value;x.auto=false;check();};
+  sels.push({x:x,st:st,row:row});
+ });
+ var ft=div("mp-ft");box.appendChild(ft);
+ var saveB=btn("ebtn mp-save",mfT("save"),function(){
+  var todo=ph.filter(function(x){return x.pick>=0;});saveB.disabled=true;
+  todo.reduce(function(pr,x){return pr.then(function(n){return mfShrink(x.file).then(function(d){if(d){var p=prods[x.pick];MENU[p.tab][p.idx].photo=d;return n+1;}return n;});});},Promise.resolve(0))
+  .then(function(n){
+   saveMenu();
+   var okSaved=true;try{okSaved=localStorage.getItem("filos_menu")===JSON.stringify(MENU);}catch(e){okSaved=false;}
+   close();alert(okSaved?mfT("done",{n:n}):mfT("full"));if(onDone)onDone();
+  });
+ });
+ ft.appendChild(btn("ebtn out mp-cancel",mfT("cancel"),close));ft.appendChild(saveB);
+ function check(){
+  var cnt={},n=0;ph.forEach(function(x){if(x.pick>=0){cnt[x.pick]=(cnt[x.pick]||0)+1;n++;}});
+  sels.forEach(function(s){var x=s.x,t="",cls="";
+   if(x.pick<0){t=mfT("manual");cls="todo";}
+   else if(cnt[x.pick]>1){t=mfT("dup");cls="warn";}
+   else{t=(x.auto?"✓ "+mfT("auto"):"✓")+(prods[x.pick].has?" · "+mfT("replace"):"");cls="ok";}
+   s.st.textContent=t;s.st.className="mf-st "+cls;});
+  var dup=Object.keys(cnt).some(function(k){return cnt[k]>1;});
+  saveB.textContent=mfT("save")+" ("+n+")";saveB.disabled=!n||dup;
+ }
+ check();
+ ov.addEventListener("click",function(e){if(e.target===ov)close();});
+}

@@ -682,3 +682,11 @@ body{overflow-x:hidden;}
 .mp-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
 .mp-in,.mp-sel{background:#F1EBDF!important;border-color:transparent!important;}
 .mp-in:focus,.mp-sel:focus{border-color:#172038!important;}
+/* Foto del menu tutte insieme */
+.mf-btn{margin-top:12px!important;}
+.mf-row{align-items:center;}
+.mf-th{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 64px;background:#EFE8DA;}
+.mf-fn{font-size:12px;color:#7A7F8E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mf-sel{width:100%;}
+.mf-st{font-size:12.5px;font-weight:700;}
+.mf-st.ok{color:#2E7D4F;}.mf-st.todo{color:#B26A00;}.mf-st.warn{color:#B5261D;}
