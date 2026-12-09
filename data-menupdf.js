@@ -39,7 +39,7 @@ var MPDF_HEADS=[
  [/\b(cocktails?|c[oó]cteles|aperitiv[oi]s?|spritz|mixology|long ?drinks?)\b/i,"drink","cocktail"],
  [/\b(birr[ae]|beers?|cervezas?|alla spina|on tap|bottled beers?)\b/i,"drink","birre"],
  [/\b(vin[oi]|wines?|vinos?|bollicine|prosecc?o|champagne|spumanti|calici|cantina)\b/i,"drink","vini"],
- [/\b(superalcolici|distillati|amari|grappe?|whiske?y|rum|liquori|spirits?|licores|destilados|cognac|brandy|gin ?(list|tonic)?|vodka)\b/i,"drink","super"],
+ [/\b(superalcolici|distillati|amari|grappe?|whiske?y|rum|liquori|spirits?|licores|destilados|cognac|brandy|gin ?list|gin|vodka)\b/i,"drink","super"],
  [/\b(analcolici|bibite|soft ?drinks?|succhi|juices?|zumos?|refrescos?|sin alcohol|non[- ]alcoholic|caffetteria|caff[eè]|coffee|bevande calde|tisane|t[eè]s?)\b/i,"drink","analc"],
  [/\b(dolci|desserts?|postres|gelat[oi]|ice ?cream|torte|pasticceria)\b/i,"food","dolci"],
  [/\b(antipasti|starters?|appetizers?|entrantes|taglieri|stuzzichini|bruschett[ae]|tapas)\b/i,"food","antipasti"],
@@ -68,6 +68,10 @@ function mpIsHead(t){
  for(var i=0;i<MPDF_HEADS.length;i++){var mm=c.match(MPDF_HEADS[i][0]);if(mm&&mm.index===0)return {tab:MPDF_HEADS[i][1],sub:MPDF_HEADS[i][2]};}
  return null;
 }
+// Un nome: comincia con la maiuscola, breve, senza virgole
+function mpLooksName(t){return /^[A-ZÀ-Ý0-9]/.test(t)&&!/,\s|;/.test(t)&&t.split(/\s+/).length<=6&&t.length<=48;}
+// Una descrizione: ha virgole tra parole (non «0,4»), oppure è lunga, oppure comincia in minuscolo
+function mpLooksDesc(t){if(!t)return false;return /,\s/.test(t)||t.split(/\s+/).length>=4||/^[a-zà-ÿ]/.test(t);}
 function mpClean(s){return String(s||"").replace(/[.·…_]{2,}/g," ").replace(/\s+/g," ").replace(/^[\s\-–—•*·]+|[\s\-–—•*·|]+$/g,"").trim();}
 // Righe di testo (già in ordine di lettura) → prodotti
 function menuPdfParse(lines){
@@ -78,6 +82,12 @@ function menuPdfParse(lines){
   var nextPr=i+1<lines.length?mpPriceOf(mpClean(lines[i+1])):null;
   // nome su una riga e prezzo da solo sulla riga dopo
   if(!pr&&nextPr&&!mpClean(nextPr.before)){pendName=t;continue;}
+  // nome su una riga e sotto «descrizione … prezzo» (es. «Negroni» / «Gin, bitter e vermouth € 8,00»)
+  var nb=nextPr?mpClean(nextPr.before):"";
+  // se la riga è anche un titolo di sezione («Birre»), vale come nome solo se sotto c'è chiaramente una descrizione (virgole o minuscola)
+  if(!pr&&nextPr&&mpLooksName(t)&&mpLooksDesc(nb)&&(!mpIsHead(t)||/,\s/.test(nb)||/^[a-zà-ÿ]/.test(nb))){
+   last={on:true,tab:tab,sub:sub,name:t.slice(0,60),price:nextPr.price,desc:mpClean(nextPr.before).slice(0,160)};out.push(last);pendName=null;i++;continue;
+  }
   var h=mpIsHead(t);
   if(h&&!pr){tab=h.tab;sub=h.sub;last=null;pendName=null;continue;}
   if(pr){
