@@ -629,3 +629,11 @@ body{overflow-x:hidden;}
 .mf-card{transform-origin:50% 100%!important;}
 .mf-track{padding-bottom:60px!important;}
 @media (max-height:680px){.mf-track{padding-bottom:48px!important;}}
+/* Menu: le schede le posiziona il codice (niente scroll del browser) */
+.mf-track{display:block!important;overflow:hidden!important;scroll-snap-type:none!important;padding:0!important;touch-action:pan-y;position:relative;outline:none;cursor:grab;}
+.mf-track:active{cursor:grabbing;}
+.mf-track:focus-visible{outline:3px solid #172038;outline-offset:-3px;}
+.mf-card{position:absolute!important;left:0;top:0;margin:0!important;transform-origin:50% 100%;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
+.mf-card img{-webkit-user-drag:none;pointer-events:none;}
+.mf-card{height:min(calc(100% - 70px),calc(min(70vw,360px) * 1.42),520px)!important;}
+.mf-card{width:min(70vw,360px)!important;flex:none!important;}
