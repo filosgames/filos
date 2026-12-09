@@ -502,3 +502,34 @@ body{overflow-x:hidden;}
 /* con la foto la descrizione si legge in «Dettagli» */
 .end2 .mc-card:has(.mc-pic) .mc-desc{display:none;}
 @media (max-height:680px){.end2 .mc-pic{height:60px!important;}}
+/* Fine gioco v2: più respiro. Scheda: testo a sinistra, foto quadrata intera a destra; niente contatore */
+.end2 .end2-head{margin:10px 0 12px!important;}
+.end2 .end2-q{margin-bottom:4px!important;}
+.end2 .end2-rate .ew-word{min-height:32px!important;display:flex;align-items:center;justify-content:center;}
+.end2 .end2-rate .ew-word.hint{font-size:15px!important;font-weight:600!important;color:#4B5470!important;}
+.end2 .end2-menu .menu-tabs{margin:18px 0 0!important;}
+.end2 .mc-count{display:none!important;}
+.end2 .mc-track{padding:14px 12% 14px!important;}
+.end2 .mc-card{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:4px!important;align-content:start;padding:16px 16px 14px!important;}
+.end2 .mc-tab,.end2 .mc-name,.end2 .mc-desc{grid-column:1;}
+.end2 .mc-pic{grid-column:2;grid-row:1 / span 3;width:88px!important;height:88px!important;margin:0!important;border-radius:14px!important;background:#F6F2EA!important;padding:6px;box-sizing:border-box;align-self:start;}
+.end2 .mc-pic img{object-fit:contain!important;}
+.end2 .mc-card:has(.mc-pic) .mc-desc{display:-webkit-box!important;-webkit-line-clamp:2!important;}
+.end2 .mc-ft{grid-column:1 / -1;margin-top:10px!important;padding-top:10px!important;}
+.end2 .menu-note{margin:4px 0 0!important;}
+.end2 .end2-nav{margin-top:18px!important;}
+@media (max-height:680px){
+.end2 .end2-head{margin:4px 0 8px!important;}
+.end2 .end2-menu .menu-tabs{margin-top:12px!important;}
+.end2 .mc-track{padding:10px 12% 10px!important;}
+.end2 .mc-pic{width:76px!important;height:76px!important;}
+.end2 .mc-desc{-webkit-line-clamp:2!important;}
+.end2 .end2-nav{margin-top:12px!important;}
+}
+@media (max-height:680px){
+.end2 .end2-head{margin:6px 0 12px!important;}
+.end2 .end2-q{margin-bottom:6px!important;}
+.end2 .mc-card{column-gap:12px;}
+}
+.end2 .mc-card{row-gap:2px!important;}
+.end2 .mc-name{margin-bottom:4px;}
