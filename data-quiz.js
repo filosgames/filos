@@ -5493,19 +5493,18 @@ function renderEnd(){
 // ══ Menu a strisce ══ (come il video di riferimento)
 // Strisce affiancate quasi attaccate che riempiono la larghezza: quella attiva è larga, le altre sottili.
 // Scorrendo si allarga la striscia accanto. Prima i drink, poi il cibo, poi di nuovo i drink (giro continuo).
-// Sopra, ferma a sinistra: gruppo (Drink / Cibo) e nome del prodotto; a destra prezzo e «Dettagli».
-// La scritta del gruppo non si muove: cambia solo quando si passa dall'ultimo drink al primo cibo e viceversa.
+// Sopra solo la scritta del gruppo: «Drink» a sinistra mentre si scorrono i drink; finiti i drink sparisce
+// e compare «Cibo» a destra; finito il cibo torna «Drink» a sinistra. Toccando la striscia larga si aprono i dettagli.
 function menuStrips(menu){
  var list=[];
  ["drink","food"].forEach(function(g){(menu[g]||[]).forEach(function(it){if(it&&it.name)list.push({it:it,tab:g});});});
  var box=div("ms");var n=list.length;if(!n)return box;
  list.forEach(function(x,i){x.col=MC_COL[i%MC_COL.length];});
  var head=div("ms-head");box.appendChild(head);
- var hl=div("ms-hl");head.appendChild(hl);var grp=div("ms-grp");var nm=div("ms-nm");hl.appendChild(grp);hl.appendChild(nm);
- var hr=div("ms-hr");head.appendChild(hr);var pr=div("ms-pr");var more=btn("ms-more",({it:"Dettagli",en:"Details",es:"Detalles"})[LANG]||"Dettagli",function(){openCur();});hr.appendChild(pr);hr.appendChild(more);
+ var gD=div("ms-grp l",T("menuDrink"));var gF=div("ms-grp r",T("menuFood"));head.appendChild(gD);head.appendChild(gF);
  var trk=div("ms-track");box.appendChild(trk);
  trk.tabIndex=0;trk.setAttribute("role","listbox");trk.setAttribute("aria-label",T("menuDrink")+" · "+T("menuFood"));
- var MAXV=9,GAP=3,fixed=n<=MAXV;
+ var MAXV=9,GAP=1,fixed=n<=MAXV;
  var p=0,raf=0,drag=null,target=null,vel=0,moved=false,pool={},shown=-1,shownTab="";
  function m(i){return ((i%n)+n)%n;}
  function openCur(){var x=list[m(Math.round(p))];logMenuClick(x.tab,x.it.name);endSheet(x.it,x.tab,"",false);}
@@ -5528,10 +5527,7 @@ function menuStrips(menu){
  function cyc(d){d=((d%n)+n)%n;return d>n/2?d-n:d;}
  function header(){
   var c=m(Math.round(p));if(c===shown)return;shown=c;var x=list[c];
-  var g=x.tab==="food"?T("menuFood"):T("menuDrink");
-  if(x.tab!==shownTab){shownTab=x.tab;grp.textContent=g;grp.classList.remove("in");void grp.offsetWidth;grp.classList.add("in");}
-  nm.textContent=x.it.name;pr.textContent=x.it.price?"€ "+x.it.price:"";
-  [nm,pr].forEach(function(e){e.classList.remove("in");void e.offsetWidth;e.classList.add("in");});
+  if(x.tab!==shownTab){shownTab=x.tab;gD.classList.toggle("on",x.tab==="drink");gF.classList.toggle("on",x.tab==="food");}
  }
  function place(s,x,w,t){s.style.transform="translateX("+x.toFixed(1)+"px)";s.style.width=Math.max(0,w).toFixed(1)+"px";s.classList.toggle("on",t>.5);s.setAttribute("aria-selected",t>.5?"true":"false");}
  function layout(){
