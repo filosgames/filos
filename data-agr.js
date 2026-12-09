@@ -36,7 +36,7 @@ function agrState(){
  var qs=meta.qs||[];
  var q=Math.max(0,Math.min(meta.q||0,Math.max(0,qs.length-1)));
  var gd=d["g"+game]||{};
- var data=(typeof ANNO_GIUSTO_DATA!=="undefined")?ANNO_GIUSTO_DATA:[];
+ var data=agrBase(agrDeck(meta));
  function answersOf(r){
   var raw=gd["a"+r]||{};var out={};
   order.forEach(function(n){var a=raw[cdrKey(n)];if(a&&(a.skip||typeof a.v==="number"))out[n]=a;});
@@ -68,19 +68,27 @@ function agrState(){
  var leader=(phase==="lobby"?lobby:active.length?active:lobby)[0]||null;
  return {meta:meta,phase:phase,players:players,lobby:lobby,order:order,active:active,isLeft:isLeft,game:game,qs:qs,q:q,cur:cur,allIn:allIn,reveal:reveal,scores:scores,rounds:rounds,ended:ended,interrupted:interrupted,leader:leader,last:q>=qs.length-1,elig:elig,rt:(reveal?rlRevealAt(meta,cur,elig,allIn):0),main:rlMain(meta)};
 }
-function agrQuestion(idx){var l=agData();return l[idx]||(typeof ANNO_GIUSTO_DATA!=="undefined"?ANNO_GIUSTO_DATA[idx]:null);}
+// Mazzo della stanza: «natale» per Anno giusto di Natale, altrimenti le domande normali.
+// Le risposte si leggono sempre dall'elenco italiano (uguale in tutte le lingue).
+function agrDeck(meta){var m=meta||((AGR.data||{}).meta)||{};return m.deck==="natale"&&typeof NATALE_AG_IT!=="undefined"?"natale":null;}
+function agrBase(deck){if(deck==="natale")return NATALE_AG_IT;return (typeof ANNO_GIUSTO_DATA!=="undefined")?ANNO_GIUSTO_DATA:[];}
+function agrLoc(deck){if(deck==="natale"&&typeof agNataleData==="function")return agNataleData();var keep=S.agDeck;S.agDeck=null;var l=agData();S.agDeck=keep;return l;}
+function agrTitle(){if(agrDeck()==="natale")return ({it:"ANNO GIUSTO DI NATALE",en:"CHRISTMAS RIGHT YEAR",es:"AÑO EXACTO DE NAVIDAD"})[LANG]||"ANNO GIUSTO DI NATALE";return T("ui_anno_giusto");}
+function agrQuestion(idx){var d=agrDeck();var l=agrLoc(d);return l[idx]||agrBase(d)[idx]||null;}
 // Livelli di Anno giusto: l'elenco va dalle domande più famose alle più difficili.
 // Facile: 0-57 · Media: 58-83 più le ultime (sport e spettacolo, 152-172) · Difficile: 84-151
-function agrLevelPool(lvl){
- var n=(typeof ANNO_GIUSTO_DATA!=="undefined")?ANNO_GIUSTO_DATA.length:0;
+function agrLevelPool(lvl,deck){
+ var n=agrBase(deck).length;
  var r=function(a,b){var o=[];for(var i=a;i<=Math.min(b,n-1);i++)o.push(i);return o;};
+ // Natale: un solo mazzo, senza livelli
+ if(deck==="natale")return r(0,n-1);
  var pool=lvl==="facile"?r(0,57):lvl==="media"?r(58,83).concat(r(152,n-1)):r(84,151);
  return pool.length>=AGR_ROUNDS?pool:r(0,n-1);
 }
 // 10 domande del livello (prima quelle mai uscite) e una riserva di domande difficili per gli spareggi
-function agrRoundData(lvl){
- var qs=freshPick("r_ag_"+lvl,agrLevelPool(lvl),AGR_ROUNDS);
- var tbp=fShuffle(agrLevelPool("difficile").filter(function(x){return qs.indexOf(x)<0;})).slice(0,12);
+function agrRoundData(lvl,deck){
+ var qs=freshPick(deck==="natale"?"r_ag_natale":"r_ag_"+lvl,agrLevelPool(lvl,deck),AGR_ROUNDS);
+ var tbp=fShuffle(agrLevelPool("difficile",deck).filter(function(x){return qs.indexOf(x)<0;})).slice(0,12);
  return {qs:qs,main:qs.length,tbp:tbp};
 }
 function agrPickQuestions(lvl){
@@ -100,6 +108,7 @@ function agrCreate(done){
    if(rlTaken(snap)&&tries<rlTries()){attempt();return;}
    var me=cdrMyName();var now=Date.now();
    var room={created:now,kind:"anno",ag:{meta:{phase:"lobby",order:[],game:1},players:{}}};
+   if(S.agDeck==="natale")room.ag.meta.deck="natale";
    room.ag.players[cdrKey(me)]={n:me,t:now};
    cdrNet(fbSet(fbRef(fbDB,"rooms/"+code),room)).then(function(){agrAttach(code,me);done(true);}).catch(function(){done(false,T("connErr"));});
   }).catch(function(){done(false,T("connErr"));});
@@ -155,7 +164,7 @@ function agrExit(){agrLeave();goBackToGames();}
 function agrStart(){
  var st=agrState();if(st.leader!==AGR.me||st.lobby.length<2||AGR.busy)return;
  AGR.busy=true;
- cdrNet(fbSet(fbRef(fbDB,agrPath("meta")),Object.assign({phase:"play",order:st.lobby.slice(0,AGR_MAX_PLAYERS),game:st.game,q:0,rv:-1,end:false,lvl:rlLevel(st.meta),qt:fbNow()},agrRoundData(rlLevel(st.meta))))).then(function(){AGR.busy=false;}).catch(function(){AGR.busy=false;cdrToast(T("connErr"));});
+ cdrNet(fbSet(fbRef(fbDB,agrPath("meta")),Object.assign({phase:"play",order:st.lobby.slice(0,AGR_MAX_PLAYERS),game:st.game,q:0,rv:-1,end:false,lvl:rlLevel(st.meta),qt:fbNow()},agrDeck(st.meta)?{deck:agrDeck(st.meta)}:{},agrRoundData(rlLevel(st.meta),agrDeck(st.meta))))).then(function(){AGR.busy=false;}).catch(function(){AGR.busy=false;cdrToast(T("connErr"));});
 }
 function agrAnswer(v){
  // Invio della risposta: ha un suo blocco (abusy), così un tocco non si perde mentre il telefono
@@ -204,8 +213,9 @@ function agrRematch(){
  var st=agrState();if(st.leader!==AGR.me||AGR.busy)return;
  var still=st.order.filter(function(n){return !st.isLeft(n);});
  AGR.busy=true;
- var lv=rlLevel(st.meta);
- var m=still.length<2?{phase:"lobby",order:[],game:st.game+1,lvl:lv}:Object.assign({phase:"play",order:still,game:st.game+1,q:0,rv:-1,end:false,lvl:lv,qt:fbNow()},agrRoundData(lv));
+ var lv=rlLevel(st.meta);var dk=agrDeck(st.meta);
+ var m=still.length<2?{phase:"lobby",order:[],game:st.game+1,lvl:lv}:Object.assign({phase:"play",order:still,game:st.game+1,q:0,rv:-1,end:false,lvl:lv,qt:fbNow()},agrRoundData(lv,dk));
+ if(dk)m.deck=dk;
  cdrNet(fbSet(fbRef(fbDB,agrPath("meta")),m)).then(function(){AGR.busy=false;}).catch(function(){AGR.busy=false;cdrToast(T("connErr"));});
 }
 // Chi guida sceglie il livello (sala d'attesa, oppure fine partita per la rivincita)
@@ -267,7 +277,7 @@ function agrRender(force){
  else agrScreenWait(wrap,st);
 }
 function agrScreenStart(wrap){
- cdrHeader(wrap,null,T("ui_anno_giusto"),T("agrIntro"));
+ cdrHeader(wrap,null,agrTitle(),T("agrIntro"));
  if(!fbDB){wrap.appendChild(div("codice-sub",T("firebaseErr")));return;}
  var err=div("cdr-err");
  var sfida=btn("codice-cta",T("ui_sfida_un_altro_tavolo"),function(){
@@ -286,12 +296,12 @@ function agrScreenStart(wrap){
 }
 function agrScreenLobby(wrap,st){
  var lead=st.leader===AGR.me;
- cdrHeader(wrap,lead?T("ui_in_attesa_degli_altri"):T("ui_connesso"),T("ui_anno_giusto"),lead?null:T("cdrWaitHost").replace("{n}",st.leader||""));
+ cdrHeader(wrap,lead?T("ui_in_attesa_degli_altri"):T("ui_connesso"),agrTitle(),lead?null:T("cdrWaitHost").replace("{n}",st.leader||""));
  wrap.appendChild(div("codice-section",T("playersInRoom")+" "+st.lobby.length+"/"+AGR_MAX_PLAYERS));
  var list=div("cdr-list"+(st.lobby.length>8?" many":""));
  st.lobby.forEach(function(n){var r=div("cdr-row");r.appendChild(div("cdr-dot on"));r.appendChild(div("cdr-name",n+(n===AGR.me?" "+T("cdrYou"):"")));if(n===st.leader)r.appendChild(div("cdr-tag",T("cdrHost")));list.appendChild(r);});
  wrap.appendChild(list);
- rlLevelPicker(wrap,rlLevel(st.meta),lead,agrSetLevel);
+ if(!agrDeck(st.meta))rlLevelPicker(wrap,rlLevel(st.meta),lead,agrSetLevel);
  if(lead){
   var go=btn("codice-cta",T("qvStart"),agrStart);
   go.disabled=st.lobby.length<2;
@@ -305,7 +315,7 @@ function agrScreenLobby(wrap,st){
  rlTableBox(wrap,AGR.code);
 }
 function agrQuestionBox(wrap,st){
- wrap.appendChild(div("agr-round",rlRoundLabel(st.meta,st.q,T("agrRound"))+(rlBlock(st.meta,st.q)?"":" · "+rlLevelName(rlLevel(st.meta)))));
+ wrap.appendChild(div("agr-round",rlRoundLabel(st.meta,st.q,T("agrRound"))+((rlBlock(st.meta,st.q)||agrDeck(st.meta))?"":" · "+rlLevelName(rlLevel(st.meta)))));
  rlTbNote(wrap,st.meta,st.q,AGR.me);
  var q=agrQuestion(st.qs[st.q])||{q:""};
  wrap.appendChild(div("agr-q",q.q));
@@ -370,7 +380,7 @@ function agrScreenWait(wrap,st){
 function agrScreenReveal(wrap,st){
  var q=agrQuestionBox(wrap,st);
  var g0=st.game,q0=st.q;rlRevealCountdown(wrap,st,st.rt,function(){agrNext(g0,q0);});
- var item=(typeof ANNO_GIUSTO_DATA!=="undefined")?ANNO_GIUSTO_DATA[st.qs[st.q]]:null;
+ var item=agrBase(agrDeck(st.meta))[st.qs[st.q]]||null;
  var ans=item?item.risposta:q.risposta;
  var box=div("agr-answer");
  box.appendChild(div("agr-answer-l",T("ui_risposta_corretta")));
@@ -414,7 +424,7 @@ function agrScreenEnd(wrap,st){
   wrap.appendChild(div("end-sub",(st.meta.tbs&&st.meta.tbs.length)?T("rlWonTb"):T("agrEndSub").replace("{p}",max).replace("{t}",st.main)));
  }
  agrScores(wrap,st);
- if(st.leader===AGR.me)rlLevelPicker(wrap,rlLevel(st.meta),true,agrSetLevel);
+ if(st.leader===AGR.me&&!agrDeck(st.meta))rlLevelPicker(wrap,rlLevel(st.meta),true,agrSetLevel);
  var btns=div("endbtns");
  if(st.leader===AGR.me)btns.appendChild(btn("ebtn",T("qvPlayAgain"),agrRematch));
  else wrap.appendChild(div("cdr-wait",T("cdrWaitRematch").replace("{n}",st.leader||"")));

@@ -7046,6 +7046,8 @@ var QZ = {
 var SHELL_SKIP={home:1,games:1,end:1,onboarding:1,splash:1,analytics:1,starter:1,qplay:1,quiz:1,chipaga:1,terms:1,legal:1,connect:1,game:1,riddle:1};
 var SHELL_TITLES={cdr:"codiceTitle",codice_secret:"codiceTitle",codice:"codiceTitle",codice_win:"codiceTitle",agr:"ui_anno_giusto",pdr:"pdrTitle",fgr:"fgrTitle",lgr:"lgrTitle",qxr:"qvTitle",ocr:"ocTitle",tpr:"tpTitle"};
 function shellTitle(){
+ // Anno giusto di Natale ognuno col suo telefono: titolo della versione di Natale
+ if(S.screen==="agr"&&typeof agrDeck==="function"&&agrDeck())return agrTitle();
  var k=SHELL_TITLES[S.screen];
  if(k){[typeof pdrStrings,typeof fgrStrings,typeof lgrStrings,typeof ocStrings,typeof tpStrings,typeof cdrStrings].forEach(function(){});try{if(k==="pdrTitle"&&typeof pdrStrings==="function")pdrStrings();if(k==="fgrTitle"&&typeof fgrStrings==="function")fgrStrings();if(k==="lgrTitle"&&typeof lgrStrings==="function")lgrStrings();if(k==="ocTitle"&&typeof ocStrings==="function")ocStrings();if(k==="tpTitle"&&typeof tpStrings==="function")tpStrings();if(typeof cdrStrings==="function")cdrStrings();}catch(e){}
   var v=T(k);if(v&&v!==k)return v;}
