@@ -1156,7 +1156,7 @@ try {
 <script src="data-adulti.js?v=7"></script>
 <script src="data-regole.js?v=15"></script>
 <script src="data-parola.js?v=1"></script>
-<script src="data-quiz.js?v=132"></script>
+<script src="data-quiz.js?v=133"></script>
 <script src="data-geo.js?v=2"></script>
 <script src="data-punti.js?v=2"></script>
 <script src="data-top10.js?v=6"></script>
@@ -3777,7 +3777,7 @@ function renderCnsPlay(){
  var wrap=div("starter-wrap");
  var hdr=div("starter-header");wrap.appendChild(hdr);
  hdr.appendChild(div("starter-title",T("ui_cosa_non_sai_di_me")));
- hdr.appendChild(div("starter-counter",T("ui_affermazione")+(S.cnsIdx+1)+" / 5 — Giocatore "+(writerIdx+1)));
+ hdr.appendChild(div("starter-counter",T("ui_affermazione")+(S.cnsIdx+1)+" / 5 — "+T("ui_giocatore")+(writerIdx+1)));
  var prog=div("starter-progress");wrap.appendChild(prog);
  var globalProg=guesserIdx===0?S.cnsIdx:(5+S.cnsIdx);
  var bar=div("starter-bar");bar.style.width=Math.round((globalProg/total)*100)+"%";prog.appendChild(bar);
@@ -4076,6 +4076,7 @@ document.getElementById("logoEl").addEventListener("click",function(){
 
  // origin {x,y}: il rosa parte da quel punto e si allarga come una macchia fino a coprire tutto lo schermo
  function openOverlay(origin){
+ closeBtn.setAttribute('aria-label',T('ui_tocca_per_chiudere'));
  phase = 'waiting';
  touches = {};
  msg.style.opacity = 0;

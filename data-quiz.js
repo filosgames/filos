@@ -1992,7 +1992,7 @@ function codiceOtp(onChange){
  var inp=document.createElement("input");
  inp.type="text";inp.setAttribute("inputmode","numeric");inp.setAttribute("pattern","[0-9]*");
  inp.setAttribute("autocomplete","off");inp.className="codice-otp-input";
- inp.setAttribute("aria-label","Codice");inp.value=Z;
+ inp.setAttribute("aria-label",({it:"Codice",en:"Code",es:"Código"})[LANG]||"Codice");inp.value=Z;
  var vals=["","","",""],cur=0;
  var slots=[];var row=div("codice-slots big");
  for(var k=0;k<4;k++){var sl=div("codice-slot");slots.push(sl);row.appendChild(sl);}
@@ -3564,7 +3564,7 @@ function tradCheckWin(players){
  return null;
 }
 
-function tradPlayerName(i){return "Giocatore "+(i+1);}
+function tradPlayerName(i){return (({it:"Giocatore",en:"Player",es:"Jugador"})[LANG]||"Giocatore")+" "+(i+1);}
 
 // ── NOTTE ──
 function renderTradNight(){
@@ -5956,7 +5956,7 @@ function renderMenuEditor(panel){
   ALLERGENI.forEach(function(a){
    var chip=document.createElement("div");
    var on=itAllergeni.indexOf(a)>=0;
-   chip.textContent=a;
+   chip.textContent=(typeof ALLERG_TR!=="undefined"&&ALLERG_TR[a]&&LANG!=="it")?ALLERG_TR[a][LANG==="es"?1:0]:a;
    chip.style.cssText="padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;"+(on?"background:#FFBE00;color:#2F2B0E;":"background:#f0f0f0;color:#888;");
    chip.onclick=function(){
     var cur=MENU[tab][idx].allergeni||[];
@@ -6329,7 +6329,7 @@ function renderAnalytics(){
   try{pubCode=localStorage.getItem("filos_pub_code")||"";}catch(e){}
 
   var rName=inputRow("","#ff9f0a",T("obFieldName"),T("ui_es_osteria_mario"),pubName,40);
-  var rCode=inputRow("","#636366",T("obFieldCode"),"Es. osteria_mario",pubCode,30,function(v){return v.toLowerCase().replace(/[^a-z0-9_]/g,"");});
+  var rCode=inputRow("","#636366",T("obFieldCode"),T("obFieldCodePH"),pubCode,30,function(v){return v.toLowerCase().replace(/[^a-z0-9_]/g,"");});
   section(T("settingsIlTuoLocale"),[rName,rCode]);
 
   var banner=savedBanner(page);
