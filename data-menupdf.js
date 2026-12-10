@@ -486,15 +486,36 @@ function mphRemoveBg(img){
  var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d",{willReadFrequently:true});
  x.imageSmoothingQuality="high";x.drawImage(img,0,0,W,H);
  var id=x.getImageData(0,0,W,H),d=id.data,N=W*H;
- // colore dello sfondo = mediana dei bordi; uniforme se quasi tutti i punti del bordo gli somigliano
- var br=[],bgc=[],bb=[];function addB(i){br.push(d[i]);bgc.push(d[i+1]);bb.push(d[i+2]);}
- for(var xx=0;xx<W;xx+=2){addB(xx*4);addB(((H-1)*W+xx)*4);}for(var yy=0;yy<H;yy+=2){addB(yy*W*4);addB((yy*W+W-1)*4);}
- function med(a){var b=a.slice().sort(function(p,q){return p-q;});return b[b.length>>1];}
- var R=med(br),G=med(bgc),B=med(bb);
- var near=0;for(var i=0;i<br.length;i++){var dd=Math.abs(br[i]-R)+Math.abs(bgc[i]-G)+Math.abs(bb[i]-B);if(dd<36)near++;}
- if(near<br.length*.75)return null;
+ // Sfondo stimato punto per punto a partire dai quattro bordi (così vanno bene anche i fondi bianchi che
+ // sfumano nel grigio, con ombre o vignettatura). Lungo i bordi si usa una mediana larga, così un pezzo di
+ // prodotto che tocca il bordo non sporca la stima.
+ function px3(o){return [d[o],d[o+1],d[o+2]];}
+ function line(len,at){var a=[];for(var i=0;i<len;i++)a.push(px3(at(i)));return a;}
+ var top=line(W,function(i){return i*4;}),bot=line(W,function(i){return ((H-1)*W+i)*4;}),lef=line(H,function(i){return (i*W)*4;}),rig=line(H,function(i){return (i*W+W-1)*4;});
+ function medLine(a,rad){var out=[],n=a.length;for(var i=0;i<n;i++){var lo=Math.max(0,i-rad),hi=Math.min(n-1,i+rad),cc=[[],[],[]];
+   for(var k2=lo;k2<=hi;k2+=2){cc[0].push(a[k2][0]);cc[1].push(a[k2][1]);cc[2].push(a[k2][2]);}
+   out.push(cc.map(function(v){v.sort(function(p,q){return p-q;});return v[v.length>>1];}));}return out;}
+ var rad=Math.max(6,Math.round(Math.max(W,H)*.06));
+ var sT=medLine(top,rad),sB=medLine(bot,rad),sL=medLine(lef,rad),sR=medLine(rig,rad);
+ // uniforme se quasi tutti i punti del bordo somigliano alla stima liscia e il bordo non ha tanti dettagli
+ var near=0,tot2=0;
+ [[top,sT],[bot,sB],[lef,sL],[rig,sR]].forEach(function(pr){for(var i=0;i<pr[0].length;i+=2){tot2++;var A=pr[0][i],Bc=pr[1][i];if(Math.abs(A[0]-Bc[0])+Math.abs(A[1]-Bc[1])+Math.abs(A[2]-Bc[2])<30)near++;}});
+ // anche il colore unico (mediana di tutto il bordo): va bene se il prodotto tocca i bordi
+ var allB=top.concat(bot,lef,rig);function medc(q){var v=allB.map(function(c5){return c5[q];}).sort(function(p,q2){return p-q2;});return v[v.length>>1];}
+ var gR=medc(0),gG=medc(1),gB=medc(2),nearG=0;allB.forEach(function(c6){if(Math.abs(c6[0]-gR)+Math.abs(c6[1]-gG)+Math.abs(c6[2]-gB)<36)nearG++;});
+ if(near<tot2*.75&&nearG<allB.length*.75)return null;
+ // la stima non deve cambiare troppo lungo il bordo (un fondo «a fantasia» liscio a tratti non è uno sfondo liscio)
+ function spread(a){var mn=[255,255,255],mx=[0,0,0];a.forEach(function(c3){for(var q=0;q<3;q++){if(c3[q]<mn[q])mn[q]=c3[q];if(c3[q]>mx[q])mx[q]=c3[q];}});return Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);}
+ if(spread(sT.concat(sB,sL,sR))>90)return null;
+ var TL=sT[0],TR=sT[W-1],BL=sB[0],BR=sB[W-1];
+ var bgE=new Float32Array(N*3);
+ for(var yb=0;yb<H;yb++){var v=yb/(H-1);for(var xb=0;xb<W;xb++){var u=xb/(W-1),ob=(yb*W+xb)*3;
+  for(var ch0=0;ch0<3;ch0++){bgE[ob+ch0]=(1-v)*sT[xb][ch0]+v*sB[xb][ch0]+(1-u)*sL[yb][ch0]+u*sR[yb][ch0]-((1-u)*(1-v)*TL[ch0]+u*(1-v)*TR[ch0]+(1-u)*v*BL[ch0]+u*v*BR[ch0]);}}}
+ var R=0,G=0,B=0;[TL,TR,BL,BR].forEach(function(c4){R+=c4[0]/4;G+=c4[1]/4;B+=c4[2]/4;});
  var T1=22,T2=58;
- function dist(j){var o=j*4;var dr=d[o]-R,dg=d[o+1]-G,db=d[o+2]-B;return Math.sqrt(dr*dr*.9+dg*dg*1.2+db*db*.9);}
+ // distanza dallo sfondo: la più piccola fra quella dalla stima punto per punto e quella dal colore unico
+ function dist(j){var o=j*4,e=j*3;var dr=d[o]-bgE[e],dg=d[o+1]-bgE[e+1],db=d[o+2]-bgE[e+2];var l1=Math.sqrt(dr*dr*.9+dg*dg*1.2+db*db*.9);
+  var er=d[o]-gR,eg=d[o+1]-gG,eb=d[o+2]-gB;var l2=Math.sqrt(er*er*.9+eg*eg*1.2+eb*eb*.9);return Math.min(l1,l2);}
  var dv=new Float32Array(N);for(var j=0;j<N;j++)dv[j]=dist(j);
  // contorni: lo sfondo è liscio, il prodotto ha bordi (anche il vetro ha linee chiare e scure);
  // l'allagamento si ferma dove c'è un bordo, così non «mangia» il bicchiere anche se ha il colore dello sfondo
@@ -536,7 +557,7 @@ function mphRemoveBg(img){
  }
  for(var j4=0;j4<N;j4++){d[j4*4+3]=Math.round(out[j4]*255);
   // tolgo il riflesso del colore dello sfondo sui bordi semitrasparenti
-  var a4=out[j4];if(a4>0&&a4<1){var o4=j4*4;for(var ch=0;ch<3;ch++){var bgv=[R,G,B][ch];d[o4+ch]=Math.max(0,Math.min(255,Math.round((d[o4+ch]-bgv*(1-a4))/a4)));}}}
+  var a4=out[j4];if(a4>0&&a4<1){var o4=j4*4;for(var ch=0;ch<3;ch++){var bgv=bgE[j4*3+ch];d[o4+ch]=Math.max(0,Math.min(255,Math.round((d[o4+ch]-bgv*(1-a4))/a4)));}}}
  x.putImageData(id,0,0);
  return c;
 }
