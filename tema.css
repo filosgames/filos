@@ -767,3 +767,13 @@ body{overflow-x:hidden;}
 .mv-fbox.full .mv-snd{right:12px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 52px);}
 .mv-tap{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 64px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px);width:24%;z-index:2;}
 .mv-tap.l{left:0;}.mv-tap.r{right:0;}
+/* Fine gioco: stesso carosello a schede del Menu, in un riquadro alto quanto basta (14/12/2026) */
+.mf.mf-end{height:min(600px,74dvh);min-height:470px;margin:4px -16px 0;}
+.mf.mf-end .mf-top{padding-top:8px;}
+.mf.mf-end .mf-count{top:12px;}
+.mf.mf-end .mf-top{display:flex;flex-direction:column;align-items:center;}
+.mf.mf-end .mf-count{position:static;order:9;margin-top:6px;font-size:14px;}
+.mf.mf-end .mf-subs{align-self:stretch;}
+.mf.mf-end{overflow:visible;overflow-x:clip;}
+.mf.mf-end .mf-track{overflow:visible!important;}
+.mf.mf-end{margin-bottom:26px;}

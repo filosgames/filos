@@ -716,34 +716,40 @@ function renderMenuView(){
  clr();addBackArrow(goHome);
  var root=document.getElementById("root");var w=div("mf");root.appendChild(w);
  var m=MENU_HOME.menu||{drink:[],food:[]};
+ if(!mfBuild(w,m,{k:"mf",venue:MENU_HOME.v||filosVenue(),title:true,stories:true,redo:renderMenuView}))goHome();
+}
+// Carosello a schede inclinate: usato dal Menu a tutto schermo (k «mf») e dalla fine del gioco (k «mfe», senza titolo e senza storie).
+// Ritorna false se non ci sono prodotti.
+function mfBuild(w,m,o){
+ var K=o.k,redo=o.redo;
  var tabs=["drink","food"].filter(function(t){return (m[t]||[]).some(function(it){return it&&it.name;});});
- if(!tabs.length){goHome();return;}
- if(tabs.indexOf(S.mfTab)<0)S.mfTab=tabs[0];
+ if(!tabs.length)return false;
+ if(tabs.indexOf(S[K+"Tab"])<0)S[K+"Tab"]=tabs[0];
  var top=div("mf-top");w.appendChild(top);
  var cnt=div("mf-count");top.appendChild(cnt);
- top.appendChild(el("h2","mf-title",({it:"Menu",en:"Menu",es:"Menú"})[LANG]||"Menu"));
+ if(o.title)top.appendChild(el("h2","mf-title",({it:"Menu",en:"Menu",es:"Menú"})[LANG]||"Menu"));
  // Storie dei prodotti di punta con video (drink e food insieme)
- if(typeof mvStories==="function"){var _st=mvStories(m,MENU_HOME.v||filosVenue());if(_st){top.appendChild(_st);w.classList.add("has-st");}}
+ if(o.stories&&typeof mvStories==="function"){var _st=mvStories(m,o.venue);if(_st){top.appendChild(_st);w.classList.add("has-st");}}
  if(tabs.length>1){
   var seg=div("mf-seg");top.appendChild(seg);
-  tabs.forEach(function(t){var b=btn("mf-seg-b"+(t===S.mfTab?" on":""),t==="food"?T("menuFood"):T("menuDrink"),function(){if(S.mfTab===t)return;S.mfTab=t;renderMenuView();});b.setAttribute("aria-pressed",t===S.mfTab?"true":"false");seg.appendChild(b);});
+  tabs.forEach(function(t){var b=btn("mf-seg-b"+(t===S[K+"Tab"]?" on":""),t==="food"?T("menuFood"):T("menuDrink"),function(){if(S[K+"Tab"]===t)return;S[K+"Tab"]=t;redo();});b.setAttribute("aria-pressed",t===S[K+"Tab"]?"true":"false");seg.appendChild(b);});
  } else top.appendChild(div("mf-sub",tabs[0]==="food"?T("menuFood"):T("menuDrink")));
- var tab=S.mfTab;var all=(m[tab]||[]).filter(function(it){return it&&it.name;});
+ var tab=S[K+"Tab"];var all=(m[tab]||[]).filter(function(it){return it&&it.name;});
  // Tipi: sempre tutti (decisione dell'utente); «Tutti» mostra anche i prodotti senza tipo
  var subs=(MENU_SUBS[tab]||[]).slice();
- if(S.mfSubTab!==tab){S.mfSubTab=tab;S.mfSub="";}
- if(S.mfSub&&!subs.some(function(sx){return sx[0]===S.mfSub;}))S.mfSub="";
+ if(S[K+"SubTab"]!==tab){S[K+"SubTab"]=tab;S[K+"Sub"]="";}
+ if(S[K+"Sub"]&&!subs.some(function(sx){return sx[0]===S[K+"Sub"];}))S[K+"Sub"]="";
  if(subs.length){
   var chips=div("mf-subs");top.appendChild(chips);
   [["",{it:"Tutti",en:"All",es:"Todos"}]].concat(subs).forEach(function(sx){
-   var b=btn("mf-sub-b"+(S.mfSub===sx[0]?" on":""),sx[1][LANG]||sx[1].it,function(){if(S.mfSub===sx[0])return;S.mfSub=sx[0];renderMenuView();});
-   b.setAttribute("aria-pressed",S.mfSub===sx[0]?"true":"false");chips.appendChild(b);
+   var b=btn("mf-sub-b"+(S[K+"Sub"]===sx[0]?" on":""),sx[1][LANG]||sx[1].it,function(){if(S[K+"Sub"]===sx[0])return;S[K+"Sub"]=sx[0];redo();});
+   b.setAttribute("aria-pressed",S[K+"Sub"]===sx[0]?"true":"false");chips.appendChild(b);
   });
  }
- var its=S.mfSub?all.filter(function(it){return it.sub===S.mfSub;}):all;
+ var its=S[K+"Sub"]?all.filter(function(it){return it.sub===S[K+"Sub"];}):all;
  if(!its.length){
   var em=div("mf-empty",({it:"Nessun prodotto in questa categoria",en:"No items in this category",es:"No hay productos en esta categoría"})[LANG]||"");
-  w.appendChild(em);cnt.textContent="0/0";return;
+  w.appendChild(em);cnt.textContent="0/0";return true;
  }
  var trk=div("mf-track");w.appendChild(trk);trk.setAttribute("role","list");
  var cards=[];
@@ -767,7 +773,7 @@ function renderMenuView(){
  var n=cards.length,p=0,pv=0,target=null,raf=0,lastT=0,drag=null,geo=null,cur=-1,moved=false;
  // Foto grande (nitida) scaricata solo per la scheda al centro e le due vicine
  function mfBig(i){var it=its[i],c=cards[i];if(!it||!c||!it.ph||c._big||typeof menuPhotoBig!=="function")return;c._big=1;
-  menuPhotoBig(MENU_HOME.v||filosVenue(),it.ph).then(function(d){var im=d&&c.querySelector(".mf-pic img");if(im)im.src=d;});}
+  menuPhotoBig(o.venue,it.ph).then(function(d){var im=d&&c.querySelector(".mf-pic img");if(im)im.src=d;});}
  function measure(){
   // foto quadrata intera: la larghezza della scheda si adatta all'altezza disponibile
   var TW=trk.clientWidth,TH=trk.clientHeight,base=Math.min(window.innerWidth*.78,420);
@@ -830,9 +836,11 @@ function renderMenuView(){
  trk.tabIndex=0;trk.setAttribute("aria-label",(tab==="food"?T("menuFood"):T("menuDrink")));
  trk.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){go(Math.round(p)+1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(Math.round(p)-1);e.preventDefault();}});
  cards.forEach(function(c,i){c.addEventListener("click",function(e){if(i!==Math.round(p)){e.stopImmediatePropagation();e.preventDefault();go(i);}},true);});
- window.addEventListener("resize",function(){geo=null;layout();},{passive:true});
+ function onRs(){if(!trk.isConnected){window.removeEventListener("resize",onRs);return;}geo=null;layout();}
+ window.addEventListener("resize",onRs,{passive:true});
  try{new ResizeObserver(function(){geo=null;layout();}).observe(trk);}catch(e){}
  layout();setTimeout(function(){geo=null;layout();},0);
+ return true;
 }
 function homeDuoMount(wrap,duo){
  var v=window.FL_HOMEV||HOME_DUO_STYLE;if(v)wrap.classList.add("hv-"+v);
@@ -5643,9 +5651,10 @@ function renderEnd(){
   var tabs=["drink","food"].filter(function(t){return (menu[t]||[]).length>0;});
   if(!tabs.length)return;
   if(tabs.indexOf(S.menuTab)<0)S.menuTab=tabs[0];
-  // Menu a strisce: drink e poi cibo, in giro continuo
+  // Menu a schede inclinate, come nella categoria Menu (decisione dell'utente del 14/12/2026; le strisce restano nel codice)
   var ms=div("end2-menu");shop.appendChild(ms);
-  ms.appendChild(menuStrips(menu));
+  var mw=div("mf mf-end");ms.appendChild(mw);
+  (function build(){mw.innerHTML="";mw.classList.remove("has-st");mfBuild(mw,menu,{k:"mfe",venue:v,title:false,stories:false,redo:build});})();
   ms.appendChild(div("menu-note",T("menuNote")));
  }
  pubMenuFor(v,function(d){
