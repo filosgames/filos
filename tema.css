@@ -743,3 +743,14 @@ body{overflow-x:hidden;}
 .mv-igbox{border-radius:14px;overflow:hidden;background:#fff;line-height:0;max-width:100%;}
 .mv-ig{border:0;display:block;background:#fff;}
 .mv-ov.ig .mv-info{bottom:auto;}
+
+/* Menu, storie: video caricato dal gestore */
+.mv-file{width:100%;height:100%;object-fit:cover;display:block;background:#000;}
+.mv-snd{position:absolute;right:12px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 52px);width:44px;height:44px;border:none;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;}
+.mv-snd:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.mv-up{margin-top:10px;}
+.mv-up-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-top:8px;}
+.mv-up-pv{width:110px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#000;flex:none;}
+.mv-up-btn{position:relative;cursor:pointer;}
+.mv-up-in{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
+.mv-up-msg{margin-top:6px;font-size:13px;font-weight:600;min-height:18px;}

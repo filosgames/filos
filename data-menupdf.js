@@ -638,7 +638,7 @@ function menuWipe(onDone){
  var all=(MENU.drink||[]).concat(MENU.food||[]).filter(function(x){return x&&x.name;});
  if(!all.length){alert(mpT("empty"));return;}
  if(!confirm(mpT("wipeQ",{n:all.length})))return;
- all.forEach(function(x){if(x.ph&&typeof menuPhotoDelete==="function")menuPhotoDelete(x.ph);});
+ all.forEach(function(x){if(x.ph&&typeof menuPhotoDelete==="function")menuPhotoDelete(x.ph);if(x.vfile&&typeof mvFileDelete==="function")mvFileDelete(x.vfile);});
  MENU.drink=[];MENU.food=[];
  if(typeof offerLocal==="function"&&typeof offerSaveLocal==="function"){var of=offerLocal();if(of){of.on=false;offerSaveLocal(of);}}
  saveMenu();
