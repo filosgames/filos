@@ -78,11 +78,13 @@ function mvOpen(list,k,venue){
  var prevOverflow=document.body.style.overflow;document.body.style.overflow="hidden";
  var stage=div("mv-stage");ov.appendChild(stage);
  var bars=div("mv-bars");ov.appendChild(bars);
- list.forEach(function(){bars.appendChild(div("mv-bar"));});
+ list.forEach(function(){var b=div("mv-bar");b.appendChild(document.createElement("i"));bars.appendChild(b);});
  var x=btn("mv-x","",close);x.setAttribute("aria-label",mvT("close"));x.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';ov.appendChild(x);
  var pv=btn("mv-nav l","‹",function(){show(k-1);});pv.setAttribute("aria-label",mvT("prev"));
  var nx=btn("mv-nav r","›",function(){show(k+1);});nx.setAttribute("aria-label",mvT("next"));
  ov.appendChild(pv);ov.appendChild(nx);
+ // zone di tocco ai lati: servono sopra i lettori YouTube e Instagram, che altrimenti si prendono il tocco
+ ov.appendChild(div("mv-tap l"));ov.appendChild(div("mv-tap r"));
  var info=div("mv-info");ov.appendChild(info);
  function igFit(){var g=stage.querySelector(".mv-ig");if(!g)return;
   var sw=stage.clientWidth-24,sh=window.innerHeight-176,w=Math.max(220,Math.min(sw,(sh-54-150)/1.25));
@@ -101,19 +103,19 @@ function mvOpen(list,k,venue){
  document.addEventListener("keydown",key);
  function show(i){
   if(i<0||i>=list.length)return;k=i;var e=list[k],p=mvParse(e.it.vid);
-  [].forEach.call(bars.children,function(b,j){b.classList.toggle("on",j<=k);});
+  [].forEach.call(bars.children,function(b,j){b.classList.toggle("on",j<k);b.firstChild.style.width=j<k?"100%":"0%";});
   pv.style.visibility=k>0?"":"hidden";nx.style.visibility=k<list.length-1?"":"hidden";
   [].forEach.call(stage.querySelectorAll("video"),function(v){try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});
   stage.innerHTML="";stage.style.setProperty("--ma",e.col[1]);ov.classList.remove("ig");ov.classList.remove("fv");info.style.top="";
   if(mvFileOk(e.it.vfile)){
-   // Video caricato dal gestore: riquadro grande ma non a tutto schermo, nome e prezzo sotto.
+   // Video caricato dal gestore: a tutto schermo, nome e prezzo sopra il video in basso.
    // Parte con l'audio (il tocco sul cerchio lo permette); se il telefono non vuole, parte muto e resta il pulsante.
-   var fb=div("mv-fbox");
+   var fb=div("mv-fbox full");
    var vv=document.createElement("video");vv.className="mv-file";vv.src=mvFileUrl(e.it.vfile);
    vv.playsInline=true;vv.setAttribute("playsinline","");vv.loop=true;vv.preload="auto";vv.setAttribute("aria-label",e.it.name);
    vv.muted=!wantSound;if(!wantSound){vv.defaultMuted=true;vv.setAttribute("muted","");}
    if(e.it.photo&&/^data:image\//.test(e.it.photo))vv.poster=e.it.photo;
-   fb.appendChild(vv);stage.appendChild(fb);ov.classList.add("fv");boxFit();
+   fb.appendChild(vv);stage.appendChild(fb);
    var snd=btn("mv-snd","",function(){vv.muted=!vv.muted;wantSound=!vv.muted;if(!vv.muted){var q=vv.play();if(q&&q.catch)q.catch(function(){});}sndIco();});
    function sndIco(){snd.setAttribute("aria-label",mvT("sound"));snd.setAttribute("aria-pressed",vv.muted?"false":"true");
     snd.innerHTML=vv.muted?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>';}
@@ -152,8 +154,18 @@ function mvOpen(list,k,venue){
  }
  show(k);
  // scorrere col dito a destra/sinistra sui bordi per cambiare video
- var sx=null;ov.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;},{passive:true});
- ov.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)show(k+(dx<0?1:-1));});
+ var sx=null,swiped=false;ov.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;swiped=false;},{passive:true});
+ ov.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60){swiped=true;go(dx<0?1:-1);}});
+ // come su Instagram: tocco a sinistra (un terzo dello schermo) = storia precedente, altrove = successiva; dopo l'ultima si chiude
+ function go(d){if(k+d>=list.length){close();return;}if(k+d>=0)show(k+d);}
+ ov.addEventListener("click",function(e){
+  if(swiped){swiped=false;return;}
+  if(e.target.closest("button,a,iframe,input,.mv-info"))return;
+  go(e.clientX<window.innerWidth/3?-1:1);});
+ // barra in alto: si riempie mentre scorre il video caricato; per YouTube e Instagram resta piena
+ var raf=0;(function tick(){if(!ov.isConnected)return;var b=bars.children[k];if(b){var v=stage.querySelector("video.mv-file"),w=100;
+   if(v&&v.duration&&isFinite(v.duration))w=Math.min(100,100*v.currentTime/v.duration);b.firstChild.style.width=w+"%";}
+  raf=requestAnimationFrame(tick);})();
  x.focus();
 }
 
