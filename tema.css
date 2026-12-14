@@ -754,3 +754,10 @@ body{overflow-x:hidden;}
 .mv-up-btn{position:relative;cursor:pointer;}
 .mv-up-in{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
 .mv-up-msg{margin-top:6px;font-size:13px;font-weight:600;min-height:18px;}
+
+/* Menu, storie: video caricato in un riquadro grande, non a tutto schermo */
+.mv-ov.fv .mv-stage{justify-content:flex-start;padding-top:calc(max(10px,env(safe-area-inset-top)) + 66px);box-sizing:border-box;}
+.mv-fbox{position:relative;border-radius:22px;overflow:hidden;background:#000;flex:none;}
+.mv-fbox .mv-file{width:100%;height:100%;}
+.mv-fbox .mv-snd{right:12px;bottom:12px;}
+.mv-ov.fv .mv-info{bottom:auto;}

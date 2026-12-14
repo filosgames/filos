@@ -88,8 +88,15 @@ function mvOpen(list,k,venue){
   var sw=stage.clientWidth-24,sh=window.innerHeight-176,w=Math.max(220,Math.min(sw,(sh-54-150)/1.25));
   g.style.width=Math.round(w)+"px";g.style.height=Math.round(54+w*1.25+150)+"px";
   var r=g.getBoundingClientRect();info.style.top=Math.round(r.bottom+14)+"px";}
- window.addEventListener("resize",igFit);
- function close(){[].forEach.call(ov.querySelectorAll("video"),function(v){try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});ov.remove();document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",key);window.removeEventListener("resize",igFit);}
+ // Video caricato: 9:16, un po' più piccolo dello schermo
+ function boxFit(){var fb=stage.querySelector(".mv-fbox");if(!fb)return;
+  var sw=stage.clientWidth-40,sh=window.innerHeight-76-120,w=Math.max(200,Math.min(sw,sh*9/16));
+  fb.style.width=Math.round(w)+"px";fb.style.height=Math.round(w*16/9)+"px";
+  var r=fb.getBoundingClientRect();info.style.top=Math.round(r.bottom+14)+"px";}
+ var wantSound=true;
+ function fits(){igFit();boxFit();}
+ window.addEventListener("resize",fits);
+ function close(){[].forEach.call(ov.querySelectorAll("video"),function(v){try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});ov.remove();document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",key);window.removeEventListener("resize",fits);}
  function key(e){if(e.key==="Escape")close();else if(e.key==="ArrowRight")show(k+1);else if(e.key==="ArrowLeft")show(k-1);}
  document.addEventListener("keydown",key);
  function show(i){
@@ -97,18 +104,22 @@ function mvOpen(list,k,venue){
   [].forEach.call(bars.children,function(b,j){b.classList.toggle("on",j<=k);});
   pv.style.visibility=k>0?"":"hidden";nx.style.visibility=k<list.length-1?"":"hidden";
   [].forEach.call(stage.querySelectorAll("video"),function(v){try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});
-  stage.innerHTML="";stage.style.setProperty("--ma",e.col[1]);ov.classList.remove("ig");info.style.top="";
+  stage.innerHTML="";stage.style.setProperty("--ma",e.col[1]);ov.classList.remove("ig");ov.classList.remove("fv");info.style.top="";
   if(mvFileOk(e.it.vfile)){
-   // Video caricato dal gestore: parte da solo senza audio, il pulsante accende l'audio
+   // Video caricato dal gestore: riquadro grande ma non a tutto schermo, nome e prezzo sotto.
+   // Parte con l'audio (il tocco sul cerchio lo permette); se il telefono non vuole, parte muto e resta il pulsante.
+   var fb=div("mv-fbox");
    var vv=document.createElement("video");vv.className="mv-file";vv.src=mvFileUrl(e.it.vfile);
-   vv.muted=true;vv.defaultMuted=true;vv.setAttribute("muted","");vv.playsInline=true;vv.setAttribute("playsinline","");
-   vv.loop=true;vv.autoplay=true;vv.preload="auto";vv.setAttribute("aria-label",e.it.name);
+   vv.playsInline=true;vv.setAttribute("playsinline","");vv.loop=true;vv.preload="auto";vv.setAttribute("aria-label",e.it.name);
+   vv.muted=!wantSound;if(!wantSound){vv.defaultMuted=true;vv.setAttribute("muted","");}
    if(e.it.photo&&/^data:image\//.test(e.it.photo))vv.poster=e.it.photo;
-   stage.appendChild(vv);var pp=vv.play();if(pp&&pp.catch)pp.catch(function(){});
-   var snd=btn("mv-snd","",function(){vv.muted=!vv.muted;if(!vv.muted){var q=vv.play();if(q&&q.catch)q.catch(function(){});}sndIco();});
+   fb.appendChild(vv);stage.appendChild(fb);ov.classList.add("fv");boxFit();
+   var snd=btn("mv-snd","",function(){vv.muted=!vv.muted;wantSound=!vv.muted;if(!vv.muted){var q=vv.play();if(q&&q.catch)q.catch(function(){});}sndIco();});
    function sndIco(){snd.setAttribute("aria-label",mvT("sound"));snd.setAttribute("aria-pressed",vv.muted?"false":"true");
     snd.innerHTML=vv.muted?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>';}
-   sndIco();stage.appendChild(snd);
+   fb.appendChild(snd);sndIco();
+   var pp=vv.play();
+   if(pp&&pp.catch)pp.catch(function(){if(vv.muted)return;vv.muted=true;sndIco();var p2=vv.play();if(p2&&p2.catch)p2.catch(function(){});});
   } else if(p&&p.src==="yt"){
    // YouTube dentro Filòs (dominio senza cookie di profilazione), parte da solo e senza audio
    var f=document.createElement("iframe");f.className="mv-yt";f.title=e.it.name;
