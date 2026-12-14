@@ -85,8 +85,8 @@ function mvOpen(list,k,venue){
  ov.appendChild(pv);ov.appendChild(nx);
  var info=div("mv-info");ov.appendChild(info);
  function igFit(){var g=stage.querySelector(".mv-ig");if(!g)return;
-  var sw=stage.clientWidth-24,sh=window.innerHeight-176,w=Math.max(220,Math.min(sw,(sh-54-128)/1.25));
-  g.style.width=Math.round(w)+"px";g.style.height=Math.round(54+w*1.25+128)+"px";
+  var sw=stage.clientWidth-24,sh=window.innerHeight-176,w=Math.max(220,Math.min(sw,(sh-54-150)/1.25));
+  g.style.width=Math.round(w)+"px";g.style.height=Math.round(54+w*1.25+150)+"px";
   var r=g.getBoundingClientRect();info.style.top=Math.round(r.bottom+14)+"px";}
  window.addEventListener("resize",igFit);
  function close(){[].forEach.call(ov.querySelectorAll("video"),function(v){try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});ov.remove();document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",key);window.removeEventListener("resize",igFit);}
