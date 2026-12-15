@@ -200,7 +200,7 @@ function mvStories(menu,venue){
 }
 
 // Visore a tutto schermo, come le storie: le barrette in alto sono le storie del prodotto aperto.
-// Immagine: 5 secondi. Video caricato: fino alla fine. Link YouTube/Instagram/TikTok: finché non si tocca.
+// Immagine: 5 secondi. Video caricato e YouTube: fino alla fine. Instagram: 15 secondi. TikTok: 5 secondi. Poi parte la storia seguente.
 function mvOpen(list,k0,venue){
  var s=0,k=-1;
  var ov=div("mv-ov");ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");document.body.appendChild(ov);
@@ -218,10 +218,15 @@ function mvOpen(list,k0,venue){
   var sw=stage.clientWidth-24,sh=window.innerHeight-176,w=Math.max(220,Math.min(sw,(sh-54-150)/1.25));
   g.style.width=Math.round(w)+"px";g.style.height=Math.round(54+w*1.25+150)+"px";
   var r=g.getBoundingClientRect();info.style.top=Math.round(r.bottom+14)+"px";}
- var wantSound=true,imgT0=0,imgOn=false;
+ var wantSound=true,imgT0=0,imgOn=false,tDur=MV_IMGS,yt=null;
+ // YouTube: con enablejsapi il lettore manda a Filòs a che punto è e quando finisce
+ function ytMsg(ev){if(!yt||ev.source!==yt.f.contentWindow)return;var d;try{d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data;}catch(x){return;}if(!d)return;yt.ok=true;
+  var inf=d.info||{};if(d.event==="onStateChange"&&inf===0){go(1);return;}
+  if(typeof inf==='object'){if(inf.playerState===0){go(1);return;}if(inf.duration)yt.dur=inf.duration;if(typeof inf.currentTime==="number")yt.t=inf.currentTime;}}
+ window.addEventListener("message",ytMsg);
  window.addEventListener("resize",igFit);
  function stopMedia(){[].forEach.call(ov.querySelectorAll("video"),function(v){try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});}
- function close(){stopMedia();ov.remove();document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",key);window.removeEventListener("resize",igFit);}
+ function close(){stopMedia();yt=null;window.removeEventListener("message",ytMsg);ov.remove();document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",key);window.removeEventListener("resize",igFit);}
  function key(e){if(e.key==="Escape")close();else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);}
  document.addEventListener("keydown",key);
  // avanti/indietro di una storia; finite quelle del prodotto si passa al prodotto vicino; dopo l'ultima si chiude
@@ -239,7 +244,7 @@ function mvOpen(list,k0,venue){
   [].forEach.call(bars.children,function(b,q){b.firstChild.style.width=q<s?"100%":"0%";});
   var first=(k===0&&s===0),last=(k===list.length-1&&s===e.st.length-1);
   pv.style.visibility=first?"hidden":"";nx.style.visibility=last?"hidden":"";
-  stopMedia();imgOn=false;
+  stopMedia();imgOn=false;yt=null;tDur=MV_IMGS;
   stage.innerHTML="";stage.style.setProperty("--ma",e.col[1]);ov.classList.remove("ig");ov.classList.remove("im");info.style.top="";
   var x=e.st[s],p=x.k==="l"?mvParse(x.u):null;
   if(x.k==="i"){
@@ -270,15 +275,21 @@ function mvOpen(list,k0,venue){
    var f=document.createElement("iframe");f.className="mv-yt";f.title=e.it.name;
    f.allow="autoplay; encrypted-media; picture-in-picture";f.setAttribute("allowfullscreen","");
    f.referrerPolicy="strict-origin-when-cross-origin";
-   f.src="https://www.youtube-nocookie.com/embed/"+p.id+"?autoplay=1&mute=1&playsinline=1&loop=1&playlist="+p.id+"&controls=1&rel=0&modestbranding=1";
-   stage.appendChild(f);bar(s,"100%");
+   f.src="https://www.youtube-nocookie.com/embed/"+p.id+"?autoplay=1&mute=1&playsinline=1&controls=1&rel=0&modestbranding=1&enablejsapi=1&origin="+encodeURIComponent(location.origin);
+   stage.appendChild(f);
+   var me={f:f,ok:false,dur:0,t:0};yt=me;
+   // il lettore risponde solo dopo che Filòs dice «ascolto»: lo ripeto finché non risponde
+   (function hello(n){if(yt!==me||me.ok||n>20)return;try{f.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"https://www.youtube-nocookie.com");}catch(x){}setTimeout(function(){hello(n+1);},500);})(0);
+   setTimeout(function(){if(yt===me&&!me.ok)bar(s,"100%");},11000);
   } else if(p&&p.src==="ig"){
    // Instagram: lettore ufficiale incorporato (logo e pulsanti di Instagram restano visibili, come vogliono le loro regole)
    var box=div("mv-igbox"),g=document.createElement("iframe");g.className="mv-ig";g.title=e.it.name;
    g.allow="autoplay; encrypted-media; picture-in-picture; clipboard-write";g.setAttribute("scrolling","no");g.setAttribute("allowfullscreen","");
    g.referrerPolicy="strict-origin-when-cross-origin";
    g.src="https://www.instagram.com/"+p.kind+"/"+p.id+"/embed/";
-   box.appendChild(g);stage.appendChild(box);ov.classList.add("ig");igFit();bar(s,"100%");
+   box.appendChild(g);stage.appendChild(box);ov.classList.add("ig");igFit();
+   // Instagram non dice quando il reel finisce: dopo 15 secondi si passa alla storia seguente
+   tDur=15;imgOn=true;imgT0=performance.now();
   } else if(p){
    // TikTok non si può guardare dentro altri siti: foto del prodotto e pulsante per aprire il video
    var cov=div("mv-cover");
@@ -286,7 +297,8 @@ function mvOpen(list,k0,venue){
     if(e.it.ph&&typeof menuPhotoBig==="function")menuPhotoBig(venue,e.it.ph).then(function(d){if(d)ci.src=d;});}
    stage.appendChild(cov);
    var ga=document.createElement("a");ga.className="ebtn mv-go";ga.href=p.url;ga.target="_blank";ga.rel="noopener noreferrer";
-   ga.textContent=mvT("openOn",{s:mvSiteName(p.src)});stage.appendChild(ga);bar(s,"100%");
+   ga.textContent=mvT("openOn",{s:mvSiteName(p.src)});stage.appendChild(ga);
+   tDur=MV_IMGS;imgOn=true;imgT0=performance.now();
   }
   info.innerHTML="";
   info.appendChild(div("mv-i-sub",(e.it.sub&&typeof menuSubName==="function"&&menuSubName(e.tab,e.it.sub))||(e.tab==="food"?T("menuFood"):T("menuDrink"))));
@@ -308,7 +320,8 @@ function mvOpen(list,k0,venue){
  (function tick(){if(!ov.isConnected)return;
   var v=stage.querySelector("video.mv-file");
   if(v&&v.duration&&isFinite(v.duration))bar(s,Math.min(100,100*v.currentTime/v.duration)+"%");
-  else if(imgOn){var t=(performance.now()-imgT0)/1000;bar(s,Math.min(100,100*t/MV_IMGS)+"%");if(t>=MV_IMGS){imgOn=false;go(1);}}
+  else if(yt&&yt.dur)bar(s,Math.min(100,100*yt.t/yt.dur)+"%");
+  else if(imgOn){var t=(performance.now()-imgT0)/1000;bar(s,Math.min(100,100*t/tDur)+"%");if(t>=tDur){imgOn=false;go(1);}}
   requestAnimationFrame(tick);})();
  x.focus();
 }
