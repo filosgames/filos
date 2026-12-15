@@ -923,3 +923,17 @@ body{overflow-x:hidden;}
 .mz-sub-b.on{background:#EDE6D6;color:#172038;}
 .mz-ic:focus-visible,.mz-seg-b:focus-visible,.mz-sub-b:focus-visible,.mz-cta:focus-visible,.mz-stb:focus-visible{outline:3px solid #FFBE00;outline-offset:2px;}
 @media (prefers-reduced-motion:reduce){.mz-cta svg{animation:none;}}
+/* Menu dalla home: foto senza sfondo grande sul colore, testo centrato (15/12/2026, richiesta dell'utente) */
+.mz-p{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:calc(max(10px,env(safe-area-inset-top)) + 112px) 24px calc(max(16px,env(safe-area-inset-bottom)) + 40px);}
+.mz-pw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;}
+.mz-p .mz-pic{position:static;transform:none;width:min(70vw,320px,38dvh);}
+.mz-p .mz-pic.cut{background:transparent;border-radius:0;width:min(84vw,400px);height:100%;max-height:52dvh;aspect-ratio:auto;overflow:visible;}
+.mz-p .mz-pic.cut img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(23,32,56,.22));}
+.mz-tx{flex:none;text-align:center;display:flex;flex-direction:column;align-items:center;margin-top:14px;}
+.mz-sub{font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.75;}
+.mz-nm{font-size:34px;margin:4px 0 6px;}
+.mz-ds{font-size:16px;max-width:30ch;margin:0 auto;}
+.mz-pr{font-size:26px;font-weight:900;margin-top:10px;}
+.mz-al{font-size:12.5px;margin-top:6px;}
+.mz-stb{margin-top:12px;}
+.mz-pos{right:auto;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 10px);}

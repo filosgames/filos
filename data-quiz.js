@@ -753,18 +753,23 @@ function renderMenuView(){
  var seen={};
  ALL.forEach(function(x,i){
   var it=x.it,sc=div("mz-scr mz-p");sc.dataset.i=i;sc.style.setProperty("--ma",x.col[1]);sc.style.setProperty("--mb",x.col[0]);
-  var pic=endPic(it,x.t,"mz-pic");if(it.phe)pic.classList.add("edge");sc.appendChild(pic);
+  // foto: se è senza sfondo (PNG/WebP con trasparenza) il prodotto sta direttamente sul colore, grande e senza riquadro;
+  // le foto normali restano in un riquadro arrotondato
+  var pw=div("mz-pw");sc.appendChild(pw);
+  var pic=endPic(it,x.t,"mz-pic");
+  var cut=typeof it.photo==="string"&&/^data:image\/(png|webp)/.test(it.photo)&&!it.phe;
+  if(cut)pic.classList.add("cut");if(it.phe)pic.classList.add("edge");pw.appendChild(pic);
+  // testo impaginato al centro: tipo, nome, ingredienti o descrizione, prezzo
   var tx=div("mz-tx");sc.appendChild(tx);
   var subN=(x.sub&&typeof menuSubName==="function")?menuSubName(x.t,x.sub):"";
   tx.appendChild(div("mz-sub",subN||(x.t==="food"?T("menuFood"):T("menuDrink"))));
   tx.appendChild(div("mz-nm",it.name));
   if(it.desc)tx.appendChild(div("mz-ds",it.desc));
+  if(it.price)tx.appendChild(div("mz-pr","€ "+it.price));
   if(it.allergeni&&it.allergeni.length)tx.appendChild(div("mz-al",mzT("alg")+": "+it.allergeni.map(function(a){return typeof medAlgName==="function"?medAlgName(a):a;}).join(", ")));
-  var ft=div("mz-ft");tx.appendChild(ft);
-  if(it.price)ft.appendChild(div("mz-pr","€ "+it.price));
   // se ha storie: «Guarda la storia» apre solo le sue
   var mine=stList.filter(function(e){return e.it===it;});
-  if(mine.length){var sb=btn("mz-stb","▶ "+mzT("st"),function(){mvOpen(mine,0,venue);});ft.appendChild(sb);}
+  if(mine.length){var sb=btn("mz-stb","▶ "+mzT("st"),function(){mvOpen(mine,0,venue);});tx.appendChild(sb);}
   sc.appendChild(div("mz-pos",(i+1)+" / "+ALL.length));
   feed.appendChild(sc);
  });
