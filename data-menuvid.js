@@ -1,19 +1,28 @@
-// ══ Video dei prodotti di punta (storie in alto nel Menu) ══
+// ══ Storie dei prodotti di punta (in alto nel Menu): immagini, video caricati e link ══
 // Il gestore incolla il link del reel nella scheda del prodotto: quel prodotto diventa «di punta» e compare
 // tra i cerchi in alto nel Menu. YouTube (anche Shorts) e Instagram (lettore ufficiale, con la sua musica) si guardano
 // dentro Filòs; TikTok apre la sua app.
 var MV_TX={
- it:{label:"Video del prodotto di punta (link)",ph:"Link di YouTube Shorts, Instagram o TikTok",bad:"Questo link non va bene: usa un link di YouTube, Instagram o TikTok (inizia con https://).",
+ it:{
+  stTitle:"Storie del prodotto (fino a 3)",stHint:"Immagini e video compaiono tra le storie in alto nel Menu, in quest'ordine. Le immagini verticali (9:16) riempiono lo schermo e restano 5 secondi.",addImg:"+ Immagine",addVid:"+ Video",addLink:"+ Link video",kImg:"Immagine",kVid:"Video",kLink:"Link {s}",del:"Togli",moveUp:"Sposta su",linkAdd:"Aggiungi",full:"Hai già 3 storie: togline una per aggiungerne un'altra.",
+  imgPrep:"Preparo l'immagine…",imgSend:"Carico l'immagine…",imgOk:"Immagine caricata.",imgErr:"L'immagine non si è caricata. Riprova.",imgBad:"Questa immagine non si apre su questo telefono.",imgAcct:"Per caricare un'immagine entra con l'account del locale.",vidHint:"Video fino a 30 secondi: se è più lungo uso i primi 30.",
+  label:"Video del prodotto di punta (link)",ph:"Link di YouTube Shorts, Instagram o TikTok",bad:"Questo link non va bene: usa un link di YouTube, Instagram o TikTok (inizia con https://).",
   hint:"Con il video il prodotto compare tra le storie in alto nel Menu. YouTube e Instagram si guardano dentro l'app; TikTok si apre nella sua app.",
   open:"Guarda il video",openOn:"Guarda su {s}",close:"Chiudi",prev:"Video precedente",next:"Video successivo",sound:"Attiva l'audio",
   up:"Carica un video dalla galleria",upHint:"Video fino a 30 secondi: se è più lungo uso i primi 30. Il video caricato ha la precedenza sul link.",upPrep:"Preparo il video… {p}%",upSend:"Carico il video… {p}%",upOk:"Video caricato.",upDel:"Togli il video caricato",upHas:"Video caricato",upGo:"Carica questo video",upCancel:"Annulla",
   upOff:"Il caricamento dei video non è ancora attivo. Per ora usa un link.",upAcct:"Per caricare un video entra con l'account del locale.",upBig:"Questo video è troppo pesante. Prova con un video più corto.",upErr:"Il video non si è caricato. Riprova.",upBad:"Questo video non si apre su questo telefono.",upNoRec:"Questo telefono non riesce a preparare il video. Prova con un video più corto."},
- en:{label:"Featured item video (link)",ph:"YouTube Shorts, Instagram or TikTok link",bad:"This link won't work: use a YouTube, Instagram or TikTok link (starting with https://).",
+ en:{
+  stTitle:"Item stories (up to 3)",stHint:"Images and videos appear among the stories at the top of the Menu, in this order. Vertical images (9:16) fill the screen and stay for 5 seconds.",addImg:"+ Image",addVid:"+ Video",addLink:"+ Video link",kImg:"Image",kVid:"Video",kLink:"{s} link",del:"Remove",moveUp:"Move up",linkAdd:"Add",full:"You already have 3 stories: remove one to add another.",
+  imgPrep:"Preparing the image…",imgSend:"Uploading the image…",imgOk:"Image uploaded.",imgErr:"The image didn't upload. Try again.",imgBad:"This image can't be opened on this phone.",imgAcct:"To upload an image, sign in with the venue account.",vidHint:"Videos up to 30 seconds: if longer, the first 30 are used.",
+  label:"Featured item video (link)",ph:"YouTube Shorts, Instagram or TikTok link",bad:"This link won't work: use a YouTube, Instagram or TikTok link (starting with https://).",
   hint:"With a video the item appears among the stories at the top of the Menu. YouTube and Instagram play inside the app; TikTok opens in its own app.",
   open:"Watch the video",openOn:"Watch on {s}",close:"Close",prev:"Previous video",next:"Next video",sound:"Turn on sound",
   up:"Upload a video from your gallery",upHint:"Videos up to 30 seconds: if longer, the first 30 are used. An uploaded video takes priority over the link.",upPrep:"Preparing the video… {p}%",upSend:"Uploading the video… {p}%",upOk:"Video uploaded.",upDel:"Remove the uploaded video",upHas:"Video uploaded",upGo:"Upload this video",upCancel:"Cancel",
   upOff:"Video uploads aren't active yet. Use a link for now.",upAcct:"To upload a video, sign in with the venue account.",upBig:"This video is too large. Try a shorter one.",upErr:"The video didn't upload. Try again.",upBad:"This video can't be opened on this phone.",upNoRec:"This phone can't prepare the video. Try a shorter one."},
- es:{label:"Vídeo del producto destacado (enlace)",ph:"Enlace de YouTube Shorts, Instagram o TikTok",bad:"Este enlace no sirve: usa un enlace de YouTube, Instagram o TikTok (que empiece por https://).",
+ es:{
+  stTitle:"Historias del producto (hasta 3)",stHint:"Imágenes y vídeos aparecen entre las historias arriba en la Carta, en este orden. Las imágenes verticales (9:16) llenan la pantalla y duran 5 segundos.",addImg:"+ Imagen",addVid:"+ Vídeo",addLink:"+ Enlace de vídeo",kImg:"Imagen",kVid:"Vídeo",kLink:"Enlace de {s}",del:"Quitar",moveUp:"Subir",linkAdd:"Añadir",full:"Ya tienes 3 historias: quita una para añadir otra.",
+  imgPrep:"Preparando la imagen…",imgSend:"Subiendo la imagen…",imgOk:"Imagen subida.",imgErr:"La imagen no se ha subido. Inténtalo de nuevo.",imgBad:"Esta imagen no se abre en este teléfono.",imgAcct:"Para subir una imagen entra con la cuenta del local.",vidHint:"Vídeos de hasta 30 segundos: si es más largo, uso los primeros 30.",
+  label:"Vídeo del producto destacado (enlace)",ph:"Enlace de YouTube Shorts, Instagram o TikTok",bad:"Este enlace no sirve: usa un enlace de YouTube, Instagram o TikTok (que empiece por https://).",
   hint:"Con el vídeo el producto aparece entre las historias arriba en la Carta. YouTube e Instagram se ven dentro de la app; TikTok se abre en su app.",
   open:"Ver el vídeo",openOn:"Ver en {s}",close:"Cerrar",prev:"Vídeo anterior",next:"Vídeo siguiente",sound:"Activar sonido",
   up:"Subir un vídeo de la galería",upHint:"Vídeos de hasta 30 segundos: si es más largo, uso los primeros 30. El vídeo subido tiene prioridad sobre el enlace.",upPrep:"Preparando el vídeo… {p}%",upSend:"Subiendo el vídeo… {p}%",upOk:"Vídeo subido.",upDel:"Quitar el vídeo subido",upHas:"Vídeo subido",upGo:"Subir este vídeo",upCancel:"Cancelar",
@@ -36,25 +45,143 @@ function mvParse(u){
 }
 function mvSiteName(s){return s==="ig"?"Instagram":s==="tt"?"TikTok":"YouTube";}
 
-// Campo nell'editor del prodotto (area privata)
+// ══ Storie del prodotto: fino a 3 tra immagini, video caricati e link (decisione dell'utente del 15/12/2026) ══
+// it.st = [{k:"i",ph:id}, {k:"v",f:"uid/id"}, {k:"l",u:url}] nell'ordine scelto dal gestore.
+// I vecchi campi (vfile, vid) valgono ancora finché il prodotto non viene modificato.
+var MV_STMAX=3,MV_IMGS=5;
+function mvStOk(x){return !!x&&((x.k==="v"&&mvFileOk(x.f))||(x.k==="i"&&typeof x.ph==="string"&&/^[a-z0-9]{6,24}$/.test(x.ph))||(x.k==="l"&&!!mvParse(x.u)));}
+function mvSt(it){
+ if(!it)return [];
+ if(Array.isArray(it.st))return it.st.filter(mvStOk).slice(0,MV_STMAX).map(function(x){return x.k==="v"?{k:"v",f:x.f}:x.k==="i"?{k:"i",ph:x.ph}:{k:"l",u:String(x.u).trim()};});
+ var o=[];if(mvFileOk(it.vfile))o.push({k:"v",f:it.vfile});else if(mvParse(it.vid))o.push({k:"l",u:String(it.vid).trim()});
+ return o;
+}
+function mvStClean(it){var a=mvSt(it);return a.length?a:null;}
+// Cancella i file di tutte le storie del prodotto (prodotto eliminato o «Elimina tutto il menu»)
+function mvStDeleteAll(it){
+ if(!it)return;
+ mvSt(it).forEach(function(x){if(x.k==="v")mvFileDelete(x.f);else if(x.k==="i"&&typeof menuPhotoDelete==="function")menuPhotoDelete(x.ph);});
+ if(Array.isArray(it.st)&&mvFileOk(it.vfile))mvFileDelete(it.vfile);
+}
+
+// Immagine della galleria: lato lungo fino a 1600, JPEG più leggero finché sta sotto il limite di Firebase (600 KB)
+function mvImgMake(file){
+ return new Promise(function(ok,ko){
+  var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){
+   URL.revokeObjectURL(url);
+   var w=im.naturalWidth,h=im.naturalHeight;if(!w||!h){ko(new Error("BAD"));return;}
+   var L=1600,q=.86,d="";
+   for(var tries=0;tries<12;tries++){
+    var k=Math.min(1,L/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);
+    var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+    x.fillStyle="#000";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);
+    d=c.toDataURL("image/jpeg",q);
+    if(d.length<560000){ok(d);return;}
+    if(q>.62)q-=.08;else L=Math.round(L*.85);
+   }
+   ko(new Error("BIG"));
+  };
+  im.onerror=function(){URL.revokeObjectURL(url);ko(new Error("BAD"));};
+  im.src=url;
+ });
+}
+
+// Editor nell'area privata: lista delle storie + pulsanti per aggiungerne
 function mvEditorField(it,onSave){
  var w=div("mv-ed");
- var inp=document.createElement("input");inp.type="url";inp.inputMode="url";inp.autocomplete="off";inp.spellcheck=false;
- inp.className="mv-ed-in";inp.placeholder=mvT("ph");inp.value=it.vid||"";inp.setAttribute("aria-label",mvT("label"));
- var err=div("mv-ed-err");err.setAttribute("role","alert");
- function save(){var v=inp.value.trim();
-  if(!v){delete it.vid;err.textContent="";onSave();return;}
-  if(!mvParse(v)){err.textContent=mvT("bad");return;}
-  err.textContent="";it.vid=v;onSave();}
- inp.addEventListener("blur",save);inp.addEventListener("input",function(){err.textContent="";});
- w.appendChild(inp);w.appendChild(err);w.appendChild(div("mv-ed-hint",mvT("hint")));
- w.appendChild(mvUploadBox(it,onSave));
+ w.appendChild(div("mv-ed-t",mvT("stTitle")));
+ w.appendChild(div("mv-ed-hint",mvT("stHint")));
+ var list=div("mv-st-list"),adds=div("mv-st-adds"),zone=div("mv-st-zone"),msg=div("mv-up-msg");msg.setAttribute("role","status");
+ w.appendChild(list);w.appendChild(adds);w.appendChild(zone);w.appendChild(msg);
+ var busy=false;
+ function cur(){return mvSt(it);}
+ function commit(a){if(a.length)it.st=a;else delete it.st;delete it.vid;delete it.vfile;onSave();}
+ function paint(){
+  list.innerHTML="";adds.innerHTML="";
+  var a=cur();
+  a.forEach(function(x,i){
+   var r=div("mv-st-item");
+   var th=div("mv-st-th");
+   if(x.k==="v"){var pv=document.createElement("video");pv.src=mvFileUrl(x.f);pv.muted=true;pv.playsInline=true;pv.setAttribute("playsinline","");pv.preload="metadata";th.appendChild(pv);}
+   else if(x.k==="i"){var im=document.createElement("img");im.alt="";th.appendChild(im);
+    var v=(typeof nfcCleanVenue==="function"&&typeof getPubCode==="function")?nfcCleanVenue(getPubCode()):"";
+    if(typeof menuPhotoBig==="function")menuPhotoBig(v,x.ph).then(function(d){if(d)im.src=d;});}
+   else {th.classList.add("lk");th.textContent=(((mvParse(x.u)||{}).src)||"").toUpperCase();}
+   r.appendChild(th);
+   var p=mvParse(x.u||"");
+   r.appendChild(div("mv-st-k",(i+1)+". "+(x.k==="i"?mvT("kImg"):x.k==="v"?mvT("kVid"):mvT("kLink",{s:mvSiteName(p&&p.src)}))));
+   var bx=div("mv-st-btns");
+   if(i>0){var up=btn("ebtn out mv-st-up","↑",function(){if(busy)return;var b=cur();var t=b[i-1];b[i-1]=b[i];b[i]=t;commit(b);paint();});up.setAttribute("aria-label",mvT("moveUp"));bx.appendChild(up);}
+   bx.appendChild(btn("ebtn out mv-st-del",mvT("del"),function(){if(busy)return;var b=cur();var g=b.splice(i,1)[0];commit(b);
+    if(g.k==="v")mvFileDelete(g.f);else if(g.k==="i"&&typeof menuPhotoDelete==="function")menuPhotoDelete(g.ph);msg.textContent="";paint();}));
+   r.appendChild(bx);list.appendChild(r);
+  });
+  if(a.length>=MV_STMAX){adds.appendChild(div("mv-ed-hint",mvT("full")));return;}
+  adds.appendChild(picker("image/*",mvT("addImg"),pickImg));
+  adds.appendChild(picker("video/*",mvT("addVid"),pickVid));
+  adds.appendChild(btn("ebtn out mv-st-addl",mvT("addLink"),linkForm));
+ }
+ function picker(acc,label,fn){
+  var lab=document.createElement("label");lab.className="ebtn out mv-up-btn";lab.textContent=label;
+  var fi=document.createElement("input");fi.type="file";fi.accept=acc;fi.className="mv-up-in";
+  fi.onchange=function(){var f=fi.files&&fi.files[0];fi.value="";if(f&&!busy)fn(f);};
+  lab.appendChild(fi);return lab;
+ }
+ function push(x){var b=cur();if(b.length>=MV_STMAX)return false;b.push(x);commit(b);return true;}
+ function linkForm(){
+  if(busy)return;zone.innerHTML="";msg.textContent="";
+  var inp=document.createElement("input");inp.type="url";inp.inputMode="url";inp.autocomplete="off";inp.spellcheck=false;
+  inp.className="mv-ed-in";inp.placeholder=mvT("ph");inp.setAttribute("aria-label",mvT("label"));
+  var err=div("mv-ed-err");err.setAttribute("role","alert");
+  var ok=btn("ebtn mv-st-lok",mvT("linkAdd"),function(){var v=inp.value.trim();if(!mvParse(v)){err.textContent=mvT("bad");return;}
+   push({k:"l",u:v});zone.innerHTML="";paint();});
+  inp.addEventListener("input",function(){err.textContent="";});
+  zone.appendChild(inp);zone.appendChild(err);zone.appendChild(ok);
+  zone.appendChild(btn("ebtn out mv-up-no",mvT("upCancel"),function(){zone.innerHTML="";}));
+  zone.appendChild(div("mv-ed-hint",mvT("hint")));
+  inp.focus();
+ }
+ function pickImg(f){
+  if(typeof acctHas==="function"&&!acctHas()){msg.textContent=mvT("imgAcct");return;}
+  busy=true;zone.innerHTML="";msg.textContent=mvT("imgPrep");
+  mvImgMake(f).then(function(d){msg.textContent=mvT("imgSend");return menuPhotoUpload(d);})
+   .then(function(id){busy=false;if(!id){msg.textContent=mvT("imgErr");return;}
+    if(!push({k:"i",ph:id})){if(typeof menuPhotoDelete==="function")menuPhotoDelete(id);}msg.textContent=mvT("imgOk");paint();})
+   .catch(function(e){busy=false;msg.textContent=mvT(e&&e.message==="BAD"?"imgBad":"imgErr");});
+ }
+ function pickVid(f){
+  if(typeof acctHas==="function"&&!acctHas()){msg.textContent=mvT("upAcct");return;}
+  zone.innerHTML="";msg.textContent="";
+  var url=URL.createObjectURL(f),pv=document.createElement("video");pv.className="mv-up-pv";pv.src=url;pv.muted=true;pv.playsInline=true;pv.setAttribute("playsinline","");pv.controls=true;
+  zone.appendChild(pv);zone.appendChild(div("mv-ed-hint",mvT("vidHint")));
+  // il tocco su «Carica» serve a iPhone per lasciar suonare il video mentre lo prepara
+  zone.appendChild(btn("ebtn mv-up-go",mvT("upGo"),function(){
+   pv.pause();var u2=URL.createObjectURL(f),v=mvPrepVideo(u2),ac=null;
+   try{var AC=window.AudioContext||window.webkitAudioContext;ac=new AC();if(ac.resume)ac.resume();}catch(e){ac=null;}
+   var q=v.play();if(q&&q.catch)q.catch(function(){});
+   URL.revokeObjectURL(url);startVid(f,{v:v,ac:ac,url:u2});}));
+  zone.appendChild(btn("ebtn out mv-up-no",mvT("upCancel"),function(){pv.pause();URL.revokeObjectURL(url);zone.innerHTML="";}));
+ }
+ function startVid(f,pre){
+  busy=true;zone.innerHTML="";msg.textContent=mvT("upPrep",{p:0});
+  mvTranscode(f,function(p){msg.textContent=mvT("upPrep",{p:p});},pre)
+   .catch(function(e){
+    // telefono che non sa rifare il video: carico l'originale se è leggero
+    if(e.message==="NOREC"&&f.size<=MV_MAXB&&/^video\/(mp4|quicktime|webm)$/.test(f.type))return f;
+    throw e;})
+   .then(function(b){if(b.size>MV_MAXB)throw new Error("BIG");msg.textContent=mvT("upSend",{p:0});return mvUploadBlob(b,function(p){msg.textContent=mvT("upSend",{p:p});});})
+   .then(function(fid){busy=false;if(!push({k:"v",f:fid}))mvFileDelete(fid);msg.textContent=mvT("upOk");paint();})
+   .catch(function(e){busy=false;var c=e&&e.message;
+    msg.textContent=mvT(c==="OFF"?"upOff":c==="BIG"?"upBig":c==="BAD"?"upBad":c==="NOREC"?"upNoRec":(c==="RELOGIN"||c==="ACCT"||c==="DENIED")?"upAcct":"upErr");});
+ }
+ paint();
  return w;
 }
 
-// Storie in alto nel Menu: tutti i prodotti (drink e food) con un video valido
+// Storie in alto nel Menu: un cerchio per ogni prodotto (drink e food) con almeno una storia
 function mvStories(menu,venue){
- var list=[];["drink","food"].forEach(function(t){(menu[t]||[]).forEach(function(it,i){if(it&&it.name&&(mvFileOk(it.vfile)||mvParse(it.vid)))list.push({it:it,tab:t,col:MC_COL[i%MC_COL.length]});});});
+ var list=[];["drink","food"].forEach(function(t){(menu[t]||[]).forEach(function(it,i){var a=mvSt(it);if(it&&it.name&&a.length)list.push({it:it,tab:t,col:MC_COL[i%MC_COL.length],st:a});});});
  if(!list.length)return null;
  var row=div("mvs-row");row.setAttribute("role","list");
  list.forEach(function(x,k){
@@ -72,16 +199,17 @@ function mvStories(menu,venue){
  return row;
 }
 
-// Visore a tutto schermo, verticale
-function mvOpen(list,k,venue){
+// Visore a tutto schermo, come le storie: le barrette in alto sono le storie del prodotto aperto.
+// Immagine: 5 secondi. Video caricato: fino alla fine. Link YouTube/Instagram/TikTok: finché non si tocca.
+function mvOpen(list,k0,venue){
+ var s=0,k=-1;
  var ov=div("mv-ov");ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");document.body.appendChild(ov);
  var prevOverflow=document.body.style.overflow;document.body.style.overflow="hidden";
  var stage=div("mv-stage");ov.appendChild(stage);
  var bars=div("mv-bars");ov.appendChild(bars);
- list.forEach(function(){var b=div("mv-bar");b.appendChild(document.createElement("i"));bars.appendChild(b);});
  var x=btn("mv-x","",close);x.setAttribute("aria-label",mvT("close"));x.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';ov.appendChild(x);
- var pv=btn("mv-nav l","‹",function(){show(k-1);});pv.setAttribute("aria-label",mvT("prev"));
- var nx=btn("mv-nav r","›",function(){show(k+1);});nx.setAttribute("aria-label",mvT("next"));
+ var pv=btn("mv-nav l","‹",function(){go(-1);});pv.setAttribute("aria-label",mvT("prev"));
+ var nx=btn("mv-nav r","›",function(){go(1);});nx.setAttribute("aria-label",mvT("next"));
  ov.appendChild(pv);ov.appendChild(nx);
  // zone di tocco ai lati: servono sopra i lettori YouTube e Instagram, che altrimenti si prendono il tocco
  ov.appendChild(div("mv-tap l"));ov.appendChild(div("mv-tap r"));
@@ -90,31 +218,46 @@ function mvOpen(list,k,venue){
   var sw=stage.clientWidth-24,sh=window.innerHeight-176,w=Math.max(220,Math.min(sw,(sh-54-150)/1.25));
   g.style.width=Math.round(w)+"px";g.style.height=Math.round(54+w*1.25+150)+"px";
   var r=g.getBoundingClientRect();info.style.top=Math.round(r.bottom+14)+"px";}
- // Video caricato: 9:16, un po' più piccolo dello schermo
- function boxFit(){var fb=stage.querySelector(".mv-fbox");if(!fb)return;
-  var sw=stage.clientWidth-40,sh=window.innerHeight-76-120,w=Math.max(200,Math.min(sw,sh*9/16));
-  fb.style.width=Math.round(w)+"px";fb.style.height=Math.round(w*16/9)+"px";
-  var r=fb.getBoundingClientRect();info.style.top=Math.round(r.bottom+14)+"px";}
- var wantSound=true;
- function fits(){igFit();boxFit();}
- window.addEventListener("resize",fits);
- function close(){[].forEach.call(ov.querySelectorAll("video"),function(v){try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});ov.remove();document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",key);window.removeEventListener("resize",fits);}
- function key(e){if(e.key==="Escape")close();else if(e.key==="ArrowRight")show(k+1);else if(e.key==="ArrowLeft")show(k-1);}
+ var wantSound=true,imgT0=0,imgOn=false;
+ window.addEventListener("resize",igFit);
+ function stopMedia(){[].forEach.call(ov.querySelectorAll("video"),function(v){try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});}
+ function close(){stopMedia();ov.remove();document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",key);window.removeEventListener("resize",igFit);}
+ function key(e){if(e.key==="Escape")close();else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);}
  document.addEventListener("keydown",key);
- function show(i){
-  if(i<0||i>=list.length)return;k=i;var e=list[k],p=mvParse(e.it.vid);
-  [].forEach.call(bars.children,function(b,j){b.classList.toggle("on",j<k);b.firstChild.style.width=j<k?"100%":"0%";});
-  pv.style.visibility=k>0?"":"hidden";nx.style.visibility=k<list.length-1?"":"hidden";
-  [].forEach.call(stage.querySelectorAll("video"),function(v){try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});
-  stage.innerHTML="";stage.style.setProperty("--ma",e.col[1]);ov.classList.remove("ig");ov.classList.remove("fv");info.style.top="";
-  if(mvFileOk(e.it.vfile)){
-   // Video caricato dal gestore: a tutto schermo, nome e prezzo sopra il video in basso.
-   // Parte con l'audio (il tocco sul cerchio lo permette); se il telefono non vuole, parte muto e resta il pulsante.
+ // avanti/indietro di una storia; finite quelle del prodotto si passa al prodotto vicino; dopo l'ultima si chiude
+ function go(d){
+  var n=list[k].st.length;
+  if(d>0){if(s+1<n)show(k,s+1);else if(k+1<list.length)show(k+1,0);else close();}
+  else{if(s>0)show(k,s-1);else if(k>0)show(k-1,0);}
+ }
+ function bar(j,wd){var b=bars.children[j];if(b)b.firstChild.style.width=wd;}
+ function show(i,j){
+  if(i<0||i>=list.length)return;
+  var e=list[i];if(j<0||j>=e.st.length)j=0;
+  var newGroup=(i!==k)||!bars.children.length;k=i;s=j;
+  if(newGroup){bars.innerHTML="";e.st.forEach(function(){var b=div("mv-bar");b.appendChild(document.createElement("i"));bars.appendChild(b);});}
+  [].forEach.call(bars.children,function(b,q){b.firstChild.style.width=q<s?"100%":"0%";});
+  var first=(k===0&&s===0),last=(k===list.length-1&&s===e.st.length-1);
+  pv.style.visibility=first?"hidden":"";nx.style.visibility=last?"hidden":"";
+  stopMedia();imgOn=false;
+  stage.innerHTML="";stage.style.setProperty("--ma",e.col[1]);ov.classList.remove("ig");ov.classList.remove("im");info.style.top="";
+  var x=e.st[s],p=x.k==="l"?mvParse(x.u):null;
+  if(x.k==="i"){
+   // Immagine del gestore: riempie lo schermo se è verticale, altrimenti si vede intera sul colore del prodotto
+   var im=document.createElement("img");im.className="mv-img";im.alt=e.it.name;ov.classList.add("im");
+   stage.appendChild(im);
+   var started=false;function startT(){if(started)return;started=true;imgOn=true;imgT0=performance.now();}
+   im.onload=function(){var r=im.naturalWidth/im.naturalHeight;im.classList.toggle("fit",!(r>.5&&r<.66));startT();};
+   setTimeout(startT,4000);
+   menuPhotoBig(venue,x.ph).then(function(d){if(d&&stage.contains(im))im.src=d;else startT();});
+  } else if(x.k==="v"){
+   // Video caricato dal gestore: a tutto schermo; parte con l'audio (il tocco lo permette), se il telefono non vuole parte muto
    var fb=div("mv-fbox full");
-   var vv=document.createElement("video");vv.className="mv-file";vv.src=mvFileUrl(e.it.vfile);
-   vv.playsInline=true;vv.setAttribute("playsinline","");vv.loop=true;vv.preload="auto";vv.setAttribute("aria-label",e.it.name);
+   var vv=document.createElement("video");vv.className="mv-file";vv.src=mvFileUrl(x.f);
+   vv.playsInline=true;vv.setAttribute("playsinline","");vv.preload="auto";vv.setAttribute("aria-label",e.it.name);
    vv.muted=!wantSound;if(!wantSound){vv.defaultMuted=true;vv.setAttribute("muted","");}
    if(e.it.photo&&/^data:image\//.test(e.it.photo))vv.poster=e.it.photo;
+   vv.addEventListener("ended",function(){if(stage.contains(vv))go(1);});
    fb.appendChild(vv);stage.appendChild(fb);
    var snd=btn("mv-snd","",function(){vv.muted=!vv.muted;wantSound=!vv.muted;if(!vv.muted){var q=vv.play();if(q&&q.catch)q.catch(function(){});}sndIco();});
    function sndIco(){snd.setAttribute("aria-label",mvT("sound"));snd.setAttribute("aria-pressed",vv.muted?"false":"true");
@@ -128,44 +271,45 @@ function mvOpen(list,k,venue){
    f.allow="autoplay; encrypted-media; picture-in-picture";f.setAttribute("allowfullscreen","");
    f.referrerPolicy="strict-origin-when-cross-origin";
    f.src="https://www.youtube-nocookie.com/embed/"+p.id+"?autoplay=1&mute=1&playsinline=1&loop=1&playlist="+p.id+"&controls=1&rel=0&modestbranding=1";
-   stage.appendChild(f);
+   stage.appendChild(f);bar(s,"100%");
   } else if(p&&p.src==="ig"){
-   // Instagram: lettore ufficiale incorporato (logo e pulsanti di Instagram restano visibili, come vogliono le loro regole).
-   // Il riquadro ha intestazione 54 px, video 4:5 e pulsanti sotto: la misura si adatta allo schermo.
+   // Instagram: lettore ufficiale incorporato (logo e pulsanti di Instagram restano visibili, come vogliono le loro regole)
    var box=div("mv-igbox"),g=document.createElement("iframe");g.className="mv-ig";g.title=e.it.name;
    g.allow="autoplay; encrypted-media; picture-in-picture; clipboard-write";g.setAttribute("scrolling","no");g.setAttribute("allowfullscreen","");
    g.referrerPolicy="strict-origin-when-cross-origin";
    g.src="https://www.instagram.com/"+p.kind+"/"+p.id+"/embed/";
-   box.appendChild(g);stage.appendChild(box);ov.classList.add("ig");igFit();
+   box.appendChild(g);stage.appendChild(box);ov.classList.add("ig");igFit();bar(s,"100%");
   } else if(p){
    // TikTok non si può guardare dentro altri siti: foto del prodotto e pulsante per aprire il video
    var cov=div("mv-cover");
-   if(e.it.photo&&/^data:image\//.test(e.it.photo)){var im=document.createElement("img");im.src=e.it.photo;im.alt="";cov.appendChild(im);
-    if(e.it.ph&&typeof menuPhotoBig==="function")menuPhotoBig(venue,e.it.ph).then(function(d){if(d)im.src=d;});}
+   if(e.it.photo&&/^data:image\//.test(e.it.photo)){var ci=document.createElement("img");ci.src=e.it.photo;ci.alt="";cov.appendChild(ci);
+    if(e.it.ph&&typeof menuPhotoBig==="function")menuPhotoBig(venue,e.it.ph).then(function(d){if(d)ci.src=d;});}
    stage.appendChild(cov);
-   var go=document.createElement("a");go.className="ebtn mv-go";go.href=p.url;go.target="_blank";go.rel="noopener noreferrer";
-   go.textContent=mvT("openOn",{s:mvSiteName(p.src)});stage.appendChild(go);
+   var ga=document.createElement("a");ga.className="ebtn mv-go";ga.href=p.url;ga.target="_blank";ga.rel="noopener noreferrer";
+   ga.textContent=mvT("openOn",{s:mvSiteName(p.src)});stage.appendChild(ga);bar(s,"100%");
   }
   info.innerHTML="";
   info.appendChild(div("mv-i-sub",(e.it.sub&&typeof menuSubName==="function"&&menuSubName(e.tab,e.it.sub))||(e.tab==="food"?T("menuFood"):T("menuDrink"))));
   info.appendChild(div("mv-i-nm",e.it.name));
   if(e.it.price)info.appendChild(div("mv-i-pr","€ "+e.it.price));
-  if(typeof logMenuClick==="function")logMenuClick(e.tab,e.it.name);
+  if(newGroup&&typeof logMenuClick==="function")logMenuClick(e.tab,e.it.name);
  }
- show(k);
- // scorrere col dito a destra/sinistra sui bordi per cambiare video
+ show(Math.max(0,Math.min(list.length-1,k0|0)),0);
+ // scorrere col dito: prodotto precedente o successivo (come cambiare profilo nelle storie)
  var sx=null,swiped=false;ov.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;swiped=false;},{passive:true});
- ov.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60){swiped=true;go(dx<0?1:-1);}});
- // come su Instagram: tocco a sinistra (un terzo dello schermo) = storia precedente, altrove = successiva; dopo l'ultima si chiude
- function go(d){if(k+d>=list.length){close();return;}if(k+d>=0)show(k+d);}
+ ov.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;
+  if(Math.abs(dx)>60){swiped=true;if(dx<0){if(k+1<list.length)show(k+1,0);else close();}else if(k>0)show(k-1,0);}});
+ // tocco a sinistra (un terzo dello schermo) = storia precedente, altrove = successiva
  ov.addEventListener("click",function(e){
   if(swiped){swiped=false;return;}
   if(e.target.closest("button,a,iframe,input,.mv-info"))return;
   go(e.clientX<window.innerWidth/3?-1:1);});
- // barra in alto: si riempie mentre scorre il video caricato; per YouTube e Instagram resta piena
- var raf=0;(function tick(){if(!ov.isConnected)return;var b=bars.children[k];if(b){var v=stage.querySelector("video.mv-file"),w=100;
-   if(v&&v.duration&&isFinite(v.duration))w=Math.min(100,100*v.currentTime/v.duration);b.firstChild.style.width=w+"%";}
-  raf=requestAnimationFrame(tick);})();
+ // barretta della storia aperta: si riempie col video caricato o con i 5 secondi dell'immagine
+ (function tick(){if(!ov.isConnected)return;
+  var v=stage.querySelector("video.mv-file");
+  if(v&&v.duration&&isFinite(v.duration))bar(s,Math.min(100,100*v.currentTime/v.duration)+"%");
+  else if(imgOn){var t=(performance.now()-imgT0)/1000;bar(s,Math.min(100,100*t/MV_IMGS)+"%");if(t>=MV_IMGS){imgOn=false;go(1);}}
+  requestAnimationFrame(tick);})();
  x.focus();
 }
 
@@ -234,51 +378,4 @@ function mvUploadBlob(blob,onP){
    xh.send(blob);
   });
  });
-}
-function mvUploadBox(it,onSave){
- var w=div("mv-up"),msg=div("mv-up-msg");msg.setAttribute("role","status");
- var row=div("mv-up-row");
- function paint(){
-  row.innerHTML="";
-  if(mvFileOk(it.vfile)){
-   var pv=document.createElement("video");pv.className="mv-up-pv";pv.src=mvFileUrl(it.vfile);pv.muted=true;pv.playsInline=true;pv.setAttribute("playsinline","");pv.preload="metadata";pv.controls=true;
-   row.appendChild(pv);
-   var rm=btn("ebtn out mv-up-rm",mvT("upDel"),function(){var old=it.vfile;delete it.vfile;onSave();mvFileDelete(old);msg.textContent="";paint();});
-   row.appendChild(rm);
-  }
-  var lab=document.createElement("label");lab.className="ebtn mv-up-btn";lab.textContent=mvT("up");
-  var fi=document.createElement("input");fi.type="file";fi.accept="video/*";fi.className="mv-up-in";
-  fi.onchange=function(){var f=fi.files&&fi.files[0];fi.value="";if(f)chosen(f);};
-  lab.appendChild(fi);row.appendChild(lab);
- }
- var busy=false;
- function chosen(f){
-  if(busy)return;
-  if(typeof acctHas==="function"&&!acctHas()){msg.textContent=mvT("upAcct");return;}
-  row.innerHTML="";msg.textContent="";
-  var url=URL.createObjectURL(f),pv=document.createElement("video");pv.className="mv-up-pv";pv.src=url;pv.muted=true;pv.playsInline=true;pv.setAttribute("playsinline","");pv.controls=true;row.appendChild(pv);
-  // il tocco su «Carica» serve a iPhone per lasciar suonare il video mentre lo prepara
-  var go=btn("ebtn mv-up-go",mvT("upGo"),function(){
-   pv.pause();var u2=URL.createObjectURL(f),v=mvPrepVideo(u2),ac=null;
-   try{var AC=window.AudioContext||window.webkitAudioContext;ac=new AC();if(ac.resume)ac.resume();}catch(e){ac=null;}
-   var q=v.play();if(q&&q.catch)q.catch(function(){});
-   URL.revokeObjectURL(url);start(f,{v:v,ac:ac,url:u2});});
-  var no=btn("ebtn out mv-up-no",mvT("upCancel"),function(){pv.pause();URL.revokeObjectURL(url);paint();});
-  row.appendChild(go);row.appendChild(no);
- }
- function start(f,pre){
-  busy=true;row.innerHTML="";msg.textContent=mvT("upPrep",{p:0});
-  mvTranscode(f,function(p){msg.textContent=mvT("upPrep",{p:p});},pre)
-   .catch(function(e){
-    // telefono che non sa rifare il video: carico l'originale se è leggero
-    if(e.message==="NOREC"&&f.size<=MV_MAXB&&/^video\/(mp4|quicktime|webm)$/.test(f.type))return f;
-    throw e;})
-   .then(function(b){if(b.size>MV_MAXB)throw new Error("BIG");msg.textContent=mvT("upSend",{p:0});return mvUploadBlob(b,function(p){msg.textContent=mvT("upSend",{p:p});});})
-   .then(function(fid){var old=it.vfile;it.vfile=fid;onSave();if(old&&old!==fid)mvFileDelete(old);busy=false;msg.textContent=mvT("upOk");paint();})
-   .catch(function(e){busy=false;var c=e&&e.message;
-    msg.textContent=mvT(c==="OFF"?"upOff":c==="BIG"?"upBig":c==="BAD"?"upBad":c==="NOREC"?"upNoRec":(c==="RELOGIN"||c==="ACCT"||c==="DENIED")?"upAcct":"upErr");paint();});
- }
- paint();
- w.appendChild(div("mv-ed-hint",mvT("upHint")));w.appendChild(row);w.appendChild(msg);
- return w;
 }

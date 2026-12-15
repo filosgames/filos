@@ -777,3 +777,20 @@ body{overflow-x:hidden;}
 .mf.mf-end{overflow:visible;overflow-x:clip;}
 .mf.mf-end .mf-track{overflow:visible!important;}
 .mf.mf-end{margin-bottom:26px;}
+/* Storie del prodotto: immagini del gestore + editor a lista (15/12/2026) */
+.mv-img{width:100%;height:100%;object-fit:cover;display:block;}
+.mv-img.fit{object-fit:contain;}
+.mv-ov.im .mv-stage{background:var(--ma,#111);}
+.mv-ed-t{font-size:14px;font-weight:800;color:#172038;margin-bottom:2px;}
+.mv-st-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.mv-st-item{display:flex;align-items:center;gap:10px;}
+.mv-st-th{width:46px;height:82px;border-radius:8px;overflow:hidden;background:#172038;flex:none;display:flex;align-items:center;justify-content:center;}
+.mv-st-th img,.mv-st-th video{width:100%;height:100%;object-fit:cover;display:block;}
+.mv-st-th.lk{background:#EDE6D6;color:#172038;font-size:14px;font-weight:800;text-align:center;padding:2px;}
+.mv-st-k{flex:1;min-width:0;font-size:14px;font-weight:700;color:#172038;}
+.mv-st-btns{display:flex;gap:6px;flex:none;}
+.mv-st-btns .ebtn{min-height:40px;padding:0 12px;}
+.mv-st-adds{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.mv-st-zone{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-top:8px;}
+.mv-st-zone .mv-ed-in{flex:1 1 100%;}
+.mv-st-zone .mv-ed-err,.mv-st-zone .mv-ed-hint{flex:1 1 100%;}
