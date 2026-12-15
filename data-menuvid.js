@@ -180,8 +180,9 @@ function mvEditorField(it,onSave){
 }
 
 // Storie in alto nel Menu: un cerchio per ogni prodotto (drink e food) con almeno una storia
+function mvList(menu){var list=[];["drink","food"].forEach(function(t){((menu&&menu[t])||[]).forEach(function(it,i){var a=mvSt(it);if(it&&it.name&&a.length)list.push({it:it,tab:t,col:MC_COL[i%MC_COL.length],st:a});});});return list;}
 function mvStories(menu,venue){
- var list=[];["drink","food"].forEach(function(t){(menu[t]||[]).forEach(function(it,i){var a=mvSt(it);if(it&&it.name&&a.length)list.push({it:it,tab:t,col:MC_COL[i%MC_COL.length],st:a});});});
+ var list=mvList(menu);
  if(!list.length)return null;
  var row=div("mvs-row");row.setAttribute("role","list");
  list.forEach(function(x,k){
@@ -201,10 +202,14 @@ function mvStories(menu,venue){
 
 // Visore a tutto schermo, come le storie: le barrette in alto sono le storie del prodotto aperto.
 // Immagine: 5 secondi. Video caricato e YouTube: fino alla fine. Instagram: 15 secondi. TikTok: 5 secondi. Poi parte la storia seguente.
-function mvOpen(list,k0,venue){
- var s=0,k=-1;
- var ov=div("mv-ov");ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");document.body.appendChild(ov);
- var prevOverflow=document.body.style.overflow;document.body.style.overflow="hidden";
+// opt (Menu dalla home, dal 15/12/2026): {host, onEnd, onClose} = le storie stanno dentro la prima schermata del Menu;
+// finita l'ultima si chiama onEnd (si scende ai prodotti) invece di chiudere; la X chiama onClose.
+function mvOpen(list,k0,venue,opt){
+ opt=opt||null;
+ var s=0,k=-1,paused=false;
+ var ov=div("mv-ov"+(opt?" emb":""));
+ if(opt)opt.host.appendChild(ov);else{ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");document.body.appendChild(ov);}
+ var prevOverflow=document.body.style.overflow;if(!opt)document.body.style.overflow="hidden";
  var stage=div("mv-stage");ov.appendChild(stage);
  var bars=div("mv-bars");ov.appendChild(bars);
  var x=btn("mv-x","",close);x.setAttribute("aria-label",mvT("close"));x.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';ov.appendChild(x);
@@ -226,13 +231,14 @@ function mvOpen(list,k0,venue){
  window.addEventListener("message",ytMsg);
  window.addEventListener("resize",igFit);
  function stopMedia(){[].forEach.call(ov.querySelectorAll("video"),function(v){try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});}
- function close(){stopMedia();yt=null;window.removeEventListener("message",ytMsg);ov.remove();document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",key);window.removeEventListener("resize",igFit);}
- function key(e){if(e.key==="Escape")close();else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);}
+ function close(){stopMedia();yt=null;window.removeEventListener("message",ytMsg);ov.remove();if(!opt)document.body.style.overflow=prevOverflow;document.removeEventListener("keydown",key);window.removeEventListener("resize",igFit);if(opt&&opt.onClose)opt.onClose();}
+ function finish(){if(opt&&opt.onEnd){paused=true;stopMedia();imgOn=false;yt=null;opt.onEnd();}else close();}
+ function key(e){if(!ov.isConnected){document.removeEventListener("keydown",key);return;}if(paused)return;if(e.key==="Escape")close();else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);}
  document.addEventListener("keydown",key);
  // avanti/indietro di una storia; finite quelle del prodotto si passa al prodotto vicino; dopo l'ultima si chiude
  function go(d){
   var n=list[k].st.length;
-  if(d>0){if(s+1<n)show(k,s+1);else if(k+1<list.length)show(k+1,0);else close();}
+  if(d>0){if(s+1<n)show(k,s+1);else if(k+1<list.length)show(k+1,0);else finish();}
   else{if(s>0)show(k,s-1);else if(k>0)show(k-1,0);}
  }
  function bar(j,wd){var b=bars.children[j];if(b)b.firstChild.style.width=wd;}
@@ -310,20 +316,25 @@ function mvOpen(list,k0,venue){
  // scorrere col dito: prodotto precedente o successivo (come cambiare profilo nelle storie)
  var sx=null,swiped=false;ov.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;swiped=false;},{passive:true});
  ov.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;
-  if(Math.abs(dx)>60){swiped=true;if(dx<0){if(k+1<list.length)show(k+1,0);else close();}else if(k>0)show(k-1,0);}});
+  if(Math.abs(dx)>60){swiped=true;if(dx<0){if(k+1<list.length)show(k+1,0);else finish();}else if(k>0)show(k-1,0);}});
  // tocco a sinistra (un terzo dello schermo) = storia precedente, altrove = successiva
  ov.addEventListener("click",function(e){
+  if(paused)return;
   if(swiped){swiped=false;return;}
   if(e.target.closest("button,a,iframe,input,.mv-info"))return;
   go(e.clientX<window.innerWidth/3?-1:1);});
  // barretta della storia aperta: si riempie col video caricato o con i 5 secondi dell'immagine
- (function tick(){if(!ov.isConnected)return;
+ (function tick(){if(!ov.isConnected)return;if(paused){requestAnimationFrame(tick);return;}
   var v=stage.querySelector("video.mv-file");
   if(v&&v.duration&&isFinite(v.duration))bar(s,Math.min(100,100*v.currentTime/v.duration)+"%");
   else if(yt&&yt.dur)bar(s,Math.min(100,100*yt.t/yt.dur)+"%");
   else if(imgOn){var t=(performance.now()-imgT0)/1000;bar(s,Math.min(100,100*t/tDur)+"%");if(t>=tDur){imgOn=false;go(1);}}
   requestAnimationFrame(tick);})();
- x.focus();
+ if(!opt)x.focus();
+ // per il Menu: fermare le storie quando si scende ai prodotti e farle ripartire quando si torna su
+ return {pause:function(){if(paused)return;paused=true;stopMedia();imgOn=false;yt=null;stage.innerHTML="";},
+  resume:function(){if(!paused)return;paused=false;bars.innerHTML="";show(0,0);},
+  stop:function(){stopMedia();yt=null;window.removeEventListener("message",ytMsg);document.removeEventListener("keydown",key);window.removeEventListener("resize",igFit);}};
 }
 
 // ══ Video caricato dalla galleria (Cloud Storage di Firebase, piano Blaze) ══

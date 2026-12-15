@@ -715,11 +715,94 @@ function menuHomeTile(){
 }
 // Menu a tutto schermo come il video di riferimento: schede grandi colorate che si scorrono,
 // quella al centro dritta, le vicine inclinate ai lati; contatore in alto a destra; Drink / Cibo.
+// ══ Menu dalla home (nuovo stile del 15/12/2026, approvato con la prova «Prova Menu con storie») ══
+// Si apre a tutto schermo con le storie dei prodotti di punta; il pulsante «Vedi il menu» (o lo scorrimento) porta ai prodotti,
+// uno per schermata. In alto una barra fissa con DRINK / FOOD e i tipi segue lo scorrimento; toccando un tipo si salta lì.
+// Senza storie si apre direttamente sui prodotti. Il vecchio carosello a schede resta per la fine del gioco (mfBuild).
+var MZ_TX={it:{st:"Guarda la storia",see:"Vedi il menu",up:"Torna alle storie",close:"Chiudi il menu",other:"Altro",alg:"Allergeni"},
+ en:{st:"Watch the story",see:"See the menu",up:"Back to the stories",close:"Close the menu",other:"Other",alg:"Allergens"},
+ es:{st:"Ver la historia",see:"Ver la carta",up:"Volver a las historias",close:"Cerrar la carta",other:"Otros",alg:"Alérgenos"}};
+function mzT(k){return (MZ_TX[LANG]||MZ_TX.it)[k]||MZ_TX.it[k];}
 function renderMenuView(){
- clr();addBackArrow(goHome);
- var root=document.getElementById("root");var w=div("mf");root.appendChild(w);
- var m=MENU_HOME.menu||{drink:[],food:[]};
- if(!mfBuild(w,m,{k:"mf",venue:MENU_HOME.v||filosVenue(),title:true,stories:true,redo:renderMenuView}))goHome();
+ clr();
+ var root=document.getElementById("root");
+ var m=MENU_HOME.menu||{drink:[],food:[]},venue=MENU_HOME.v||filosVenue();
+ // prodotti in fila: drink per tipo, poi food per tipo; quelli senza tipo in fondo al loro gruppo
+ var ALL=[];
+ ["drink","food"].forEach(function(t){
+  var its=(m[t]||[]).map(function(it,i){return {it:it,i:i};}).filter(function(x){return x.it&&x.it.name;});
+  var subs=(MENU_SUBS[t]||[]).map(function(sx){return sx[0];});
+  subs.forEach(function(sid){its.forEach(function(x){if(x.it.sub===sid)ALL.push({t:t,sub:sid,it:x.it,col:MC_COL[x.i%MC_COL.length]});});});
+  its.forEach(function(x){if(subs.indexOf(x.it.sub)<0)ALL.push({t:t,sub:"",it:x.it,col:MC_COL[x.i%MC_COL.length]});});
+ });
+ if(!ALL.length){goHome();return;}
+ var mz=div("mz");root.appendChild(mz);
+ var feed=div("mz-feed");mz.appendChild(feed);
+ var stList=(typeof mvList==="function")?mvList(m):[],ctl=null,stSec=null;
+ function close(){if(ctl)ctl.stop();goHome();}
+ function toProducts(){var f=feed.querySelector(".mz-p");if(f)feed.scrollTo({top:f.offsetTop,behavior:"smooth"});}
+ if(stList.length){
+  stSec=div("mz-scr mz-st");feed.appendChild(stSec);
+  ctl=mvOpen(stList,0,venue,{host:stSec,onEnd:toProducts,onClose:close});
+  var cta=document.createElement("button");cta.type="button";cta.className="mz-cta";
+  cta.appendChild(document.createTextNode(mzT("see")));
+  cta.insertAdjacentHTML("beforeend",'<svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 8 8-8"/></svg>');
+  cta.onclick=toProducts;stSec.appendChild(cta);
+ }
+ // una schermata per prodotto
+ var seen={};
+ ALL.forEach(function(x,i){
+  var it=x.it,sc=div("mz-scr mz-p");sc.dataset.i=i;sc.style.setProperty("--ma",x.col[1]);sc.style.setProperty("--mb",x.col[0]);
+  var pic=endPic(it,x.t,"mz-pic");if(it.phe)pic.classList.add("edge");sc.appendChild(pic);
+  var tx=div("mz-tx");sc.appendChild(tx);
+  var subN=(x.sub&&typeof menuSubName==="function")?menuSubName(x.t,x.sub):"";
+  tx.appendChild(div("mz-sub",subN||(x.t==="food"?T("menuFood"):T("menuDrink"))));
+  tx.appendChild(div("mz-nm",it.name));
+  if(it.desc)tx.appendChild(div("mz-ds",it.desc));
+  if(it.allergeni&&it.allergeni.length)tx.appendChild(div("mz-al",mzT("alg")+": "+it.allergeni.map(function(a){return typeof medAlgName==="function"?medAlgName(a):a;}).join(", ")));
+  var ft=div("mz-ft");tx.appendChild(ft);
+  if(it.price)ft.appendChild(div("mz-pr","€ "+it.price));
+  // se ha storie: «Guarda la storia» apre solo le sue
+  var mine=stList.filter(function(e){return e.it===it;});
+  if(mine.length){var sb=btn("mz-stb","▶ "+mzT("st"),function(){mvOpen(mine,0,venue);});ft.appendChild(sb);}
+  sc.appendChild(div("mz-pos",(i+1)+" / "+ALL.length));
+  feed.appendChild(sc);
+ });
+ // barra fissa in alto (compare fuori dalle storie)
+ var bar=div("mz-bar"+(stList.length?"":" vis"));mz.appendChild(bar);
+ if(stList.length){var up=btn("mz-ic mz-up","",function(){feed.scrollTo({top:0,behavior:"smooth"});});up.setAttribute("aria-label",mzT("up"));
+  up.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 10l5-5 5 5"/></svg>';bar.appendChild(up);}
+ var x=btn("mz-ic mz-x","",close);x.setAttribute("aria-label",mzT("close"));
+ x.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';bar.appendChild(x);
+ var seg=div("mz-seg"),chips=div("mz-subs");bar.appendChild(seg);bar.appendChild(chips);
+ var prods=[].slice.call(feed.querySelectorAll(".mz-p")),curT="",curS=null;
+ function jump(i){var el=prods[i];if(el)feed.scrollTo({top:el.offsetTop,behavior:"smooth"});}
+ function paint(){
+  seg.innerHTML="";["drink","food"].forEach(function(t){var f=-1;ALL.some(function(a,j){if(a.t===t){f=j;return true;}return false;});if(f<0)return;
+   var b=btn("mz-seg-b"+(t===curT?" on":""),t==="food"?T("menuFood"):T("menuDrink"),function(){jump(f);});b.setAttribute("aria-pressed",t===curT?"true":"false");seg.appendChild(b);});
+  chips.innerHTML="";var done={};
+  ALL.forEach(function(a,j){if(a.t!==curT||done[a.sub])return;done[a.sub]=1;
+   var lb=a.sub?menuSubName(a.t,a.sub):mzT("other");
+   var b=btn("mz-sub-b"+(a.sub===curS?" on":""),lb,function(){jump(j);});b.setAttribute("aria-pressed",a.sub===curS?"true":"false");chips.appendChild(b);});
+  if(chips.children.length<2)chips.style.display="none";else chips.style.display="";
+  var on=chips.querySelector(".on");if(on){var l=on.offsetLeft-chips.clientWidth/2+on.offsetWidth/2;chips.scrollTo({left:Math.max(0,l),behavior:"smooth"});}
+ }
+ function setCur(i){var a=ALL[i];if(!a)return;if(a.t!==curT||a.sub!==curS){curT=a.t;curS=a.sub;paint();}
+  // conta come «visto» dopo un attimo sulla schermata (report del locale)
+  if(!seen[i]){var me=i;setTimeout(function(){if(cur===me&&!seen[me]&&mz.isConnected){seen[me]=1;logMenuClick(a.t,a.it.name);}},1200);}
+  cur=i;
+  // foto grande solo per la schermata visibile e la seguente
+  [i,i+1].forEach(function(j){var b=ALL[j],el=prods[j];if(!b||!el||el._big||!b.it.ph||typeof menuPhotoBig!=="function")return;el._big=1;
+   menuPhotoBig(venue,b.it.ph).then(function(d){var im=d&&el.querySelector(".mz-pic img");if(im)im.src=d;});});
+ }
+ var cur=-1;
+ try{
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+   if(e.target===stSec){if(e.intersectionRatio>.6){bar.classList.remove("vis");if(ctl)ctl.resume();}else if(e.intersectionRatio<.4){bar.classList.add("vis");if(ctl)ctl.pause();}return;}
+   if(e.isIntersecting&&e.intersectionRatio>.55)setCur(+e.target.dataset.i);});},{root:feed,threshold:[0,.4,.55,.6,1]});
+  prods.forEach(function(el){io.observe(el);});if(stSec)io.observe(stSec);
+ }catch(e){bar.classList.add("vis");}
+ setCur(0);
 }
 // Carosello a schede inclinate: usato dal Menu a tutto schermo (k «mf») e dalla fine del gioco (k «mfe», senza titolo e senza storie).
 // Ritorna false se non ci sono prodotti.
