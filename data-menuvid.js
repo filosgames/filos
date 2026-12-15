@@ -103,7 +103,7 @@ function mvEditorField(it,onSave){
   a.forEach(function(x,i){
    var r=div("mv-st-item");
    var th=div("mv-st-th");
-   if(x.k==="v"){var pv=document.createElement("video");pv.src=mvFileUrl(x.f);pv.muted=true;pv.playsInline=true;pv.setAttribute("playsinline","");pv.preload="metadata";th.appendChild(pv);}
+   if(x.k==="v"){var pv=document.createElement("video");pv.src=mvFileUrl(x.f)+"#t=0.1";pv.muted=true;pv.playsInline=true;pv.setAttribute("playsinline","");pv.preload="metadata";th.appendChild(pv);}
    else if(x.k==="i"){var im=document.createElement("img");im.alt="";th.appendChild(im);
     var v=(typeof nfcCleanVenue==="function"&&typeof getPubCode==="function")?nfcCleanVenue(getPubCode()):"";
     if(typeof menuPhotoBig==="function")menuPhotoBig(v,x.ph).then(function(d){if(d)im.src=d;});}

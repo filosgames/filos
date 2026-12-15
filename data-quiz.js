@@ -292,7 +292,9 @@ function pubProfileSave2(v,p,cb){
  // Sul telefono del gestore si pubblicano insieme anche menu e proposta del momento
  if(v===nfcCleanVenue(getPubCode())){
   clean.menu=pubMenuClean(typeof MENU!=="undefined"?MENU:null);
-  var of=offerLocal();if(of&&of.on&&of.name)clean.offer={on:true,tab:of.tab==="food"?"food":"drink",name:String(of.name).slice(0,60),note:String(of.note||"").slice(0,80)};
+  var of=offerLocal();if(of&&of.on&&of.name){clean.offer={on:true,tab:of.tab==="food"?"food":"drink",name:String(of.name).slice(0,60),note:String(of.note||"").slice(0,80)};
+   // giorni e orari (facoltativi)
+   if(of.h&&/^[1-7]{1,7}$/.test(of.d||"")&&/^\d\d:\d\d$/.test(of.f||"")&&/^\d\d:\d\d$/.test(of.t||"")){clean.offer.h=1;clean.offer.d=of.d;clean.offer.f=of.f;clean.offer.t=of.t;}}
  }
  nfcEnsureOwner(v).then(function(key){return fbSet(fbRef(fbDB,"filos_pub/"+v),{p:clean,k:key});})
  .then(function(){pubProfileCache(v,clean);cb(true);}).catch(function(){cb(false,"denied");});
@@ -5637,6 +5639,7 @@ function renderEnd(){
   shop.innerHTML="";
   var menu=d&&d.menu?d.menu:{drink:[],food:[]};
   var of=d&&d.offer;var ofItem=null;
+  if(of&&typeof offerActive==="function"&&!offerActive(of))of=null; // fuori dai giorni o dagli orari scelti
   if(of&&of.name){(menu[of.tab]||[]).forEach(function(it){if(!ofItem&&it&&it.name===of.name)ofItem=it;});}
   if(ofItem){
    var oc=div("end2-offer");shop.appendChild(oc);
@@ -6148,176 +6151,257 @@ function renderStarter(){
  document.getElementById("root").appendChild(wrap);
 }
 
-function renderMenuEditor(panel){
- var me=div("");me.style.marginTop="28px";
- var metitle=div("");metitle.style.cssText="font-family:'Space Grotesk',sans-serif;font-size:28px;letter-spacing:2px;color:var(--dark);margin-bottom:16px;";metitle.textContent=T("ui_modifica_menu");me.appendChild(metitle);
- // Menu da PDF: si leggono i prodotti in automatico e si controllano prima di salvare
- if(typeof menuPdfPick==="function"){
-  var mpw=div("mp-launch");me.appendChild(mpw);
-  mpw.appendChild(menuPdfButton(function(){buildEditor(S.menuEdTab);}));
-  mpw.appendChild(div("mp-hint",mpT("hint")));
-  if(typeof menuFotoButton==="function"){mpw.appendChild(menuFotoButton(function(){buildEditor(S.menuEdTab);}));mpw.appendChild(div("mp-hint",mfT("hint")));}
-  // Elimina tutto il menu (drink, food e foto) per ripartire da zero con quello nuovo
-  if(typeof menuWipe==="function")mpw.appendChild(btn("mp-wipe",mpT("wipe"),function(){menuWipe(function(){render();});}));
+// ══ Area privata → Menù (nuova grafica del 15/12/2026) ══
+// In alto la Proposta del momento, poi «Prepara il menu» (PDF, foto, svuota) con una frase che spiega ognuno,
+// poi i prodotti come schede separate: toccandone uno si apre la sua pagina di modifica a blocchi.
+var MED_TX={
+ it:{offT:"Proposta del momento",offHint:"I clienti la vedono in evidenza a fine partita: toccando «La voglio» ricevono un codice da mostrare al cameriere.",offChange:"Cambia",offDone:"Fatto",offPick:"Prodotto",offNote:"Frase per chi gioca (facoltativa)",offNotePH:"Es. Il secondo a metà prezzo",offWhen:"Quando si vede",offAlways:"Sempre",offHours:"In certi giorni e orari",offFrom:"Dalle",offTo:"alle",offAllDays:"tutti i giorni",offCount0:"Non ancora richiesta negli ultimi 7 giorni",offCount1:"Richiesta 1 volta negli ultimi 7 giorni",offCountN:"Richiesta {n} volte negli ultimi 7 giorni",offIsOff:"Spenta: a fine partita non compare",offNotNow:"Adesso è fuori orario: a fine partita non compare",offNoProd:"Aggiungi prima almeno un prodotto al menu.",offToggle:"Mostra la proposta a fine partita",
+  days:["L","M","M","G","V","S","D"],daysS:["lun","mar","mer","gio","ven","sab","dom"],daysL:["lunedì","martedì","mercoledì","giovedì","venerdì","sabato","domenica"],
+  prepT:"Prepara il menu",pdfT:"Importa il menu da un PDF",pdfD:"Leggo nomi, prezzi e descrizioni e creo i prodotti. Le foto le aggiungi dopo.",fotoT:"Aggiungi le foto a tutti i prodotti",fotoD:"Scegli più foto o uno ZIP: le abbino ai prodotti dal nome del file e le ritaglio da solo.",wipeT:"Svuota il menu",wipeD:"Cancella tutti i prodotti con le loro foto e storie, per caricare un menu nuovo. Non si può annullare.",
+  prodT:"I tuoi prodotti",add:"+ Aggiungi",noPhoto:"senza foto",st1:"1 storia",stN:"{n} storie",empty:"Ancora nessun prodotto: aggiungine uno o importa il menu da un PDF.",back:"Prodotti",done:"Fatto",addPhoto:"Aggiungi una foto",chPhoto:"Cambia foto",rmPhoto:"Togli foto",photoWait:"Preparo la foto…",namePrice:"Nome e prezzo",name:"Nome",price:"Prezzo (€)",type:"Tipo",desc:"Descrizione",descPH:"Ingredienti o una breve frase",alg:"Allergeni",algNone:"Nessuno",del:"Elimina prodotto",noType:"Senza tipo",max:"Massimo {n} prodotti per gruppo"},
+ en:{offT:"Today's pick",offHint:"Customers see it highlighted at the end of the game: tapping “I want it” gives them a code to show the waiter.",offChange:"Change",offDone:"Done",offPick:"Item",offNote:"Line for players (optional)",offNotePH:"E.g. Second one half price",offWhen:"When it shows",offAlways:"Always",offHours:"On certain days and times",offFrom:"From",offTo:"to",offAllDays:"every day",offCount0:"Not requested in the last 7 days",offCount1:"Requested once in the last 7 days",offCountN:"Requested {n} times in the last 7 days",offIsOff:"Off: it doesn't show at the end of the game",offNotNow:"Outside its hours right now: it doesn't show at the end of the game",offNoProd:"Add at least one item to the menu first.",offToggle:"Show the pick at the end of the game",
+  days:["M","T","W","T","F","S","S"],daysS:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],daysL:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+  prepT:"Prepare the menu",pdfT:"Import the menu from a PDF",pdfD:"I read names, prices and descriptions and create the items. You add the photos afterwards.",fotoT:"Add photos to all items",fotoD:"Choose several photos or a ZIP: I match them to the items by file name and crop them automatically.",wipeT:"Empty the menu",wipeD:"Deletes all items with their photos and stories, to upload a new menu. This can't be undone.",
+  prodT:"Your items",add:"+ Add",noPhoto:"no photo",st1:"1 story",stN:"{n} stories",empty:"No items yet: add one or import the menu from a PDF.",back:"Items",done:"Done",addPhoto:"Add a photo",chPhoto:"Change photo",rmPhoto:"Remove photo",photoWait:"Preparing the photo…",namePrice:"Name and price",name:"Name",price:"Price (€)",type:"Type",desc:"Description",descPH:"Ingredients or a short line",alg:"Allergens",algNone:"None",del:"Delete item",noType:"No type",max:"Maximum {n} items per group"},
+ es:{offT:"Propuesta del momento",offHint:"Los clientes la ven destacada al final de la partida: al tocar «La quiero» reciben un código para enseñar al camarero.",offChange:"Cambiar",offDone:"Hecho",offPick:"Producto",offNote:"Frase para quien juega (opcional)",offNotePH:"Ej. El segundo a mitad de precio",offWhen:"Cuándo se ve",offAlways:"Siempre",offHours:"Ciertos días y horas",offFrom:"De",offTo:"a",offAllDays:"todos los días",offCount0:"Aún no pedida en los últimos 7 días",offCount1:"Pedida 1 vez en los últimos 7 días",offCountN:"Pedida {n} veces en los últimos 7 días",offIsOff:"Apagada: no aparece al final de la partida",offNotNow:"Ahora está fuera de horario: no aparece al final de la partida",offNoProd:"Añade primero al menos un producto a la carta.",offToggle:"Mostrar la propuesta al final de la partida",
+  days:["L","M","X","J","V","S","D"],daysS:["lun","mar","mié","jue","vie","sáb","dom"],daysL:["lunes","martes","miércoles","jueves","viernes","sábado","domingo"],
+  prepT:"Prepara la carta",pdfT:"Importar la carta desde un PDF",pdfD:"Leo nombres, precios y descripciones y creo los productos. Las fotos las añades después.",fotoT:"Añadir fotos a todos los productos",fotoD:"Elige varias fotos o un ZIP: las asocio a los productos por el nombre del archivo y las recorto solo.",wipeT:"Vaciar la carta",wipeD:"Borra todos los productos con sus fotos e historias, para subir una carta nueva. No se puede deshacer.",
+  prodT:"Tus productos",add:"+ Añadir",noPhoto:"sin foto",st1:"1 historia",stN:"{n} historias",empty:"Aún no hay productos: añade uno o importa la carta desde un PDF.",back:"Productos",done:"Hecho",addPhoto:"Añadir una foto",chPhoto:"Cambiar foto",rmPhoto:"Quitar foto",photoWait:"Preparando la foto…",namePrice:"Nombre y precio",name:"Nombre",price:"Precio (€)",type:"Tipo",desc:"Descripción",descPH:"Ingredientes o una frase corta",alg:"Alérgenos",algNone:"Ninguno",del:"Eliminar producto",noType:"Sin tipo",max:"Máximo {n} productos por grupo"}
+};
+function medT(k,v){var s=(MED_TX[LANG]||MED_TX.it)[k];if(s===undefined)s=MED_TX.it[k];if(typeof s==="string"&&v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s;}
+function medAlgName(a){return (typeof ALLERG_TR!=="undefined"&&ALLERG_TR[a]&&LANG!=="it")?ALLERG_TR[a][LANG==="es"?1:0]:a;}
+
+// Proposta del momento: è attiva adesso? (h = solo in certi giorni e orari; d = giorni 1-7 da lunedì; f/t = "HH:MM")
+function offerActive(of,now){
+ if(!of||!of.on||!of.name)return false;
+ if(!of.h)return true;
+ now=now||new Date();
+ var d=/^[1-7]{1,7}$/.test(of.d||"")?of.d:"1234567";
+ var tm=function(s){var m=/^(\d\d):(\d\d)$/.exec(s||"");return m?(+m[1])*60+(+m[2]):null;};
+ var f=tm(of.f),t=tm(of.t);
+ var day=now.getDay()||7,yday=day===1?7:day-1,m=now.getHours()*60+now.getMinutes();
+ var dok=function(x){return d.indexOf(String(x))>=0;};
+ if(f===null||t===null||f===t)return dok(day);
+ if(f<t)return dok(day)&&m>=f&&m<t;
+ return (dok(day)&&m>=f)||(dok(yday)&&m<t); // fascia che passa la mezzanotte
+}
+function offerWhenText(of){
+ if(!of.h)return "";
+ var d=/^[1-7]{1,7}$/.test(of.d||"")?of.d:"1234567",L=medT("daysS");
+ // giorni di fila scritti come intervallo: «lun–ven», «lun–mer, sab»
+ var n=d.split("").map(Number).sort(),parts=[],i=0;
+ while(i<n.length){var j=i;while(j+1<n.length&&n[j+1]===n[j]+1)j++;parts.push(j-i>=2?L[n[i]-1]+"–"+L[n[j]-1]:n.slice(i,j+1).map(function(x){return L[x-1];}).join(", "));i=j+1;}
+ var days=d.length===7?medT("offAllDays"):parts.join(", ");
+ return days+(of.f&&of.t&&of.f!==of.t?" · "+of.f+"–"+of.t:"");
+}
+// Quante volte è stata chiesta negli ultimi 7 giorni (statistiche dei clienti del locale)
+function offerWeekCount(name,cb){
+ var v=(typeof filosVenue==="function")?filosVenue():"";
+ if(!v||typeof fbDB==="undefined"||!fbDB||!fbGet||!fbRef){cb(null);return;}
+ var since=Date.now()-7*864e5;
+ fbGet(fbRef(fbDB,"filos_stats/"+v+"/menu")).then(function(s){var o=s&&s.val?s.val():null,n=0;
+  if(o)for(var k in o){var x=o[k];if(x&&x.tab==="offerta"&&x.item===name&&x.ts>=since)n++;}cb(n);}).catch(function(){cb(null);});
+}
+
+function renderOfferAdmin(page){
+ var sec=div("med-sec med-top");page.appendChild(sec);
+ sec.appendChild(div("med-h",medT("offT")));
+ var of=offerLocal()||{on:false,tab:"drink",name:"",note:""};
+ var all=[];["drink","food"].forEach(function(t){(MENU[t]||[]).forEach(function(it){if(it&&String(it.name||"").trim())all.push({tab:t,name:String(it.name),it:it});});});
+ var card=div("med-card med-off");sec.appendChild(card);
+ if(!all.length){card.appendChild(div("med-d",medT("offNoProd")));return;}
+ var found=all.filter(function(x){return x.tab===of.tab&&x.name===of.name;})[0];
+ if(!found){found=all[0];of.tab=found.tab;of.name=found.name;if(of.on)offerSaveLocal(of);}
+ var editing=false;
+ function save(){offerSaveLocal(of);pubMenuChanged();}
+ function paint(){
+  card.innerHTML="";card.classList.toggle("on",!!of.on);
+  var top=div("med-off-top");card.appendChild(top);
+  top.appendChild(endPic(found.it,found.tab,"med-th"));
+  var tx=div("med-off-tx");top.appendChild(tx);
+  tx.appendChild(div("med-t",found.name+(found.it.price?" · € "+found.it.price:"")));
+  var line=[of.note||"",offerWhenText(of)].filter(Boolean).join(" · ");
+  if(line)tx.appendChild(div("med-d",line));
+  var tog=document.createElement("button");tog.type="button";tog.className="med-tog"+(of.on?" on":"");tog.setAttribute("role","switch");tog.setAttribute("aria-checked",of.on?"true":"false");tog.setAttribute("aria-label",medT("offToggle"));
+  tog.appendChild(div("med-tog-k"));tog.onclick=function(){of.on=!of.on;save();paint();};top.appendChild(tog);
+  var st=div("med-off-st");card.appendChild(st);
+  var info=div("med-d");st.appendChild(info);
+  if(!of.on)info.textContent=medT("offIsOff");
+  else if(!offerActive(of))info.textContent=medT("offNotNow");
+  else{info.textContent="";offerWeekCount(of.name,function(n){if(n===null||!info.isConnected)return;info.textContent=n===0?medT("offCount0"):n===1?medT("offCount1"):medT("offCountN",{n:n});});}
+  st.appendChild(btn("med-link",editing?medT("offDone"):medT("offChange"),function(){editing=!editing;paint();}));
+  if(!editing){var h=div("med-d med-off-hint",medT("offHint"));card.appendChild(h);return;}
+  var ed=div("med-off-ed");card.appendChild(ed);
+  ed.appendChild(div("med-lab",medT("offPick")));
+  var sel=document.createElement("select");sel.className="med-in";
+  all.forEach(function(x,i){var o=document.createElement("option");o.value=String(i);o.textContent=(x.tab==="drink"?T("menuDrink"):T("menuFood"))+" · "+x.name;if(x===found)o.selected=true;sel.appendChild(o);});
+  sel.onchange=function(){found=all[+sel.value];of.tab=found.tab;of.name=found.name;save();paint();};
+  ed.appendChild(sel);
+  ed.appendChild(div("med-lab",medT("offNote")));
+  var note=document.createElement("input");note.type="text";note.className="med-in";note.maxLength=80;note.placeholder=medT("offNotePH");note.value=of.note||"";
+  note.onblur=function(){if((of.note||"")!==note.value){of.note=note.value;save();paint();}};
+  ed.appendChild(note);
+  ed.appendChild(div("med-lab",medT("offWhen")));
+  var mode=div("med-chips");ed.appendChild(mode);
+  [[0,medT("offAlways")],[1,medT("offHours")]].forEach(function(m){var b=btn("med-chip"+((!!of.h)===!!m[0]?" on":""),m[1],function(){of.h=m[0]?1:0;if(of.h){if(!of.d)of.d="1234567";if(!of.f)of.f="18:00";if(!of.t)of.t="20:00";}save();paint();});b.setAttribute("aria-pressed",(!!of.h)===!!m[0]?"true":"false");mode.appendChild(b);});
+  if(of.h){
+   var dw=div("med-days");ed.appendChild(dw);
+   var D=medT("days"),DL=medT("daysL");
+   D.forEach(function(lb,i){var n=String(i+1),on=(of.d||"").indexOf(n)>=0;
+    var b=btn("med-day"+(on?" on":""),lb,function(){var cur=(of.d||"").split("").filter(function(x){return /[1-7]/.test(x);});
+     var p=cur.indexOf(n);if(p>=0){if(cur.length===1)return;cur.splice(p,1);}else cur.push(n);of.d=cur.sort().join("");save();paint();});
+    b.setAttribute("aria-label",DL[i]);b.setAttribute("aria-pressed",on?"true":"false");dw.appendChild(b);});
+   var hr=div("med-hours");ed.appendChild(hr);
+   function tin(v,on){var i=document.createElement("input");i.type="time";i.className="med-in med-time";i.value=v||"";i.onchange=function(){if(/^\d\d:\d\d$/.test(i.value)){on(i.value);save();paint();}};return i;}
+   hr.appendChild(div("med-d",medT("offFrom")));hr.appendChild(tin(of.f,function(v){of.f=v;}));
+   hr.appendChild(div("med-d",medT("offTo")));hr.appendChild(tin(of.t,function(v){of.t=v;}));
+  }
  }
- var mtabs=div("me-tabs");me.appendChild(mtabs);
- var tD=div("me-tab "+(S.menuEdTab==="drink"?"on":""));tD.textContent=T("menuDrink");
- var tF=div("me-tab "+(S.menuEdTab==="food"?"on":""));tF.textContent=T("menuFood");
- mtabs.appendChild(tD);mtabs.appendChild(tF);
- var mContent=div("");me.appendChild(mContent);
+ paint();
+ var sy=div("med-d med-sync");sy.id="menu-sync";sy.textContent=nfcCleanVenue(getPubCode())?T("menuSyncNote"):T("pubNeedCode");sec.appendChild(sy);
+}
 
+function renderMenuEditor(panel){
+ var me=div("med");panel.appendChild(me);
  var ALLERGENI=["Glutine","Latte","Uova","Arachidi","Frutta a guscio","Soia","Pesce","Molluschi","Sedano","Senape","Sesamo","Lupini","Anidride solforosa"];
+ if(S.menuEdTab!=="food")S.menuEdTab="drink";
+ // entrare o uscire dalla pagina di un prodotto ridisegna tutta la scheda (la proposta in alto si aggiorna)
+ function open(e){S.menuEdItem=e;render();window.scrollTo(0,0);}
+ function redraw(){me.innerHTML="";var e=S.menuEdItem;
+  if(e&&MENU[e.tab]&&MENU[e.tab][e.idx])productPage(e.tab,e.idx);else{S.menuEdItem=null;listPage();}}
 
- function makeProductCard(tab,idx){
+ // ── Pagina principale: prepara il menu + elenco dei prodotti ──
+ function listPage(){
+  if(typeof menuPdfButton==="function"){
+   var sec=div("med-sec");me.appendChild(sec);
+   sec.appendChild(div("med-h",medT("prepT")));
+   var card=div("med-card med-tools");sec.appendChild(card);
+   function tool(cls,icon,t,d,el){var r=el||document.createElement("button");if(!el)r.type="button";r.className="med-tool "+cls;
+    var ic=div("med-ic");ic.innerHTML=icon;r.appendChild(ic);var tx=div("med-tool-tx");tx.appendChild(div("med-t",t));tx.appendChild(div("med-d",d));r.appendChild(tx);r.appendChild(div("med-go"));card.appendChild(r);return r;}
+   function asLabel(btnEl){var lb=document.createElement("label");lb.tabIndex=0;lb.setAttribute("role","button");var fi=btnEl.querySelector("input");lb.appendChild(fi);
+    lb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click();}});return lb;}
+   var IC_PDF='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+   var IC_PH='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>';
+   var IC_TR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+   tool("pdf",IC_PDF,medT("pdfT"),medT("pdfD"),asLabel(menuPdfButton(function(){S.menuEdItem=null;render();})));
+   if(typeof menuFotoButton==="function")tool("foto",IC_PH,medT("fotoT"),medT("fotoD"),asLabel(menuFotoButton(function(){redraw();})));
+   if(typeof menuWipe==="function"){var w=tool("wipe",IC_TR,medT("wipeT"),medT("wipeD"));w.onclick=function(){menuWipe(function(){render();});};}
+  }
+  var ps=div("med-sec");me.appendChild(ps);
+  ps.appendChild(div("med-h",medT("prodT")));
+  var bar=div("med-bar");ps.appendChild(bar);
+  ["drink","food"].forEach(function(t){var n=(MENU[t]||[]).length;
+   var b=btn("med-tab"+(S.menuEdTab===t?" on":""),(t==="drink"?T("menuDrink"):T("menuFood"))+" · "+n,function(){S.menuEdTab=t;redraw();});
+   b.setAttribute("aria-pressed",S.menuEdTab===t?"true":"false");bar.appendChild(b);});
+  bar.appendChild(btn("med-add",medT("add"),function(){var t=S.menuEdTab;
+   if((MENU[t]||[]).length>=MENU_MAX){alert(medT("max",{n:MENU_MAX}));return;}
+   MENU[t].push({name:T("ui_nuovo_prodotto"),desc:"",price:"",photo:null,allergeni:[]});saveMenu();
+   open({tab:t,idx:MENU[t].length-1});}));
+  var tab=S.menuEdTab,items=MENU[tab]||[];
+  if(!items.length){ps.appendChild(div("med-card med-d med-empty",medT("empty")));return;}
+  items.forEach(function(it,i){
+   var r=document.createElement("button");r.type="button";r.className="med-prod";
+   r.appendChild(it.photo?endPic(it,tab,"med-th"):(function(){var e=div("med-th med-th-none");e.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';return e;})());
+   var tx=div("med-prod-tx");r.appendChild(tx);
+   tx.appendChild(div("med-t",it.name||"—"));
+   var subN=(it.sub&&typeof menuSubName==="function"&&menuSubName(tab,it.sub))||"";
+   var d=div("med-d");d.textContent=[subN,it.price?"€ "+it.price:""].filter(Boolean).join(" · ");
+   if(!it.photo){if(d.textContent)d.appendChild(document.createTextNode(" · "));var np=document.createElement("span");np.className="med-warn";np.textContent=medT("noPhoto");d.appendChild(np);}
+   tx.appendChild(d);
+   var ns=(typeof mvSt==="function")?mvSt(it).length:0;
+   if(ns)tx.appendChild(div("med-tag",ns===1?medT("st1"):medT("stN",{n:ns})));
+   r.appendChild(div("med-go"));
+   r.onclick=function(){open({tab:tab,idx:i});};
+   ps.appendChild(r);
+  });
+ }
+
+ // ── Pagina di un prodotto: blocchi ben separati ──
+ function productPage(tab,idx){
   var it=MENU[tab][idx];
-  var card=document.createElement("div");
-  card.style.cssText="background:#fff;border-radius:16px;margin-bottom:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.07);";
+  var head=div("med-phead");me.appendChild(head);
+  function back(){saveFields();open(null);}
+  var bk=btn("med-back","‹ "+medT("back"),back);head.appendChild(bk);
+  head.appendChild(btn("med-done",medT("done"),back));
+  me.appendChild(div("med-ptitle",it.name||""));
 
-  // FOTO
-  var photoZone=document.createElement("div");
-  photoZone.style.cssText="position:relative;width:100%;background:#f0f0f0;min-height:140px;display:flex;align-items:center;justify-content:center;";
-
-  function refreshPhoto(){
-   photoZone.innerHTML="";
-   var cur=MENU[tab][idx];
-   if(cur&&cur.photo){
-    var imgEl=document.createElement("img");
-    imgEl.src=cur.photo;
-    imgEl.style.cssText="width:100%;height:180px;object-fit:cover;display:block;";
-    photoZone.appendChild(imgEl);
-    var rmBtn=document.createElement("button");
-    rmBtn.innerHTML=T("ui_rimuovi_foto");
-    rmBtn.style.cssText="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;";
-    rmBtn.onclick=function(){var c=MENU[tab][idx];if(c.ph&&typeof menuPhotoDelete==="function")menuPhotoDelete(c.ph);c.photo=null;delete c.ph;saveMenu();refreshPhoto();};
-    photoZone.appendChild(rmBtn);
+  // Foto
+  var pb=div("med-card med-photo");me.appendChild(pb);
+  function photo(){
+   pb.innerHTML="";var cur=MENU[tab][idx];
+   var fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.className="med-file";
+   fi.onchange=function(){var file=fi.files&&fi.files[0];fi.value="";if(!file)return;
+    pb.classList.add("busy");msg.textContent=medT("photoWait");
+    menuPhotoMake(file).then(function(ph){var c=MENU[tab][idx];return menuPhotoUpload(ph.big,c.ph).then(function(id){c.photo=ph.thumb;if(id)c.ph=id;else delete c.ph;if(ph.edge)c.phe=1;else delete c.phe;saveMenu();photo();});})
+    .catch(function(){pb.classList.remove("busy");msg.textContent="";});};
+   var msg=div("med-d");
+   if(cur.photo){
+    var pv=div("med-photo-pv");pv.style.setProperty("--ma",MC_COL[idx%MC_COL.length][1]);
+    var im=document.createElement("img");im.src=cur.photo;im.alt="";pv.appendChild(im);pb.appendChild(pv);
+    var acts=div("med-photo-acts");pb.appendChild(acts);
+    var ch=document.createElement("label");ch.className="med-link";ch.tabIndex=0;ch.setAttribute("role","button");ch.textContent=medT("chPhoto");ch.appendChild(fi);acts.appendChild(ch);
+    acts.appendChild(btn("med-link",medT("rmPhoto"),function(){var c=MENU[tab][idx];if(c.ph&&typeof menuPhotoDelete==="function")menuPhotoDelete(c.ph);c.photo=null;delete c.ph;delete c.phe;saveMenu();photo();}));
+    acts.appendChild(msg);
    } else {
-    var addLbl=document.createElement("label");
-    addLbl.style.cssText="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:140px;cursor:pointer;gap:8px;";
-    var ic=document.createElement("div");ic.style.fontSize="36px";ic.textContent="";
-    var lt=document.createElement("div");lt.style.cssText="font-size:13px;font-weight:700;letter-spacing:1px;color:#aaa;text-transform:uppercase;";lt.textContent=T("ui_tocca_per_aggiungere_foto");
-    var fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.style.display="none";
-    fi.onchange=function(){
-     var file=this.files[0];if(!file)return;
-     // Ritaglio automatico sul prodotto e foto grande a parte (come il caricamento di tante foto)
-     if(typeof menuPhotoMake==="function"){
-      lt.textContent="…";
-      menuPhotoMake(file).then(function(ph){var c=MENU[tab][idx];return menuPhotoUpload(ph.big,c.ph).then(function(id){c.photo=ph.thumb;if(id)c.ph=id;else delete c.ph;if(ph.edge)c.phe=1;else delete c.phe;saveMenu();refreshPhoto();});})
-      .catch(function(){lt.textContent=T("ui_tocca_per_aggiungere_foto");});
-      return;
-     }
-     var reader=new FileReader();
-     reader.onload=function(e){
-      var img=new Image();
-      img.onload=function(){
-       var mW=640,mH=480,w=img.width,h=img.height; // leggera: il menu si scarica anche sui telefoni dei clienti
-       if(w>mW){h=Math.round(h*mW/w);w=mW;}
-       if(h>mH){w=Math.round(w*mH/h);h=mH;}
-       var c=document.createElement("canvas");c.width=w;c.height=h;
-       c.getContext("2d").drawImage(img,0,0,w,h);
-       MENU[tab][idx].photo=c.toDataURL("image/jpeg",0.72);
-       saveMenu();refreshPhoto();
-      };
-      img.src=e.target.result;
-     };
-     reader.readAsDataURL(file);
-    };
-    addLbl.appendChild(ic);addLbl.appendChild(lt);addLbl.appendChild(fi);
-    photoZone.appendChild(addLbl);
+    var add=document.createElement("label");add.className="med-photo-add";add.tabIndex=0;add.setAttribute("role","button");
+    add.innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    add.appendChild(div("med-t",medT("addPhoto")));add.appendChild(msg);add.appendChild(fi);pb.appendChild(add);
    }
   }
-  refreshPhoto();
-  card.appendChild(photoZone);
+  photo();
 
-  // CAMPI
-  var body=document.createElement("div");
-  body.style.cssText="padding:14px 16px;display:flex;flex-direction:column;gap:10px;";
+  // Nome e prezzo
+  var nb=div("med-card");me.appendChild(nb);
+  nb.appendChild(div("med-lab",medT("namePrice")));
+  var row=div("med-np");nb.appendChild(row);
+  var inName=document.createElement("input");inName.type="text";inName.className="med-in";inName.value=it.name||"";inName.placeholder=T("ui_nome_prodotto");inName.setAttribute("aria-label",medT("name"));
+  var inPrice=document.createElement("input");inPrice.type="text";inPrice.inputMode="decimal";inPrice.className="med-in med-price";inPrice.value=it.price||"";inPrice.placeholder="0.00";inPrice.setAttribute("aria-label",medT("price"));
+  row.appendChild(inName);var pw=div("med-pw");pw.appendChild(div("med-eur","€"));pw.appendChild(inPrice);row.appendChild(pw);
 
-  function mkLabel(t){var l=document.createElement("div");l.style.cssText="font-size:11px;font-weight:700;letter-spacing:1px;color:#aaa;text-transform:uppercase;margin-bottom:2px;";l.textContent=t;return l;}
-  function mkInput(val,ph,w){var i=document.createElement("input");i.type="text";i.value=val||"";i.placeholder=ph;i.style.cssText="width:"+(w||"100%")+";border:none;border-bottom:1.5px solid #e0e0e0;padding:4px 0;font-size:15px;font-family:'DM Sans',sans-serif;background:transparent;outline:none;box-sizing:border-box;";return i;}
+  // Tipo
+  var tb=div("med-card");me.appendChild(tb);
+  tb.appendChild(div("med-lab",medT("type")));
+  var chips=div("med-chips");tb.appendChild(chips);
+  function subs(){chips.innerHTML="";(MENU_SUBS[tab]||[]).forEach(function(sx){var on=MENU[tab][idx].sub===sx[0];
+   var b=btn("med-chip"+(on?" on":""),sx[1][LANG]||sx[1].it,function(){var c=MENU[tab][idx];if(c.sub===sx[0])delete c.sub;else c.sub=sx[0];saveMenu();subs();});
+   b.setAttribute("aria-pressed",on?"true":"false");chips.appendChild(b);});}
+  subs();
 
-  var inName=mkInput(it.name,T("ui_nome_prodotto"),"100%");
-  var inDesc=document.createElement("textarea");inDesc.value=it.desc||"";inDesc.placeholder=T("ui_descrizione");inDesc.rows=2;
-  inDesc.style.cssText="width:100%;border:none;border-bottom:1.5px solid #e0e0e0;padding:4px 0;font-size:14px;font-family:'DM Sans',sans-serif;background:transparent;outline:none;resize:none;box-sizing:border-box;";
-  var inPrice=mkInput(it.price,"0.00","100px");
+  // Descrizione
+  var db=div("med-card");me.appendChild(db);
+  db.appendChild(div("med-lab",medT("desc")));
+  var inDesc=document.createElement("textarea");inDesc.className="med-in med-ta";inDesc.rows=2;inDesc.value=it.desc||"";inDesc.placeholder=medT("descPH");inDesc.setAttribute("aria-label",medT("desc"));db.appendChild(inDesc);
 
-  // Allergeni
-  var algGrid=document.createElement("div");algGrid.style.cssText="display:flex;flex-wrap:wrap;gap:6px;";
-  var itAllergeni=it.allergeni||[];
-  ALLERGENI.forEach(function(a){
-   var chip=document.createElement("div");
-   var on=itAllergeni.indexOf(a)>=0;
-   chip.textContent=(typeof ALLERG_TR!=="undefined"&&ALLERG_TR[a]&&LANG!=="it")?ALLERG_TR[a][LANG==="es"?1:0]:a;
-   chip.style.cssText="padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;"+(on?"background:#FFBE00;color:#2F2B0E;":"background:#f0f0f0;color:#888;");
-   chip.onclick=function(){
-    var cur=MENU[tab][idx].allergeni||[];
-    var pos=cur.indexOf(a);
-    if(pos>=0){cur.splice(pos,1);}else{cur.push(a);}
-    MENU[tab][idx].allergeni=cur;
-    saveMenu();
-    var isOn=cur.indexOf(a)>=0;
-    chip.style.background=isOn?"#FFBE00":"#EBEFF3";
-    chip.style.color=isOn?"#2F2B0E":"#5B626B";
-   };
-   algGrid.appendChild(chip);
-  });
-
-  // Tipo (facoltativo): si tocca per sceglierlo, si ritocca per toglierlo
-  var subGrid=document.createElement("div");subGrid.style.cssText="display:flex;flex-wrap:wrap;gap:6px;";
-  function paintSubs(){[].forEach.call(subGrid.children,function(ch){var on=MENU[tab][idx].sub===ch._id;ch.style.background=on?"#172038":"#EBEFF3";ch.style.color=on?"#fff":"#5B626B";ch.setAttribute("aria-pressed",on?"true":"false");});}
-  (MENU_SUBS[tab]||[]).forEach(function(sx){
-   var ch=document.createElement("button");ch.type="button";ch._id=sx[0];ch.textContent=sx[1][LANG]||sx[1].it;
-   ch.style.cssText="padding:5px 12px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;border:none;font-family:inherit;";
-   ch.onclick=function(){var cur=MENU[tab][idx];if(cur.sub===sx[0])delete cur.sub;else cur.sub=sx[0];saveMenu();paintSubs();};
-   subGrid.appendChild(ch);
-  });
-  paintSubs();
-
-  function saveFields(){
-   MENU[tab][idx].name=inName.value.toUpperCase();
-   MENU[tab][idx].desc=inDesc.value;
-   MENU[tab][idx].price=inPrice.value;
-   saveMenu();
+  // Allergeni: chiusi in una riga, si aprono toccando
+  var ab=div("med-card med-alg");me.appendChild(ab);var algOpen=false;
+  function alg(){
+   ab.innerHTML="";var cur=MENU[tab][idx].allergeni||[];
+   var hd=document.createElement("button");hd.type="button";hd.className="med-alg-h";hd.setAttribute("aria-expanded",algOpen?"true":"false");
+   var tx=div("med-prod-tx");tx.appendChild(div("med-lab",medT("alg")));tx.appendChild(div("med-t med-alg-v",cur.length?cur.map(medAlgName).join(", "):medT("algNone")));
+   hd.appendChild(tx);hd.appendChild(div("med-go"+(algOpen?" up":"")));hd.onclick=function(){algOpen=!algOpen;alg();};ab.appendChild(hd);
+   if(!algOpen)return;
+   var g=div("med-chips");ab.appendChild(g);
+   ALLERGENI.forEach(function(a){var on=cur.indexOf(a)>=0;
+    var b=btn("med-chip"+(on?" on":""),medAlgName(a),function(){var c=MENU[tab][idx].allergeni||[];var p=c.indexOf(a);if(p>=0)c.splice(p,1);else c.push(a);MENU[tab][idx].allergeni=c;saveMenu();alg();});
+    b.setAttribute("aria-pressed",on?"true":"false");g.appendChild(b);});
   }
-  inName.onblur=saveFields;inDesc.onblur=saveFields;inPrice.onblur=saveFields;
+  alg();
 
-  var delBtn=document.createElement("button");
-  delBtn.textContent=T("ui_elimina_prodotto");
-  delBtn.style.cssText="margin-top:4px;border:none;background:none;color:#ccc;font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;cursor:pointer;text-align:left;padding:0;";
-  delBtn.onclick=function(){if(confirm(T("ui_eliminare_questo_prodotto"))){var dc=MENU[tab][idx]||{};if(dc.ph&&typeof menuPhotoDelete==="function")menuPhotoDelete(dc.ph);if(typeof mvStDeleteAll==="function")mvStDeleteAll(dc);MENU[tab].splice(idx,1);saveMenu();buildEditor(tab);}};
+  // Storie
+  if(typeof mvEditorField==="function"){var sb=div("med-card med-stories");me.appendChild(sb);sb.appendChild(mvEditorField(MENU[tab][idx],saveMenu));}
 
-  body.appendChild(mkLabel(T("ui_titolo")));body.appendChild(inName);
-  body.appendChild(mkLabel(({it:"Tipo",en:"Type",es:"Tipo"})[LANG]||"Tipo"));body.appendChild(subGrid);
-  body.appendChild(mkLabel(T("ui_descrizione")));body.appendChild(inDesc);
-  body.appendChild(mkLabel(T("ui_prezzo")));body.appendChild(inPrice);
-  body.appendChild(mkLabel(T("ui_allergeni")));body.appendChild(algGrid);
-  // Video del prodotto di punta (storie in alto nel Menu)
-  if(typeof mvEditorField==="function"){body.appendChild(mkLabel(mvT("label")));body.appendChild(mvEditorField(MENU[tab][idx],saveMenu));}
-  body.appendChild(delBtn);
-  card.appendChild(body);
-  return card;
+  // Elimina
+  me.appendChild(btn("med-del",medT("del"),function(){
+   if(!confirm(T("ui_eliminare_questo_prodotto")))return;
+   var dc=MENU[tab][idx]||{};if(dc.ph&&typeof menuPhotoDelete==="function")menuPhotoDelete(dc.ph);if(typeof mvStDeleteAll==="function")mvStDeleteAll(dc);
+   MENU[tab].splice(idx,1);saveMenu();open(null);}));
+
+  function saveFields(){var c=MENU[tab]&&MENU[tab][idx];if(!c)return;
+   var nn=inName.value.trim().toUpperCase();if(nn)c.name=nn;c.desc=inDesc.value;c.price=inPrice.value.trim();saveMenu();}
+  inName.onblur=function(){saveFields();var t=me.querySelector(".med-ptitle");if(t)t.textContent=MENU[tab][idx].name;};
+  inDesc.onblur=saveFields;inPrice.onblur=saveFields;
  }
-
- function buildEditor(tab){
-  mContent.innerHTML="";
-  var items=MENU[tab]||[];
-  var list=document.createElement("div");list.style.marginTop="16px";
-  mContent.appendChild(list);
-  for(var i=0;i<items.length;i++){list.appendChild(makeProductCard(tab,i));}
-  var addBtn=document.createElement("button");
-  addBtn.textContent=T("ui_aggiungi_prodotto");
-  addBtn.style.cssText="width:100%;padding:14px;margin-top:4px;border:2px dashed #ddd;border-radius:14px;background:none;font-size:14px;font-weight:700;letter-spacing:1px;color:#aaa;cursor:pointer;";
-  addBtn.onclick=function(){if(MENU[tab].length>=MENU_MAX){alert(({it:"Massimo "+MENU_MAX+" prodotti per categoria",en:"Maximum "+MENU_MAX+" items per category",es:"Máximo "+MENU_MAX+" productos por categoría"})[LANG]||"Max");return;}MENU[tab].push({name:T("ui_nuovo_prodotto"),desc:"",price:"0.00",photo:null,allergeni:[]});saveMenu();buildEditor(tab);};
-  list.appendChild(addBtn);
-  var resetBtn=document.createElement("button");
-  resetBtn.textContent=T("ui_ripristina_menu_default");
-  resetBtn.style.cssText="margin-top:12px;width:100%;padding:10px;border:1px solid #eee;border-radius:10px;background:none;font-size:12px;color:#bbb;cursor:pointer;";
-  resetBtn.onclick=function(){if(confirm(T("ui_ripristinare_il_menu")+tab+T("ui_predefinito"))){MENU[tab]=MENU_DEFAULT[tab].map(function(x){return Object.assign({},x,{photo:null,allergeni:[]});});saveMenu();buildEditor(tab);}};
-  list.appendChild(resetBtn);
- }
-
- tD.onclick=function(){S.menuEdTab="drink";tD.className="me-tab on";tF.className="me-tab";buildEditor("drink");};
- tF.onclick=function(){S.menuEdTab="food";tF.className="me-tab on";tD.className="me-tab";buildEditor("food");};
- buildEditor(S.menuEdTab);panel.appendChild(me);
+ redraw();
 }
 
 // ── Editor di logo e link del locale (creazione del profilo e scheda Profilo) ──
@@ -6854,38 +6938,9 @@ function renderAnalytics(){
  // TAB MENU
  // ═══════════════════════════════════════════════
  } else if(S.settingsTab==="menu"){
-  // ── PROPOSTA DEL MOMENTO ──
-  (function(){
-   var of=offerLocal()||{on:false,tab:"drink",name:"",note:""};
-   var box=div("offer-adm");
-   box.appendChild(div("offer-adm-sub",T("offerAdmSub")));
-   var all=[];["drink","food"].forEach(function(t){(MENU[t]||[]).forEach(function(it){if(it&&String(it.name||"").trim())all.push({tab:t,name:String(it.name)});});});
-   if(!all.length){box.appendChild(div("offer-adm-none",T("offerAdmNone")));}
-   else{
-    var rowOn=div("offer-adm-row");rowOn.appendChild(div("offer-adm-l",T("offerAdmOn")));
-    var tog=document.createElement("button");tog.className="as-toggle";var knob=div("as-toggle-knob");tog.appendChild(knob);
-    function paintTog(){tog.style.background=of.on?"#34c759":"#e5e5ea";knob.style.left=of.on?"23px":"3px";}
-    tog.onclick=function(){of.on=!of.on;if(of.on&&!of.name){of.tab=all[0].tab;of.name=all[0].name;sel.value="0";}paintTog();save();};
-    rowOn.appendChild(tog);box.appendChild(rowOn);
-    box.appendChild(div("offer-adm-l",T("offerAdmPick")));
-    var sel=document.createElement("select");sel.className="offer-adm-sel";
-    all.forEach(function(x,i){var o=document.createElement("option");o.value=String(i);o.textContent=(x.tab==="drink"?T("menuDrink"):T("menuFood"))+" · "+x.name;sel.appendChild(o);});
-    var cur=-1;all.forEach(function(x,i){if(x.tab===of.tab&&x.name===of.name)cur=i;});
-    sel.value=String(cur>=0?cur:0);
-    sel.onchange=function(){var x=all[+sel.value];of.tab=x.tab;of.name=x.name;save();};
-    box.appendChild(sel);
-    box.appendChild(div("offer-adm-l",T("offerAdmNote")));
-    var note=document.createElement("input");note.type="text";note.className="offer-adm-note";note.maxLength=80;note.placeholder=T("offerAdmNotePH");note.value=of.note||"";
-    note.oninput=function(){of.note=note.value;};note.onblur=function(){save();};
-    box.appendChild(note);
-    if(cur<0&&of.on){var x0=all[0];of.tab=x0.tab;of.name=x0.name;offerSaveLocal(of);}
-    paintTog();
-   }
-   function save(){offerSaveLocal(of);pubMenuChanged();}
-   var st=div("");st.id="menu-sync";st.className="offer-adm-sync";st.textContent=nfcCleanVenue(getPubCode())?T("menuSyncNote"):T("pubNeedCode");box.appendChild(st);
-   section(T("offerAdmTitle"),[box]);
-  })();
-  var mWrap=div("as-section");page.appendChild(mWrap);
+  // ── PROPOSTA DEL MOMENTO (in alto, tranne dentro la pagina di un prodotto) ──
+  var _ei=S.menuEdItem;if(!(_ei&&MENU[_ei.tab]&&MENU[_ei.tab][_ei.idx]))renderOfferAdmin(page);
+  var mWrap=div("med-wrap");page.appendChild(mWrap);
   renderMenuEditor(mWrap);
 
  // ═══════════════════════════════════════════════
