@@ -87,6 +87,21 @@ function mvImgMake(file){
  });
 }
 
+// Colore dei bordi di un'immagine per riempire lo spazio intorno quando non è 9:16.
+// side=true: l'immagine lascia spazio a destra e sinistra (colori dei bordi laterali); altrimenti sopra e sotto.
+function mvEdgeBg(im,side){
+ try{
+  var W=60,H=Math.max(1,Math.round(60*im.naturalHeight/im.naturalWidth));
+  var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,W,H);
+  var d=x.getImageData(0,0,W,H).data;
+  function avg(x0,y0,x1,y1){var r=0,g=0,b=0,n=0;for(var y=y0;y<y1;y++)for(var xx=x0;xx<x1;xx++){var i=(y*W+xx)*4;if(d[i+3]<200)continue;r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
+   return n?"rgb("+Math.round(r/n)+","+Math.round(g/n)+","+Math.round(b/n)+")":null;}
+  var a,b2;
+  if(side){a=avg(0,0,2,H);b2=avg(W-2,0,W,H);return a&&b2?"linear-gradient(90deg,"+a+" 50%,"+b2+" 50%)":null;}
+  a=avg(0,0,W,2);b2=avg(0,H-2,W,H);return a&&b2?"linear-gradient(180deg,"+a+" 50%,"+b2+" 50%)":null;
+ }catch(e){return null;}
+}
+
 // Editor nell'area privata: lista delle storie + pulsanti per aggiungerne
 function mvEditorField(it,onSave){
  var w=div("mv-ed");
@@ -251,14 +266,17 @@ function mvOpen(list,k0,venue,opt){
   var first=(k===0&&s===0),last=(k===list.length-1&&s===e.st.length-1);
   pv.style.visibility=first?"hidden":"";nx.style.visibility=last?"hidden":"";
   stopMedia();imgOn=false;yt=null;tDur=MV_IMGS;
-  stage.innerHTML="";stage.style.setProperty("--ma",e.col[1]);ov.classList.remove("ig");ov.classList.remove("im");info.style.top="";
+  stage.innerHTML="";stage.style.background="";stage.style.setProperty("--ma",e.col[1]);ov.classList.remove("ig");ov.classList.remove("im");info.style.top="";
   var x=e.st[s],p=x.k==="l"?mvParse(x.u):null;
   if(x.k==="i"){
    // Immagine del gestore: riempie lo schermo se è verticale, altrimenti si vede intera sul colore del prodotto
    var im=document.createElement("img");im.className="mv-img";im.alt=e.it.name;ov.classList.add("im");
    stage.appendChild(im);
    var started=false;function startT(){if(started)return;started=true;imgOn=true;imgT0=performance.now();}
-   im.onload=function(){var r=im.naturalWidth/im.naturalHeight;im.classList.toggle("fit",!(r>.5&&r<.66));startT();};
+   // verticale (quasi 9:16): riempie tutto lo schermo. Altre misure: intera, e lo spazio intorno prende il colore dei bordi
+   // della locandina stessa (sopra il colore del bordo alto, sotto quello del bordo basso), così sembra un'unica immagine
+   im.onload=function(){var r=im.naturalWidth/im.naturalHeight,fit=!(r>.5&&r<.66);im.classList.toggle("fit",fit);
+    if(fit){var bg=mvEdgeBg(im,r<stage.clientWidth/stage.clientHeight);if(bg)stage.style.background=bg;}startT();};
    setTimeout(startT,4000);
    menuPhotoBig(venue,x.ph).then(function(d){if(d&&stage.contains(im))im.src=d;else startT();});
   } else if(x.k==="v"){
@@ -307,6 +325,8 @@ function mvOpen(list,k0,venue,opt){
    tDur=MV_IMGS;imgOn=true;imgT0=performance.now();
   }
   info.innerHTML="";
+  // sulle immagini (locandine già disegnate dal gestore) niente nome e prezzo sopra
+  info.style.display=x.k==="i"?"none":"";
   info.appendChild(div("mv-i-sub",(e.it.sub&&typeof menuSubName==="function"&&menuSubName(e.tab,e.it.sub))||(e.tab==="food"?T("menuFood"):T("menuDrink"))));
   info.appendChild(div("mv-i-nm",e.it.name));
   if(e.it.price)info.appendChild(div("mv-i-pr","€ "+e.it.price));
