@@ -266,7 +266,7 @@ function mvOpen(list,k0,venue,opt){
   var first=(k===0&&s===0),last=(k===list.length-1&&s===e.st.length-1);
   pv.style.visibility=first?"hidden":"";nx.style.visibility=last?"hidden":"";
   stopMedia();imgOn=false;yt=null;tDur=MV_IMGS;
-  stage.innerHTML="";stage.style.background="";stage.style.setProperty("--ma",e.col[1]);ov.classList.remove("ig");ov.classList.remove("im");info.style.top="";
+  stage.innerHTML="";stage.style.background="";ov.style.background="";stage.style.setProperty("--ma",e.col[1]);ov.classList.remove("ig");ov.classList.remove("im");info.style.top="";
   var x=e.st[s],p=x.k==="l"?mvParse(x.u):null;
   if(x.k==="i"){
    // Immagine del gestore: riempie lo schermo se è verticale, altrimenti si vede intera sul colore del prodotto
@@ -276,7 +276,8 @@ function mvOpen(list,k0,venue,opt){
    // verticale (quasi 9:16): riempie tutto lo schermo. Altre misure: intera, e lo spazio intorno prende il colore dei bordi
    // della locandina stessa (sopra il colore del bordo alto, sotto quello del bordo basso), così sembra un'unica immagine
    im.onload=function(){var r=im.naturalWidth/im.naturalHeight,fit=!(r>.5&&r<.66);im.classList.toggle("fit",fit);
-    if(fit){var bg=mvEdgeBg(im,r<stage.clientWidth/stage.clientHeight);if(bg)stage.style.background=bg;}startT();};
+    if(fit){var bg=mvEdgeBg(im,r<stage.clientWidth/stage.clientHeight);if(bg){stage.style.background=bg;ov.style.background=bg;}}
+    else{var b2=mvEdgeBg(im,true);if(b2)ov.style.background=b2;}startT();};
    setTimeout(startT,4000);
    menuPhotoBig(venue,x.ph).then(function(d){if(d&&stage.contains(im))im.src=d;else startT();});
   } else if(x.k==="v"){

@@ -941,3 +941,5 @@ body{overflow-x:hidden;}
 .mz-bar{background:#FBF6EA;padding-bottom:10px;box-shadow:0 1px 0 rgba(23,32,56,.06);}
 .mz-sub-b{color:#3A4157;}
 .mz-p{padding-top:calc(max(10px,env(safe-area-inset-top)) + 122px);}
+/* Storie: sul telefono il riquadro prende tutta la larghezza, niente bordi neri ai lati (16/12/2026) */
+@media (max-width:700px){.mv-stage{width:100vw;}}
