@@ -937,3 +937,7 @@ body{overflow-x:hidden;}
 .mz-al{font-size:12.5px;margin-top:6px;}
 .mz-stb{margin-top:12px;}
 .mz-pos{right:auto;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 10px);}
+/* Menu dalla home: barra in alto piena, senza sfumatura (16/12/2026: la sfumatura rendeva difficile leggere i tipi) */
+.mz-bar{background:#FBF6EA;padding-bottom:10px;box-shadow:0 1px 0 rgba(23,32,56,.06);}
+.mz-sub-b{color:#3A4157;}
+.mz-p{padding-top:calc(max(10px,env(safe-area-inset-top)) + 122px);}
