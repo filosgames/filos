@@ -704,12 +704,17 @@ function menuCount(m){if(!m)return 0;return ["drink","food"].reduce(function(a,t
 function menuHomeTile(){
  var m=menuHomeData();var n=menuCount(m);if(!n)return null;
  var L=({it:["Dal locale","Menu",n===1?"1 proposta":n+" proposte tra drink e food"],en:["From the venue","Menu",n===1?"1 item":n+" drinks & food"],es:["Del local","Menú",n===1?"1 propuesta":n+" propuestas entre bebida y comida"]})[LANG]||["Dal locale","Menu",n+" proposte"];
- var b=document.createElement("button");b.type="button";b.className="season-cb ev-cb menu-cb";
- var st=div("season-txt");
+ // dal 17/12/2026 il riquadro è l'illustrazione «MENU» (mani con drink e cibo) sul suo arancione, intera e centrata;
+ // le scritte restano per i lettori di schermo ma non si vedono
+ var b=document.createElement("button");b.type="button";b.className="season-cb ev-cb menu-cb art";
+ b.setAttribute("aria-label",L[1]+", "+L[2]);
+ var im=document.createElement("img");im.className="menu-art";im.src="menu-tile.webp";im.alt="";im.setAttribute("aria-hidden","true");im.decoding="async";
+ b.appendChild(im);
+ var st=div("season-txt sr-only");
  st.appendChild(el("span","season-tag",L[0]));
  st.appendChild(el("span","season-name",L[1]));
  st.appendChild(el("span","season-sub",L[2]));
- b.appendChild(st);b.appendChild(div("season-go"));b.appendChild(homeIco("menu"));
+ b.appendChild(st);b.appendChild(div("season-go"));
  b.onclick=function(){S.screen="menuv";render();window.scrollTo(0,0);};
  return b;
 }
