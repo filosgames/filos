@@ -951,3 +951,7 @@ body{overflow-x:hidden;}
 /* Home: «Da non perdere» su un fondo neutro al posto del blu scuro (17/12/2026) */
 .hv-b .home-sec{background:#ECE5D6;}
 .hv-b .home-sec .home-sec-t{color:#172038;}
+/* Fine gioco: «Lascia una recensione su Google» (17/12/2026) */
+.end2-rv{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 4px;max-width:360px;min-height:48px;padding:0 20px;border-radius:999px;background:#ECE5D6;color:#172038;font-weight:800;font-size:15px;text-decoration:none;-webkit-tap-highlight-color:transparent;}
+.end2-rv svg{color:#E9A800;flex:none;}
+.end2-rv:focus-visible{outline:3px solid #FFBE00;outline-offset:2px;}

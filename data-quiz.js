@@ -229,7 +229,7 @@ function nfcPublish(venue,cb){
 // Su Firebase: filos_pub/{locale}/p = {name, logo, url, txt, resetAt, at, menu, offer}  (leggibile da tutti)
 //              filos_pub/{locale}/k = chiave del gestore (non leggibile: serve alle regole per permettere la scrittura)
 // Sul telefono si tengono in memoria solo i campi piccoli (il menu con le foto si carica a fine partita).
-var PUB_SMALL=["name","logo","url","txt","resetAt","at","geo","prov"];
+var PUB_SMALL=["name","logo","url","txt","rv","resetAt","at","geo","prov"];
 function pubSmall(p){if(!p||typeof p!=="object")return null;var o={};PUB_SMALL.forEach(function(k){if(p[k]!==undefined&&p[k]!==null)o[k]=p[k];});return o;}
 function pubProfileCached(v){if(!v)return null;try{var x=JSON.parse(localStorage.getItem("filos_pubp_"+v)||"null");return x&&typeof x==="object"?x:null;}catch(e){return null;}}
 function pubProfileCache(v,p){try{p=pubSmall(p);if(p)localStorage.setItem("filos_pubp_"+v,JSON.stringify(p));else localStorage.removeItem("filos_pubp_"+v);}catch(e){}}
@@ -286,6 +286,7 @@ function pubProfileSave2(v,p,cb){
  var base=pubProfileCached(v)||{};p=p||{};
  function pick(k){return p[k]!==undefined?p[k]:base[k];}
  var clean={name:String(pick("name")||"").slice(0,60),logo:String(pick("logo")||""),url:String(pick("url")||"").slice(0,300),txt:String(pick("txt")||"").slice(0,60),resetAt:+pick("resetAt")||0,at:Date.now()};
+ var _rv=rvHref(pick("rv"));if(_rv)clean.rv=_rv.slice(0,300);
  // Centro del locale per giocare solo lì (null = controllo tolto)
  var _pv=String(pick("prov")||"");if(/^(BL|PD|RO|TV|VE|VR|VI)$/.test(_pv))clean.prov=_pv;
  var _g=pick("geo");if(_g&&typeof _g==="object"&&isFinite(+_g.lat)&&isFinite(+_g.lng)&&Math.abs(+_g.lat)<=90&&Math.abs(+_g.lng)<=180)clean.geo={lat:+_g.lat,lng:+_g.lng,r:Math.min(1000,Math.max(30,+_g.r||100))};
@@ -322,6 +323,23 @@ function pubMenuFor(v,cb){
 }
 // Link scritto dal gestore: si aggiunge https:// se manca; solo link web
 function pubHref(u){u=String(u||"").trim();if(!u)return "";if(!/^https?:\/\//i.test(u))u="https://"+u.replace(/^\/+/,"");return /^https?:\/\/[^\s\/]+\.[^\s]+/i.test(u)?u:"";}
+// ── Recensioni Google del locale (17/12/2026) ──
+// Il gestore incolla il link per le recensioni del suo profilo Google; a fine partita compare a TUTTI i clienti
+// «Lascia una recensione su Google» (mai solo a chi dà un voto alto, mai in cambio di premi: lo vietano le regole di Google).
+var RV_TX={it:{label:"Link per le recensioni Google",ph:"g.page/r/… oppure search.google.com/local/writereview…",hint:"Su Google apri il profilo del tuo locale → Leggi le recensioni → Ricevi altre recensioni → copia il link e incollalo qui. A fine partita tutti i clienti vedranno «Lascia una recensione su Google».",bad:"Questo non sembra un link di Google per le recensioni.",btn:"Lascia una recensione su Google",stat:"Recensioni Google aperte"},
+ en:{label:"Google reviews link",ph:"g.page/r/… or search.google.com/local/writereview…",hint:"On Google open your venue's profile → Read reviews → Get more reviews → copy the link and paste it here. At the end of the game every customer will see “Leave a Google review”.",bad:"This doesn't look like a Google reviews link.",btn:"Leave a Google review",stat:"Google reviews opened"},
+ es:{label:"Enlace para las reseñas de Google",ph:"g.page/r/… o search.google.com/local/writereview…",hint:"En Google abre el perfil de tu local → Leer reseñas → Conseguir más reseñas → copia el enlace y pégalo aquí. Al final de la partida todos los clientes verán «Deja una reseña en Google».",bad:"Esto no parece un enlace de Google para reseñas.",btn:"Deja una reseña en Google",stat:"Reseñas de Google abiertas"}};
+function rvT(k){return (RV_TX[LANG]||RV_TX.it)[k]||RV_TX.it[k];}
+// Accetta solo indirizzi di Google (link breve g.page, modulo recensioni, Maps)
+function rvHref(u){
+ u=String(u||"").trim();if(!u)return "";if(!/^https?:\/\//i.test(u))u="https://"+u.replace(/^\/+/,"");
+ var a;try{a=new URL(u);}catch(e){return "";}
+ if(a.protocol!=="https:"&&a.protocol!=="http:")return "";
+ var h=a.hostname.toLowerCase().replace(/^www\./,""),p=a.pathname;
+ var ok=h==="g.page"||h==="maps.app.goo.gl"||h==="goo.gl"&&/^\/maps/.test(p)||h==="g.co"||h==="maps.google.com"||h==="maps.google.it"||
+  ((h==="google.com"||h==="google.it")&&(/^\/maps/.test(p)||/^\/search/.test(p)))||(h==="search.google.com"&&/^\/local\//.test(p));
+ return ok?"https://"+a.host+a.pathname+a.search+a.hash:"";
+}
 // Logo: si adatta da solo al cerchio.
 // Se l'immagine ha uno sfondo uniforme (bianco, trasparente o colorato) si trova il disegno, si toglie lo sfondo
 // in più e lo si rimpicciolisce quanto basta perché entri tutto nel cerchio, con lo sfondo del logo intorno.
@@ -5725,6 +5743,13 @@ function renderEnd(){
  }));
  rate.appendChild(follow);
  if(S.stars)showFollow();
+ // Recensione Google: sempre visibile, a prescindere dal voto dato al gioco
+ var _rvh=rvHref(prof.rv);
+ if(_rvh){var rva=document.createElement("a");rva.className="end2-rv";rva.href=_rvh;rva.target="_blank";rva.rel="noopener noreferrer";
+  rva.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
+  rva.appendChild(document.createTextNode(rvT("btn")));
+  rva.addEventListener("click",function(){fbStat("links",{ts:Date.now(),k:"rv"});});
+  screen.appendChild(rva);}
  // Proposta del momento e menu (del locale; sul telefono del gestore i suoi)
  var shop=div("end2-shop");screen.appendChild(shop);
  function fill(d){
@@ -6500,7 +6525,7 @@ function renderMenuEditor(panel){
 // ── Editor di logo e link del locale (creazione del profilo e scheda Profilo) ──
 // Restituisce il riquadro; .get() dà {logo,url,txt}; .error() dice cosa non va (o "")
 function pubEditor(init){
- init=init||{};var st={logo:init.logo||"",url:init.url||"",txt:init.txt||""};
+ init=init||{};var st={logo:init.logo||"",url:init.url||"",txt:init.txt||"",rv:init.rv||""};
  var box=div("pub-ed");
  var top=div("pub-ed-top");box.appendChild(top);
  var pv=div("pub-ed-logo");top.appendChild(pv);
@@ -6530,9 +6555,11 @@ function pubEditor(init){
  var iu=field(T("pubUrlLabel"),T("pubUrlPH"),st.url,300,"url");iu.inputMode="url";
  field(T("pubTxtLabel"),T("pubTxtPH"),st.txt,60,"txt");
  box.appendChild(div("pub-ed-hint",T("pubHint")));
+ var ir=field(rvT("label"),rvT("ph"),st.rv,300,"rv");ir.inputMode="url";
+ box.appendChild(div("pub-ed-hint",rvT("hint")));
  paint();
- box.get=function(){return {logo:st.logo,url:String(st.url||"").trim(),txt:String(st.txt||"").trim()};};
- box.error=function(){var u=String(st.url||"").trim();return (u&&!pubHref(u))?T("pubUrlBad"):"";};
+ box.get=function(){return {logo:st.logo,url:String(st.url||"").trim(),txt:String(st.txt||"").trim(),rv:rvHref(st.rv)};};
+ box.error=function(){var u=String(st.url||"").trim();if(u&&!pubHref(u))return T("pubUrlBad");var r=String(st.rv||"").trim();return (r&&!rvHref(r))?rvT("bad"):"";};
  return box;
 }
 // ── DATI DEL LOCALE PER ANALYTICS E REPORT ──
@@ -6545,7 +6572,7 @@ function anBuild(raw,resetAt){
  list(raw.plays).forEach(function(x){D.plays.push({cat:String(x.cat||""),game:String(x.game||""),ts:+x.ts||0,dur:+x.dur||0});});
  list(raw.ratings).forEach(function(x){var st=+x.stars||0;if(st<1||st>5)return;var g=String(x.game||"");D.ratingList.push({game:g,stars:st,ts:+x.ts||0});if(!D.ratings[g])D.ratings[g]={t:0,c:0};D.ratings[g].t+=st;D.ratings[g].c++;});
  list(raw.menu).forEach(function(x){var k=String(x.tab||"")+":"+String(x.item||"");D.menuList.push({key:k,ts:+x.ts||0});D.menuClicks[k]=(D.menuClicks[k]||0)+1;});
- list(raw.links).forEach(function(x){D.linkList.push({ts:+x.ts||0});});
+ list(raw.links).forEach(function(x){if(x.k==="rv")(D.rvList=D.rvList||[]).push({ts:+x.ts||0});else D.linkList.push({ts:+x.ts||0});});
  return D;
 }
 function anLoad(v,cb){
@@ -6677,8 +6704,8 @@ function renderAnalytics(){
    // Mostra conferma; logo e link si salvano per il locale (se ci sono)
    obBtn.textContent=T("obBtnDone");obBtn.style.background="#D8F0E6";obBtn.disabled=true;
    var ed=obEd.get();var go=function(){setTimeout(function(){S.settingsTab="profilo";renderAnalytics();},800);};
-   if(ed.logo||ed.url||ed.txt){
-    pubProfileSave(code,{name:nome,logo:ed.logo,url:ed.url,txt:ed.txt},function(ok){if(!ok)alert(T("pubObWarn"));go();});
+   if(ed.logo||ed.url||ed.txt||ed.rv){
+    pubProfileSave(code,{name:nome,logo:ed.logo,url:ed.url,txt:ed.txt,rv:ed.rv},function(ok){if(!ok)alert(T("pubObWarn"));go();});
    } else go();
   };
   ob.appendChild(obBtn);
@@ -6913,7 +6940,7 @@ function renderAnalytics(){
     var e=ed.error();if(e){m.style.color="#ff3b30";m.textContent=e;return;}
     var g=ed.get();var base=pubProfileCached(v)||{};
     sb.disabled=true;m.style.color="#636366";m.textContent=T("nfcSaving");
-    pubProfileSave(v,{name:pubName,logo:g.logo,url:g.url,txt:g.txt,resetAt:base.resetAt||0},function(ok){
+    pubProfileSave(v,{name:pubName,logo:g.logo,url:g.url,txt:g.txt,rv:g.rv,resetAt:base.resetAt||0},function(ok){
      sb.disabled=false;m.style.color=ok?"#34c759":"#ff3b30";m.textContent=ok?T("pubSaved"):T("pubSaveErr");
     });
    };
@@ -6960,6 +6987,7 @@ function renderAnalytics(){
   grid.appendChild(stat(fmtTime(totalSec),T("ui_tempo_totale")));
   grid.appendChild(stat(avgR,T("ui_valutazione")));
   grid.appendChild(stat((AD.linkList||[]).length,T("anLinkClicks")));
+  if(pubProfileCached(nfcCleanVenue(getPubCode()))&&rvHref((pubProfileCached(nfcCleanVenue(getPubCode()))||{}).rv))grid.appendChild(stat((AD.rvList||[]).length,rvT("stat")));
   grid.appendChild(stat(offerN,T("anOffer")));
 
   // Giochi top
