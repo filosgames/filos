@@ -704,11 +704,11 @@ function menuCount(m){if(!m)return 0;return ["drink","food"].reduce(function(a,t
 function menuHomeTile(){
  var m=menuHomeData();var n=menuCount(m);if(!n)return null;
  var L=({it:["Dal locale","Menu",n===1?"1 proposta":n+" proposte tra drink e food"],en:["From the venue","Menu",n===1?"1 item":n+" drinks & food"],es:["Del local","Menú",n===1?"1 propuesta":n+" propuestas entre bebida y comida"]})[LANG]||["Dal locale","Menu",n+" proposte"];
- // dal 17/12/2026 il riquadro è l'illustrazione «MENU» (mani con drink e cibo) sul suo arancione, intera e centrata;
+ // dal 17/12/2026 il riquadro è l'illustrazione «MENU» (mani con drink e cibo, verde e giallo) sul suo verde, intera e centrata;
  // le scritte restano per i lettori di schermo ma non si vedono
  var b=document.createElement("button");b.type="button";b.className="season-cb ev-cb menu-cb art";
  b.setAttribute("aria-label",L[1]+", "+L[2]);
- var im=document.createElement("img");im.className="menu-art";im.src="menu-tile.webp";im.alt="";im.setAttribute("aria-hidden","true");im.decoding="async";
+ var im=document.createElement("img");im.className="menu-art";im.src="menu-tile.webp?v=2";im.alt="";im.setAttribute("aria-hidden","true");im.decoding="async";
  b.appendChild(im);
  var st=div("season-txt sr-only");
  st.appendChild(el("span","season-tag",L[0]));

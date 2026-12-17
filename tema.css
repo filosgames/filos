@@ -945,6 +945,6 @@ body{overflow-x:hidden;}
 @media (max-width:700px){.mv-stage{width:100vw;}}
 /* Home: riquadro Menu con l'illustrazione «MENU» intera e centrata sul suo arancione (17/12/2026) */
 .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-.home-duo>.season-cb.menu-cb.art{--cb:#F84008;--ca:#C93305;padding:8px;align-items:center;justify-content:center;}
+.home-duo>.season-cb.menu-cb.art{--cb:#0F4233;--ca:#1C5C48;padding:8px;align-items:center;justify-content:center;}
 .menu-cb.art .menu-art{display:block;height:100%;max-height:calc(100% - 4px);width:auto;max-width:100%;object-fit:contain;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:calc(100% - 24px);pointer-events:none;}
-.menu-cb.art .season-go{background:var(--ca) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F7F08C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/14px no-repeat!important;width:24px!important;height:24px!important;right:7px!important;bottom:7px!important;background-size:12px!important;}
+.menu-cb.art .season-go{background:var(--ca) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FEDF03' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/14px no-repeat!important;width:24px!important;height:24px!important;right:7px!important;bottom:7px!important;background-size:12px!important;}
