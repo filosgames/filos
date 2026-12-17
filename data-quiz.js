@@ -5774,9 +5774,10 @@ function renderEnd(){
   if(!tabs.length)return;
   if(tabs.indexOf(S.menuTab)<0)S.menuTab=tabs[0];
   // Menu a schede inclinate, come nella categoria Menu (decisione dell'utente del 14/12/2026; le strisce restano nel codice)
+  // dal 17/12/2026 anche le storie dei prodotti di punta (cerchi sopra le schede)
   var ms=div("end2-menu");shop.appendChild(ms);
   var mw=div("mf mf-end");ms.appendChild(mw);
-  (function build(){mw.innerHTML="";mw.classList.remove("has-st");mfBuild(mw,menu,{k:"mfe",venue:v,title:false,stories:false,redo:build});})();
+  (function build(){mw.innerHTML="";mw.classList.remove("has-st");mfBuild(mw,menu,{k:"mfe",venue:v,title:false,stories:true,redo:build});})();
   ms.appendChild(div("menu-note",T("menuNote")));
  }
  pubMenuFor(v,function(d){
