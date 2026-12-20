@@ -961,7 +961,6 @@ body{overflow-x:hidden;}
 .pf-face.big{width:112px;height:112px;font-size:46px;cursor:pointer;box-shadow:0 6px 18px rgba(23,32,56,.14);}
 .pf-av{background:none;border:none;padding:0;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent;display:flex;}
 .pf-av .pf-face{box-shadow:0 2px 8px rgba(23,32,56,.16);}
-.pf-av-r{margin-right:8px;}
 .pf-av:focus-visible{outline:3px solid #FFBE00;outline-offset:2px;}
 .pf-ov{position:fixed;inset:0;z-index:400;background:rgba(23,32,56,.38);display:flex;align-items:flex-end;justify-content:center;animation:pfFade .18s ease-out;}
 .pf-sh{position:relative;width:100%;max-width:480px;background:#FFFBF2;border-radius:28px 28px 0 0;padding:34px 22px calc(26px + env(safe-area-inset-bottom));text-align:center;color:#172038;animation:pfUp .24s cubic-bezier(.2,.8,.2,1);max-height:92vh;overflow-y:auto;}

@@ -5,18 +5,18 @@ var PF_K="filos_sera";
 var PF_TX={
  it:{photoAdd:"Aggiungi una foto",photoOpt:"facoltativa",photoChange:"Cambia foto",photoDel:"Togli foto",
   night:"La tua serata",plays:"partite",plays1:"partita",mins:"minuti di gioco",mins1:"minuto di gioco",games:"giochi diversi",games1:"gioco",
-  note:"Nome, foto e partite restano solo su questo telefono e si cancellano quando chiudi l'app.",
-  obNote:"Nome e foto restano solo su questo telefono e si cancellano quando chiudi l'app.",
+  note:"L'app non ricorda il tuo profilo: nome, foto e partite restano solo su questo telefono e alla chiusura dell'app verrà cancellato tutto.",
+  obNote:"L'app non ricorda il tuo profilo: alla chiusura dell'app verrà cancellato tutto.",
   open:"Il tuo profilo",close:"Chiudi",photoErr:"Questa foto non si riesce a usare, provane un'altra."},
  en:{photoAdd:"Add a photo",photoOpt:"optional",photoChange:"Change photo",photoDel:"Remove photo",
   night:"Your night",plays:"games played",plays1:"game played",mins:"minutes of play",mins1:"minute of play",games:"different games",games1:"game",
-  note:"Your name, photo and games stay only on this phone and are erased when you close the app.",
-  obNote:"Your name and photo stay only on this phone and are erased when you close the app.",
+  note:"The app doesn't remember your profile: your name, photo and games stay only on this phone, and everything will be erased when you close the app.",
+  obNote:"The app doesn't remember your profile: everything will be erased when you close the app.",
   open:"Your profile",close:"Close",photoErr:"This photo can't be used, please try another one."},
  es:{photoAdd:"Añade una foto",photoOpt:"opcional",photoChange:"Cambiar foto",photoDel:"Quitar foto",
   night:"Tu noche",plays:"partidas",plays1:"partida",mins:"minutos de juego",mins1:"minuto de juego",games:"juegos distintos",games1:"juego",
-  note:"Tu nombre, tu foto y tus partidas se quedan solo en este móvil y se borran al cerrar la app.",
-  obNote:"Tu nombre y tu foto se quedan solo en este móvil y se borran al cerrar la app.",
+  note:"La app no recuerda tu perfil: tu nombre, tu foto y tus partidas se quedan solo en este móvil y al cerrar la app se borrará todo.",
+  obNote:"La app no recuerda tu perfil: al cerrar la app se borrará todo.",
   open:"Tu perfil",close:"Cerrar",photoErr:"Esta foto no se puede usar, prueba con otra."}
 };
 function pfT(k){var t=PF_TX[LANG]||PF_TX.it;return t[k]!=null?t[k]:(PF_TX.it[k]||"");}
@@ -107,17 +107,15 @@ function pfObPhoto(){
  return w;
 }
 
-// Tondo in alto (prova: PF_POS "l" = a sinistra, "r" = a destra)
-var PF_POS="l";
+// Tondo in alto a sinistra (solo in home)
 function pfMount(){
  var old=document.querySelectorAll(".pf-av");for(var i=0;i<old.length;i++)old[i].remove();
  if(typeof S==="undefined"||S.screen!=="home")return;
- var b=document.createElement("button");b.type="button";b.className="pf-av pf-av-"+PF_POS;
+ var b=document.createElement("button");b.type="button";b.className="pf-av";
  b.setAttribute("aria-label",pfT("open"));
  b.appendChild(pfFace(""));
  b.onclick=pfOpen;
- if(PF_POS==="r"){var lg=document.getElementById("hdrLang");if(lg)lg.insertBefore(b,lg.firstChild);}
- else{var lf=document.getElementById("hdrLeft");if(lf)lf.appendChild(b);}
+ var lf=document.getElementById("hdrLeft");if(lf)lf.appendChild(b);
 }
 
 // Pagina del profilo (si aggiorna da sola mentre è aperta)
