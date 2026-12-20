@@ -557,8 +557,6 @@ function renderOnboarding(){
  sub.style.cssText="font-size:15px;color:#8E8E93;line-height:1.55;";
  hd.appendChild(h1);hd.appendChild(sub);
  wrap.appendChild(hd);
- // Foto facoltativa (resta solo su questo telefono)
- if(typeof pfObPhoto==="function")wrap.appendChild(pfObPhoto());
 
  // Input
  var inputWrap=div("");
