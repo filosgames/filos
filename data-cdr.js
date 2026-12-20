@@ -155,7 +155,7 @@ function rlTryRejoin(){
   if(!inGame){rlRejoinClear();return;}
   var clr=(d.left&&d.left[k])?cdrNet(fbSet(fbRef(fbDB,base+"/left/"+k),null)):Promise.resolve();
   return clr.then(function(){
-   if(!FILOS_NAME){try{FILOS_NAME=localStorage.getItem("filos_player_name")||r.m;}catch(e){FILOS_NAME=r.m;}}
+   if(!FILOS_NAME){FILOS_NAME=(typeof pfName==="function"&&pfName())||r.m;}
    window[mp[1]](String(r.c),r.m);
    S.cat="relax";S.game=null;S.screen=r.s;render();
    if(typeof startInviteListener==="function")startInviteListener();

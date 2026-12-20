@@ -76,12 +76,13 @@ function fbStat(kind,data,id){
 function fbLogPlay(cat,game){S._playKey=fbStat("plays",{cat:String(cat||""),game:String(game||""),ts:Date.now()});S._playVenue=filosVenue();}
 function fbLogRating(game,stars){fbStat("ratings",{game:String(game||""),stars:stars,ts:Date.now()});}
 function saveA(){try{localStorage.setItem("filos13",JSON.stringify(ANALYTICS));}catch(e){}}
-function logPlay(cat,game){S._playStart=Date.now();ANALYTICS.plays.push({cat:cat,game:game,ts:Date.now(),dur:0});saveA();fbLogPlay(cat,game);}
+function logPlay(cat,game){S._playStart=Date.now();ANALYTICS.plays.push({cat:cat,game:game,ts:Date.now(),dur:0});saveA();fbLogPlay(cat,game);if(typeof pfAddPlay==="function")pfAddPlay(cat,game);}
 function logPlayEnd(){
  if(!S._playStart)return;
  var dur=Math.round((Date.now()-S._playStart)/1000);
  var key=S._playKey,ven=S._playVenue;S._playKey=null;
  if(dur<2||dur>7200){S._playStart=null;return;} // ignora <2s o >2h (outlier)
+ if(typeof pfEndPlay==="function")pfEndPlay(dur);
  if(ANALYTICS.plays.length){
  var last=ANALYTICS.plays[ANALYTICS.plays.length-1];
  if(!last.dur||last.dur===0)last.dur=dur;
@@ -136,7 +137,9 @@ var logoTaps=0,logoTimer=null,idleTimer=null,IDLE_MS=5*60*1000;
 // ── NOME GIOCATORE ──────────────────────────────
 var FILOS_NAME = "";
 var _savedName = "";
-try { _savedName = localStorage.getItem("filos_player_name") || ""; } catch(e){}
+// Il nome non resta più sul telefono per sempre: vale solo per la serata (vedi data-profilo.js)
+try { localStorage.removeItem("filos_player_name"); } catch(e){}
+try { var _ses=JSON.parse(sessionStorage.getItem("filos_sera")||"null"); _savedName=(_ses&&typeof _ses.n==="string")?_ses.n:""; } catch(e){}
 var FILOS_PUB_CODE = "";
 try { FILOS_PUB_CODE = localStorage.getItem("filos_pub_code") || ""; } catch(e){}
 var FILOS_PUB_NAME = "";
@@ -554,6 +557,8 @@ function renderOnboarding(){
  sub.style.cssText="font-size:15px;color:#8E8E93;line-height:1.55;";
  hd.appendChild(h1);hd.appendChild(sub);
  wrap.appendChild(hd);
+ // Foto facoltativa (resta solo su questo telefono)
+ if(typeof pfObPhoto==="function")wrap.appendChild(pfObPhoto());
 
  // Input
  var inputWrap=div("");
@@ -579,7 +584,7 @@ function renderOnboarding(){
  var startBtn=btn("splash-btn",T("ui_inizia_a_giocare"),function(){
   var name=inp.value.trim();
   if(name.length<2)return;
-  try{localStorage.setItem("filos_player_name",name);}catch(e){}
+  if(typeof pfSetName==="function")pfSetName(name);
   FILOS_NAME=name;
   S.screen="home";render();
   startInviteListener();
@@ -596,7 +601,7 @@ function renderOnboarding(){
  inp.addEventListener("keydown",function(e){if(e.key==="Enter")startBtn.click();});
 
  wrap.appendChild(startBtn);
- var note=div("",_savedName?T("ui_puoi_cambiare_il_tuo_nome"):T("ui_il_nome_verra_chiesto_ogni"));
+ var note=div("",typeof pfT==="function"?pfT("obNote"):T("ui_il_nome_verra_chiesto_ogni"));
  note.style.cssText="margin-top:18px;font-size:13px;color:#8E8E93;line-height:1.5;text-align:center;max-width:310px;";
  wrap.appendChild(note);
  // Link del locale (sito o Instagram), con il testo scelto dal gestore: ogni clic si conta nel report
