@@ -988,7 +988,7 @@ body{overflow-x:hidden;}
 .fl-theme .c-amici{--cb:var(--p-lemon);--ca:var(--p-basil);--ct:var(--p-basil);}
 .fl-theme .c-coppia{--cb:var(--p-passata);--ca:var(--p-lemon);--ct:var(--p-cream);}
 .fl-theme .c-bambini{--cb:var(--p-leaf);--ca:var(--p-lemon);--ct:var(--p-cream);}
-.fl-theme .c-indovinelli{--cb:var(--p-minty);--ca:var(--p-lemon);--ct:var(--p-basil);}
+.fl-theme .c-indovinelli{--cb:#BCE3EC;--ca:var(--p-lemon);--ct:var(--p-basil);}
 .fl-theme .c-azione{--cb:#BCE3EC;--ca:var(--p-lemon);--ct:var(--p-basil);}
 .fl-theme .c-creativi{--cb:var(--p-lemon);--ca:var(--p-basil);--ct:var(--p-basil);}
 .fl-theme .c-cultura{--cb:var(--p-minty);--ca:var(--p-lemon);--ct:var(--p-basil);}
