@@ -560,7 +560,7 @@ function renderOnboarding(){
 
  // Input
  var inputWrap=div("");
- inputWrap.style.cssText="width:100%;max-width:390px;background:#fff;border-radius:12px;overflow:hidden;margin-bottom:28px;box-shadow:0 1px 3px rgba(0,0,0,0.1),0 0 0 1px rgba(0,0,0,0.06);";
+ inputWrap.style.cssText="width:100%;max-width:390px;background:#ECE5D6;border-radius:14px;overflow:hidden;margin-bottom:28px;";
  var inputRow=div("");
  inputRow.style.cssText="display:flex;align-items:center;padding:0 16px;min-height:52px;gap:12px;";
  var icon=div("");

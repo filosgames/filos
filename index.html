@@ -1156,7 +1156,7 @@ try {
 <script src="data-adulti.js?v=7"></script>
 <script src="data-regole.js?v=15"></script>
 <script src="data-parola.js?v=1"></script>
-<script src="data-quiz.js?v=167"></script>
+<script src="data-quiz.js?v=168"></script>
 <script src="data-geo.js?v=2"></script>
 <script src="data-punti.js?v=2"></script>
 <script src="data-top10.js?v=6"></script>
@@ -1180,7 +1180,7 @@ try {
 <script>
 // Se la grafica (tema.css) non arriva — rete debole, caricamento interrotto — la si riscarica da sola,
 // fino a 3 volte, invece di lasciare la grafica di riserva. tema.css imposta --tema-ok:1 quando è caricata.
-var TEMA_V="108";
+var TEMA_V="110";
 function temaOk(){try{return getComputedStyle(document.documentElement).getPropertyValue("--tema-ok").trim()==="1";}catch(e){return true;}}
 var TEMA_TRY=0;
 function temaRetry(n){
@@ -1194,7 +1194,7 @@ function temaRetry(n){
 }
 window.addEventListener("load",function(){if(!temaOk())temaRetry(1);});
 </script>
-<link rel="stylesheet" href="tema.css?v=108" onerror="temaRetry(1)">
+<link rel="stylesheet" href="tema.css?v=110" onerror="temaRetry(1)">
 <script src="tema.js?v=11"></script>
 <script>
 
