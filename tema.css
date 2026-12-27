@@ -1009,4 +1009,3 @@ body{overflow-x:hidden;}
 .fl-theme .dhdr .dtitle,.fl-theme .quiz-card-hdr .dtitle,.fl-theme .starter-card-hdr .dtitle{color:var(--f-hdr-ink,#172038)!important;}
 .fl-theme .garr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23266533' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E")!important;}
 .fl-theme .inv-btn.primary,.fl-theme .mw-reveal-btn,.fl-theme .tbl-main,.fl-theme .sc-btn.plus,.fl-theme .pub-ed-btn,.fl-theme .err-rescue-b{background:var(--p-lemon)!important;color:var(--p-basil)!important;}
-.es-bar{background:#ECE5D6!important;}

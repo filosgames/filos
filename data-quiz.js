@@ -5666,7 +5666,7 @@ function endSlider(sel,onPick){
  flt.appendChild(mk("feColorMatrix",{"in":"b",mode:"matrix",values:"1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11",result:"g"}));
  flt.appendChild(mk("feComposite",{"in":"SourceGraphic",in2:"g",operator:"atop"}));
  defs.appendChild(flt);svg.appendChild(defs);
- var col="#fff";
+ var col="#ECE5D6"; // binario del voto: sabbia scura, si vede sul fondo sabbia
  var goo=mk("g",{filter:"url(#"+fid+")","class":"es-guide"});
  goo.appendChild(mk("rect",{x:0,y:CY-TH/2,width:W,height:TH,rx:TH/2,fill:col}));
  var blob=mk("ellipse",{cx:X0,cy:CY,rx:TH/2,ry:TH/2,fill:col});goo.appendChild(blob);
