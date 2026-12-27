@@ -424,7 +424,7 @@ document.addEventListener("touchstart",resetIdle);
 document.addEventListener("click",resetIdle);
 function isAvail(c){if(S.players===0)return true;var p=S.players===7?6:S.players;if(c.min&&p<c.min)return false;if(c.max&&p>c.max)return false;return true;}
 function setCatBg(){
- if(S.cat&&CAT_PASTEL&&CAT_PASTEL[S.cat]){
+ if(S.cat==="stagione"&&CAT_PASTEL&&CAT_PASTEL[S.cat]){
  document.body.style.background=CAT_PASTEL[S.cat];
  document.body.style.transition="background 0.3s ease";
  }
@@ -587,7 +587,7 @@ function renderOnboarding(){
   S.screen="home";render();
   startInviteListener();
  });
- startBtn.style.cssText="background:#FFBE00;border:none;border-radius:14px;color:#2F2B0E;font-weight:600;font-size:17px;cursor:pointer;padding:15px 0;width:100%;max-width:390px;letter-spacing:-0.2px;opacity:0.45;pointer-events:none;transition:opacity 0.1s,background 0.1s;font-family:'Space Grotesk',sans-serif;";
+ startBtn.style.cssText="background:#E1DC53;border:none;border-radius:14px;color:#266533;font-weight:600;font-size:17px;cursor:pointer;padding:15px 0;width:100%;max-width:390px;letter-spacing:-0.2px;opacity:0.45;pointer-events:none;transition:opacity 0.1s,background 0.1s;font-family:'Space Grotesk',sans-serif;";
 
  var _updateBtn=function(){
   var ok=inp.value.trim().length>=2;
@@ -6888,7 +6888,7 @@ function renderAnalytics(){
      rb.onclick=function(){if(confirm(T("nfcRegenConfirm")))publish();};
      box.appendChild(rb);
     } else {
-     var gb=document.createElement("button");gb.style.cssText=BTN+"border:none;background:#FFBE00;color:#2F2B0E;";gb.textContent=T("nfcGenerate");
+     var gb=document.createElement("button");gb.style.cssText=BTN+"border:none;background:#E1DC53;color:#266533;";gb.textContent=T("nfcGenerate");
      gb.onclick=publish;box.appendChild(gb);
     }
     // Chiave del gestore: serve per gestire i tag da un altro telefono
@@ -7025,7 +7025,7 @@ function renderAnalytics(){
     var br=div("as-bar-row");
     br.appendChild(Object.assign(div("as-bar-rank"),{textContent:String(idx+1)}));
     var nm=div("as-bar-name");nm.textContent=(m.tab==="drink"?"":"")+" "+m.name;nm.style.maxWidth="160px";br.appendChild(nm);
-    var track=div("as-bar-track");var fill=div("as-bar-fill");fill.style.background="#FFBE00";fill.style.width=Math.round(m.count/maxM*100)+"%";track.appendChild(fill);br.appendChild(track);
+    var track=div("as-bar-track");var fill=div("as-bar-fill");fill.style.background="#E1DC53";fill.style.width=Math.round(m.count/maxM*100)+"%";track.appendChild(fill);br.appendChild(track);
     br.appendChild(Object.assign(div("as-bar-val"),{textContent:m.count+"x"}));
     mGrp.appendChild(br);
    });
@@ -7250,7 +7250,7 @@ function generatePDFReport(pubName, period){
   html+=T("ui_menu_piu_richiesti_3");
   menuArr.slice(0,10).forEach(function(m,i){
    var icon="";
-   html+='<div class="bar-row"><span class="bar-rank">'+(i+1)+'</span><span class="bar-name">'+icon+' '+esc(m.name)+'</span>'+bar(m.count/maxM*100,"#FFBE00")+'<span class="bar-val">'+m.count+T("ui_x");
+   html+='<div class="bar-row"><span class="bar-rank">'+(i+1)+'</span><span class="bar-name">'+icon+' '+esc(m.name)+'</span>'+bar(m.count/maxM*100,"#E1DC53")+'<span class="bar-val">'+m.count+T("ui_x");
   });
  }
 
@@ -7260,7 +7260,7 @@ function generatePDFReport(pubName, period){
   html+=T("ui_valutazioni_per_gioco");
   ratArr.slice(0,10).forEach(function(r,i){
    var avg=(r[1].t/r[1].c).toFixed(1);
-   html+='<div class="bar-row"><span class="bar-rank">'+(i+1)+'</span><span class="bar-name">'+esc(r[0])+'</span>'+bar(r[1].t/r[1].c/5*100,"#FFBE00")+'<span class="bar-val">&nbsp;'+avg+'</span></div>';
+   html+='<div class="bar-row"><span class="bar-rank">'+(i+1)+'</span><span class="bar-name">'+esc(r[0])+'</span>'+bar(r[1].t/r[1].c/5*100,"#E1DC53")+'<span class="bar-val">&nbsp;'+avg+'</span></div>';
   });
  }
 

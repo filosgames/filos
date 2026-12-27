@@ -6,8 +6,11 @@
 (function(){
 // ── Colori delle categorie (testata dei giochi e fondo pagina) ──
 // stessi colori dei riquadri in home (tema.css, --cb) e della loro freccia (--ca)
-var FL_COL={amici:"#F7E394",coppia:"#F6C3D6",bambini:"#BFE7D9",indovinelli:"#D2BFF4",azione:"#EDAD92",creativi:"#E5EDA6",cultura:"#C8DBF8",adulti:"#EBDFC6",relax:"#BCE3EC",solitario:"#D3E6C4"};
-window.FL_ACC={amici:"#E9C94A",coppia:"#E991B3",bambini:"#7FCBB2",indovinelli:"#A98BE6",azione:"#DE8261",creativi:"#C2CF78",cultura:"#97B8EE",adulti:"#CDB98C",relax:"#7DC3D3",solitario:"#9FC688",stagione:"#E4685F"};
+// palette del 27/12/2026: Lemons, Passata, Fresh Leaf, Minty, Basil (Solo resta azzurro); pulsanti tutti in giallo Lemons
+var FL_COL={amici:"#E1DC53",coppia:"#F16838",bambini:"#339551",indovinelli:"#BEE0C7",azione:"#266533",creativi:"#E1DC53",cultura:"#BEE0C7",adulti:"#F16838",relax:"#339551",solitario:"#BCE3EC"};
+window.FL_ACC={amici:"#E1DC53",coppia:"#E1DC53",bambini:"#E1DC53",indovinelli:"#E1DC53",azione:"#E1DC53",creativi:"#E1DC53",cultura:"#E1DC53",adulti:"#E1DC53",relax:"#E1DC53",solitario:"#E1DC53",stagione:"#E4685F"};
+// scritta sulla testata del gioco: crema sui colori scuri, verde Basil sui chiari
+window.FL_INK={amici:"#266533",coppia:"#F6F4DC",bambini:"#F6F4DC",indovinelli:"#266533",azione:"#F6F4DC",creativi:"#266533",cultura:"#266533",adulti:"#F6F4DC",relax:"#F6F4DC",solitario:"#266533"};
 try{if(typeof CAT_PASTEL!=="undefined"){for(var k in FL_COL)CAT_PASTEL[k]=FL_COL[k];}else{window.CAT_PASTEL=FL_COL;}}catch(e){}
 window.FL_COL=FL_COL;
 

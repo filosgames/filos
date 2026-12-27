@@ -981,3 +981,32 @@ body{overflow-x:hidden;}
 .net-off{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-10px);opacity:0;z-index:600;background:#172038;color:#fff;font-family:inherit;font-weight:700;font-size:14px;line-height:1.2;padding:11px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(23,32,56,.25);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .25s ease,transform .25s ease;}
 .net-off.in{opacity:1;transform:translate(-50%,0);}
 @media (prefers-reduced-motion:reduce){.net-off{transition:none;}}
+/* ══ Nuova palette (27/12/2026): Lemons #E1DC53 · Passata #F16838 · Fresh Leaf #339551 · Minty #BEE0C7 · Cream #F6F4DC · Basil #266533 ══ */
+:root,:root.fl-theme{--p-lemon:#E1DC53;--p-lemon-press:#D2CC3F;--p-passata:#F16838;--p-leaf:#339551;--p-minty:#BEE0C7;--p-cream:#F6F4DC;--p-basil:#266533;
+ --f-sand:#E1DC53;--f-sand-press:#D2CC3F;--f-sand-ink:#266533;}
+/* Categorie a scacchiera: sui colori chiari scritta Basil, sugli scuri scritta Cream; freccia in giallo (in Basil sul giallo) */
+.fl-theme .c-amici{--cb:var(--p-lemon);--ca:var(--p-basil);--ct:var(--p-basil);}
+.fl-theme .c-coppia{--cb:var(--p-passata);--ca:var(--p-lemon);--ct:var(--p-cream);}
+.fl-theme .c-bambini{--cb:var(--p-leaf);--ca:var(--p-lemon);--ct:var(--p-cream);}
+.fl-theme .c-indovinelli{--cb:var(--p-minty);--ca:var(--p-lemon);--ct:var(--p-basil);}
+.fl-theme .c-azione{--cb:var(--p-basil);--ca:var(--p-lemon);--ct:var(--p-cream);}
+.fl-theme .c-creativi{--cb:var(--p-lemon);--ca:var(--p-basil);--ct:var(--p-basil);}
+.fl-theme .c-cultura{--cb:var(--p-minty);--ca:var(--p-lemon);--ct:var(--p-basil);}
+.fl-theme .c-adulti{--cb:var(--p-passata);--ca:var(--p-lemon);--ct:var(--p-cream);}
+.fl-theme .c-relax{--cb:var(--p-leaf);--ca:var(--p-lemon);--ct:var(--p-cream);}
+.fl-theme .c-solitario{--cb:#BCE3EC;--ca:var(--p-lemon);--ct:var(--p-basil);}
+.fl-theme .cb .cn{color:var(--ct,#266533)!important;}
+.fl-theme .cb::after{background:var(--ca,#E1DC53) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23266533' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
+.fl-theme .c-amici::after,.fl-theme .c-creativi::after{background:var(--p-basil) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E1DC53' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
+/* Pulsanti: giallo Lemons con testo e bordo Basil */
+.fl-theme .ebtn,.fl-theme .pc-next,.fl-theme .codice-cta,.fl-theme .quiz-reveal-btn{background:var(--p-lemon)!important;color:var(--p-basil)!important;border-color:var(--p-basil)!important;box-shadow:0 6px 16px rgba(160,155,30,.28)!important;}
+.fl-theme .ebtn:hover,.fl-theme .pc-next:hover,.fl-theme .codice-cta:hover,.fl-theme .quiz-reveal-btn:hover{background:var(--p-lemon-press)!important;color:var(--p-basil)!important;}
+.fl-theme .gbadge.new{background:var(--p-lemon)!important;color:var(--p-basil)!important;}
+.fl-theme .pc-bar,.fl-theme .pc-bar>*{background:var(--p-lemon)!important;}
+.pf-face{background:var(--p-lemon);color:var(--p-basil);}
+.med-add,.med-done{background:var(--p-lemon);color:var(--p-basil);}
+/* Testata dei giochi: scritta nel colore giusto per lo sfondo della categoria; frecce e tasti in giallo con segno Basil */
+.fl-theme .dhdr .dtitle,.fl-theme .quiz-card-hdr .dtitle,.fl-theme .starter-card-hdr .dtitle{color:var(--f-hdr-ink,#172038)!important;}
+.fl-theme .garr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23266533' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E")!important;}
+.fl-theme .inv-btn.primary,.fl-theme .mw-reveal-btn,.fl-theme .tbl-main,.fl-theme .sc-btn.plus,.fl-theme .pub-ed-btn,.fl-theme .err-rescue-b{background:var(--p-lemon)!important;color:var(--p-basil)!important;}
+.es-bar{background:#ECE5D6!important;}
