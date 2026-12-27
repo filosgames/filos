@@ -1177,7 +1177,24 @@ try {
 <script src="data-menuvid.js?v=13"></script>
 <script src="data-profilo.js?v=3"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
-<link rel="stylesheet" href="tema.css?v=99">
+<script>
+// Se la grafica (tema.css) non arriva — rete debole, caricamento interrotto — la si riscarica da sola,
+// fino a 3 volte, invece di lasciare la grafica di riserva. tema.css imposta --tema-ok:1 quando è caricata.
+var TEMA_V="100";
+function temaOk(){try{return getComputedStyle(document.documentElement).getPropertyValue("--tema-ok").trim()==="1";}catch(e){return true;}}
+var TEMA_TRY=0;
+function temaRetry(n){
+ n=n||1;if(n>3||temaOk()||TEMA_TRY>=n)return;TEMA_TRY=n;
+ setTimeout(function(){
+  if(temaOk())return;
+  var l=document.createElement("link");l.rel="stylesheet";l.href="tema.css?v="+TEMA_V+"&r="+Date.now();
+  l.onload=function(){if(!temaOk())temaRetry(n+1);};l.onerror=function(){temaRetry(n+1);};
+  document.head.appendChild(l);
+ },n===1?300:1500*n);
+}
+window.addEventListener("load",function(){if(!temaOk())temaRetry(1);});
+</script>
+<link rel="stylesheet" href="tema.css?v=100" onerror="temaRetry(1)">
 <script src="tema.js?v=6"></script>
 <script>
 
