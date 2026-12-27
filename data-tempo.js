@@ -78,7 +78,7 @@ function tpCreate(done){
   tries++;var code=rlNewCode();
   cdrNet(fbGet(fbRef(fbDB,"rooms/"+code))).then(function(snap){
    if(rlTaken(snap)&&tries<rlTries()){attempt();return;}
-   var me=cdrMyName();var now=Date.now();
+   var me=cdrMyName();var now=fbNow();
    var room={created:now,kind:"tempo",tp:{meta:{phase:"lobby",order:[],game:1},players:{}}};
    room.tp.players[cdrKey(me)]={n:me,t:now};
    cdrNet(fbSet(fbRef(fbDB,"rooms/"+code),room)).then(function(){tpAttach(code,me);done(true);}).catch(function(){done(false,T("connErr"));});

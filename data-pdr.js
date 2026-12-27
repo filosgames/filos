@@ -105,7 +105,7 @@ function pdrCreate(done){
   tries++;var code=rlNewCode();
   cdrNet(fbGet(fbRef(fbDB,"rooms/"+code))).then(function(snap){
    if(rlTaken(snap)&&tries<rlTries()){attempt();return;}
-   var me=cdrMyName();var now=Date.now();
+   var me=cdrMyName();var now=fbNow();
    var room={created:now,kind:"primadopo",pd:{meta:{phase:"lobby",order:[],game:1},players:{}}};
    room.pd.players[cdrKey(me)]={n:me,t:now};
    cdrNet(fbSet(fbRef(fbDB,"rooms/"+code),room)).then(function(){pdrAttach(code,me);done(true);}).catch(function(){done(false,T("connErr"));});

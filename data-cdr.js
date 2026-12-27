@@ -102,7 +102,7 @@ function rlClaim(base,left,max,fullMsg,cb){
  function attempt(taken,lf){
   tries++;
   if(taken.length>=max){cb(false,null,fullMsg);return;}
-  var me=cdrUniqueName(cdrMyName(),taken);var k=cdrKey(me);var t=Date.now();
+  var me=cdrUniqueName(cdrMyName(),taken);var k=cdrKey(me);var t=fbNow();
   var clearLeft=(lf||{})[k]?cdrNet(fbSet(fbRef(fbDB,base+"/left/"+k),null)):Promise.resolve();
   clearLeft.then(function(){return cdrNet(fbSet(fbRef(fbDB,base+"/players/"+k),{n:me,t:t,d:dev}));})
   .then(function(){return new Promise(function(r){setTimeout(r,350);});})
@@ -133,9 +133,11 @@ function rlGuard(st,me,max,leave){
  var lob=st.lobby||[];var ord=st.order||[];
  var over=st.phase==="lobby"?lob.indexOf(me)>=max:(ord.length>0&&ord.indexOf(me)<0&&lob.indexOf(me)>=0);
  if(!over)return false;
+ // Oltre il limite di posti: «al completo»; tolto dalla partita già iniziata (es. tempo scaduto): «già iniziata»
+ var full=st.phase==="lobby"||lob.indexOf(me)>=max;
  try{leave();}catch(e){}
  S.screen="games";render();
- if(typeof cdrToast==="function")cdrToast(T("rlRoomFull"));
+ if(typeof cdrToast==="function")cdrToast(T(full?"rlRoomFull":"cdrAlreadyStarted"));
  return true;
 }
 function rlRejoinSave(scr,code,me){try{localStorage.setItem("filos_rejoin",JSON.stringify({s:scr,c:code,m:me,at:Date.now()}));}catch(e){}}
@@ -172,7 +174,7 @@ function cdrCreate(done){
   tries++;var code=rlNewCode();
   cdrNet(fbGet(fbRef(fbDB,"rooms/"+code))).then(function(snap){
    if(rlTaken(snap)&&tries<rlTries()){attempt();return;}
-   var me=cdrMyName();var now=Date.now();
+   var me=cdrMyName();var now=fbNow();
    var room={created:now,kind:"codice",cd:{meta:{phase:"lobby",order:[],round:1},players:{}}};
    room.cd.players[cdrKey(me)]={n:me,t:now};
    cdrNet(fbSet(fbRef(fbDB,"rooms/"+code),room)).then(function(){cdrAttach(code,me);done(true);}).catch(function(){done(false,T("connErr"));});
@@ -228,7 +230,7 @@ window.addEventListener("pagehide",function(e){if(CDR.code&&!(e&&e.persisted))cd
 function cdrStart(){
  var st=cdrState();if(st.leader!==CDR.me||st.lobby.length<2||CDR.busy)return;
  CDR.busy=true;
- cdrNet(fbSet(fbRef(fbDB,cdrPath("meta")),{phase:"secret",order:st.lobby.slice(0,CDR_MAX_PLAYERS),round:st.round})).then(function(){CDR.busy=false;}).catch(function(){CDR.busy=false;cdrToast(T("connErr"));});
+ cdrNet(fbSet(fbRef(fbDB,cdrPath("meta")),{phase:"secret",order:st.lobby.slice(0,CDR_MAX_PLAYERS),round:st.round,qt:fbNow()})).then(function(){CDR.busy=false;}).catch(function(){CDR.busy=false;cdrToast(T("connErr"));});
 }
 function cdrSaveSecret(arr){
  var st=cdrState();if(arr.length!==4||CDR.busy)return;
@@ -248,6 +250,17 @@ function cdrGuess(target,arr){
  }).catch(function(){CDR.busy=false;cdrToast(T("connErr"));CDR.sig="";cdrRender(true);});
 }
 var CDR_TURN_MS=90000; // tempo per ogni turno
+var CDR_SECRET_MS=90000; // tempo per scegliere il codice segreto
+// Scaduto il tempo per il codice segreto: chi non l'ha scelto (telefono spento, app chiusa) esce dalla partita,
+// così gli altri non restano bloccati. Lo fa chi ha già scelto: più telefoni scrivono lo stesso elenco.
+function cdrSecretTimeUp(round){
+ var st=cdrState();if(st.phase!=="secret"||st.meta.round!==round||!st.secrets[CDR.me]||st.active.indexOf(CDR.me)<0)return;
+ // Si tolgono dall'elenco della partita (non con «uscito»): se il loro telefono torna, non riapre la scelta per tutti
+ var keep=st.order.filter(function(n){return !!st.secrets[n]||st.isLeft(n);});
+ if(keep.length===st.order.length)return;
+ var m=JSON.parse(JSON.stringify(st.meta));m.order=keep;
+ try{fbSet(fbRef(fbDB,cdrPath("meta")),m);}catch(e){}
+}
 function cdrSkip(who,auto){
  var st=cdrState();if((!auto&&st.leader!==CDR.me)||st.turn!==who||st.phase!=="play"||st.ended||CDR.busy)return;
  if(st.active.indexOf(CDR.me)<0)return;
@@ -259,7 +272,7 @@ function cdrRematch(){
  var still=st.order.filter(function(n){return !st.isLeft(n);});
  if(still.length<2){fbSet(fbRef(fbDB,cdrPath("meta")),{phase:"lobby",order:[],round:st.round+1});return;}
  CDR.busy=true;
- fbSet(fbRef(fbDB,cdrPath("meta")),{phase:"secret",order:still,round:st.round+1}).then(function(){CDR.busy=false;CDR.entry=[];CDR.target=null;}).catch(function(){CDR.busy=false;});
+ fbSet(fbRef(fbDB,cdrPath("meta")),{phase:"secret",order:still,round:st.round+1,qt:fbNow()}).then(function(){CDR.busy=false;CDR.entry=[];CDR.target=null;}).catch(function(){CDR.busy=false;});
 }
 function cdrInvite(silent){
  if(!fbDB||!CDR.code)return;
@@ -375,6 +388,7 @@ function cdrScreenSecret(wrap,st){
   cdrHeader(wrap,T("cdrRound").replace("{n}",st.round),T("cdrSecretSaved"),T("cdrWaitSecrets"));
   wrap.appendChild(codiceSlots(["•","•","•","•"],"big"));
  }
+ if(st.meta.qt){var rnd=st.meta.round;rlTimer(wrap,st.meta.qt,CDR_SECRET_MS,function(){cdrSecretTimeUp(rnd);});}
  var list=div("cdr-list"+(st.active.length>8?" many":""));
  st.active.forEach(function(n){var r=div("cdr-row");r.appendChild(div("cdr-dot"+(st.secrets[n]?" on":"")));r.appendChild(div("cdr-name",n+(n===CDR.me?" "+T("cdrYou"):"")));r.appendChild(div("cdr-tag light",st.secrets[n]?T("cdrReady"):T("cdrChoosing")));list.appendChild(r);});
  wrap.appendChild(list);
@@ -483,6 +497,7 @@ function fbNow(){
  }
  return Date.now()+FB_OFF;
 }
+try{fbNow();}catch(e){}
 // Timer condiviso: secondi e barra, aggiornati da soli; onEnd viene chiamato una volta allo scadere
 function rlTimer(wrap,start,ms,onEnd){
  var box=div("rl-timer");var num=div("rl-timer-n");var bar=div("rl-timer-bar");var fill=div("rl-timer-fill");
@@ -722,7 +737,7 @@ var RL_TABLE_GAMES={"INDOVINA IL CODICE":"codice","L'OCCHIO DEI COLORI":"occhio"
 var RL_KINDS={codice:["cdr","cdrCreate","cdrJoin"],occhio:["ocr","ocrCreate","ocrJoin"],anno:["agr","agrCreate","agrJoin"],primadopo:["pdr","pdrCreate","pdrJoin"],bandiera:["fgr","fgrCreate","fgrJoin"],lingua:["lgr","lgrCreate","lgrJoin"],qvx:["qxr","qxrCreate","qxrJoin"],tempo:["tpr","tpCreate","tpJoin"]};
 function rlNewCode(){return RL_TABLE?String(Math.floor(100+Math.random()*900)):String(Math.floor(1000+Math.random()*9000));}
 // Un codice è occupato se la stanza esiste ed è di meno di 12 ore fa (le più vecchie si possono riusare)
-function rlTaken(snap){if(!snap||!snap.exists())return false;var v=snap.val()||{};var c=+v.created||0;return !c||Date.now()-c<12*3600*1000;}
+function rlTaken(snap){if(!snap||!snap.exists())return false;var v=snap.val()||{};var c=+v.created||0;return !c||fbNow()-c<12*3600*1000;}
 function rlTries(){return RL_TABLE?25:8;}
 function rlIsTable(code){return String(code||"").length===3;}
 function rlCancelLbl(code){return rlIsTable(code)?T("tblCancel"):T("ui_annulla_sfida");}
@@ -803,3 +818,29 @@ function renderTableChoice(){
  row.appendChild(inp);row.appendChild(go);acts.appendChild(row);
  box.appendChild(err);
 }
+
+// ══════════════════════════════════════════
+// AVVISO «CONNESSIONE ASSENTE»
+// Compare quando il telefono era collegato e la rete manca da 3 secondi (un calo breve non disturba);
+// sparisce da solo quando torna. Intanto Firebase tiene da parte quello che si fa e lo invia al rientro.
+// ══════════════════════════════════════════
+var NET={was:false,on:true,t:null};
+function netTx(){return ({it:"Connessione assente · riprovo da solo",en:"No connection · retrying automatically",es:"Sin conexión · reintentando automáticamente"})[typeof LANG!=="undefined"?LANG:"it"]||"Connessione assente · riprovo da solo";}
+function netShow(show){
+ var el=document.getElementById("net-off");
+ if(show){
+  if(!el){el=document.createElement("div");el.id="net-off";el.className="net-off";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el);}
+  el.textContent=netTx();
+  requestAnimationFrame(function(){el.classList.add("in");});
+ }else if(el){el.classList.remove("in");setTimeout(function(){if(el.parentNode&&!el.classList.contains("in"))el.remove();},300);}
+}
+function netSet(on){
+ NET.on=on;clearTimeout(NET.t);
+ if(on){NET.was=true;netShow(false);return;}
+ if(!NET.was)return;
+ NET.t=setTimeout(function(){if(!NET.on)netShow(true);},3000);
+}
+// Cambio lingua con l'avviso aperto: il testo segue la lingua
+setInterval(function(){var el=document.getElementById("net-off");if(el&&el.textContent!==netTx())el.textContent=netTx();},250);
+try{if(typeof fbDB!=="undefined"&&fbDB&&typeof fbOnValue==="function")fbOnValue(fbRef(fbDB,".info/connected"),function(s){netSet(!!(s&&s.val&&s.val()));});}catch(e){}
+window.addEventListener("offline",function(){netSet(false);});

@@ -106,7 +106,7 @@ function agrCreate(done){
   tries++;var code=rlNewCode();
   cdrNet(fbGet(fbRef(fbDB,"rooms/"+code))).then(function(snap){
    if(rlTaken(snap)&&tries<rlTries()){attempt();return;}
-   var me=cdrMyName();var now=Date.now();
+   var me=cdrMyName();var now=fbNow();
    var room={created:now,kind:"anno",ag:{meta:{phase:"lobby",order:[],game:1},players:{}}};
    if(S.agDeck==="natale")room.ag.meta.deck="natale";
    room.ag.players[cdrKey(me)]={n:me,t:now};

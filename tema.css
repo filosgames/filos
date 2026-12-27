@@ -975,3 +975,7 @@ body{overflow-x:hidden;}
 @keyframes pfFade{from{opacity:0}to{opacity:1}}
 @keyframes pfUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.pf-ov,.pf-sh{animation:none;}}
+/* ── Avviso «Connessione assente» ── */
+.net-off{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-10px);opacity:0;z-index:600;background:#172038;color:#fff;font-family:inherit;font-weight:700;font-size:14px;line-height:1.2;padding:11px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(23,32,56,.25);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .25s ease,transform .25s ease;}
+.net-off.in{opacity:1;transform:translate(-50%,0);}
+@media (prefers-reduced-motion:reduce){.net-off{transition:none;}}
