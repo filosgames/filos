@@ -993,11 +993,11 @@ body{overflow-x:hidden;}
 .fl-theme .c-creativi{--cb:var(--p-passata);--ca:var(--p-lemon);--ct:var(--p-cream);}
 .fl-theme .c-cultura{--cb:var(--p-leaf);--ca:var(--p-lemon);--ct:var(--p-cream);}
 .fl-theme .c-adulti{--cb:#BCE3EC;--ca:var(--p-lemon);--ct:var(--p-basil);}
-.fl-theme .c-relax{--cb:var(--p-leaf);--ca:var(--p-lemon);--ct:var(--p-cream);}
-.fl-theme .c-solitario{--cb:#BCE3EC;--ca:var(--p-lemon);--ct:var(--p-basil);}
+.fl-theme .c-relax{--cb:var(--p-lemon);--ca:var(--p-basil);--ct:var(--p-basil);}
+.fl-theme .c-solitario{--cb:var(--p-passata);--ca:var(--p-lemon);--ct:var(--p-cream);}
 .fl-theme .cb .cn{color:var(--ct,#266533)!important;}
 .fl-theme .cb::after{background:var(--ca,#E1DC53) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23266533' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
-.fl-theme .c-amici::after,.fl-theme .c-azione::after{background:var(--p-basil) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E1DC53' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
+.fl-theme .c-amici::after,.fl-theme .c-azione::after,.fl-theme .c-relax::after{background:var(--p-basil) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E1DC53' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat!important;}
 /* Pulsanti: giallo Lemons con testo e bordo Basil */
 .fl-theme .ebtn,.fl-theme .pc-next,.fl-theme .codice-cta,.fl-theme .quiz-reveal-btn{background:var(--p-lemon)!important;color:var(--p-basil)!important;border-color:var(--p-basil)!important;box-shadow:0 6px 16px rgba(160,155,30,.28)!important;}
 .fl-theme .ebtn:hover,.fl-theme .pc-next:hover,.fl-theme .codice-cta:hover,.fl-theme .quiz-reveal-btn:hover{background:var(--p-lemon-press)!important;color:var(--p-basil)!important;}
