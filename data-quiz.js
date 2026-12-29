@@ -308,7 +308,7 @@ var PUB_SYNC_T=null;
 function pubMenuChanged(){
  var v=nfcCleanVenue(getPubCode());if(!v||!fbDB)return;
  clearTimeout(PUB_SYNC_T);
- PUB_SYNC_T=setTimeout(function(){pubProfileSave(v,{},function(ok){PUB_SYNC_STATE=ok?"ok":"err";var e=document.getElementById("menu-sync");if(e){e.textContent=T(ok?"menuSyncOk":"menuSyncErr");e.style.color=ok?"#34c759":"#ff3b30";}});},1500);
+ PUB_SYNC_T=setTimeout(function(){pubProfileSave(v,{},function(ok){PUB_SYNC_STATE=ok?"ok":"err";var e=document.getElementById("menu-sync");if(e){e.textContent=T(ok?"menuSyncOk":"menuSyncErr");e.style.color=ok?"#339551":"#ff3b30";}});},1500);
 }
 var PUB_SYNC_STATE="";
 // Menu e proposta per la fine partita: sul telefono del gestore quelli suoi, sui clienti quelli del locale
@@ -6799,7 +6799,7 @@ function renderAnalytics(){
  }
  function row(icon,iconBg,label,sub,right,chevron){
   var r=div("as-row");
-  if(icon){var ic=div("as-row-icon");ic.style.background=iconBg||"#e5e5ea";ic.textContent=icon;r.appendChild(ic);}
+  if(icon){var ic=div("as-row-icon");ic.style.background=iconBg||"#D9D2C2";ic.textContent=icon;r.appendChild(ic);}
   var body=div("as-row-body");body.appendChild(Object.assign(div("as-row-label"),{textContent:label}));
   if(sub){body.appendChild(Object.assign(div("as-row-sub"),{textContent:sub}));}
   r.appendChild(body);
@@ -6809,7 +6809,7 @@ function renderAnalytics(){
  }
  function inputRow(icon,iconBg,label,placeholder,value,maxlen,filter){
   var r=div("as-row");
-  if(icon){var ic=div("as-row-icon");ic.style.background=iconBg||"#e5e5ea";ic.textContent=icon;r.appendChild(ic);}
+  if(icon){var ic=div("as-row-icon");ic.style.background=iconBg||"#D9D2C2";ic.textContent=icon;r.appendChild(ic);}
   var body=div("as-row-body");body.appendChild(Object.assign(div("as-row-label"),{textContent:label}));
   var inp=document.createElement("input");inp.className="as-input";inp.placeholder=placeholder;inp.value=value||"";inp.maxLength=maxlen||50;
   if(filter)inp.oninput=function(){this.value=filter(this.value);};
@@ -6818,14 +6818,14 @@ function renderAnalytics(){
  }
  function toggleRow(icon,iconBg,label,sub,isOn,onChange){
   var r=div("as-row");
-  if(icon){var ic=div("as-row-icon");ic.style.background=iconBg||"#e5e5ea";ic.textContent=icon;r.appendChild(ic);}
+  if(icon){var ic=div("as-row-icon");ic.style.background=iconBg||"#D9D2C2";ic.textContent=icon;r.appendChild(ic);}
   var body=div("as-row-body");body.appendChild(Object.assign(div("as-row-label"),{textContent:label}));
   if(sub){body.appendChild(Object.assign(div("as-row-sub"),{textContent:sub}));}
   r.appendChild(body);
   var tog=document.createElement("button");tog.className="as-toggle";
-  tog.style.background=isOn?"#34c759":"#e5e5ea";
+  tog.style.background=isOn?"#339551":"#D9D2C2";
   var knob=div("as-toggle-knob");knob.style.left=isOn?"23px":"3px";tog.appendChild(knob);
-  tog.onclick=function(){isOn=!isOn;tog.style.background=isOn?"#34c759":"#e5e5ea";knob.style.left=isOn?"23px":"3px";if(onChange)onChange(isOn);};
+  tog.onclick=function(){isOn=!isOn;tog.style.background=isOn?"#339551":"#D9D2C2";knob.style.left=isOn?"23px":"3px";if(onChange)onChange(isOn);};
   r.appendChild(tog);return r;
  }
  function savedBanner(parent){
@@ -6856,7 +6856,7 @@ function renderAnalytics(){
   sec2.appendChild(saveB);
 
   if(pubCode){
-   section(T("settingsStato"),[row("","#34c759",T("settingsLocaleConf"),pubCode,"","")]);
+   section(T("settingsStato"),[row("","#339551",T("settingsLocaleConf"),pubCode,"","")]);
   }
 
   // ── SEZIONE TAG NFC (verifica online) ──
@@ -6925,7 +6925,7 @@ function renderAnalytics(){
     if(!pinAttempt(iOld.value)){m.style.color="#ff3b30";m.textContent=T("pinError");iOld.value="";return;}
     var e=pinValidNew(iNew.value,iNew2.value);if(e){m.style.color="#ff3b30";m.textContent=T(e);return;}
     if(!pinSet(iNew.value)){m.style.color="#ff3b30";m.textContent=T("pinErrStore");return;}
-    iOld.value=iNew.value=iNew2.value="";m.style.color="#34c759";m.textContent=T("pinChanged");inf.textContent=T("pinInfo");inf.style.color="#636366";inf.style.fontWeight="400";
+    iOld.value=iNew.value=iNew2.value="";m.style.color="#339551";m.textContent=T("pinChanged");inf.textContent=T("pinInfo");inf.style.color="#636366";inf.style.fontWeight="400";
    };
    box.appendChild(b);box.appendChild(m);
    section(T("pinSection"),[box]);
@@ -6945,7 +6945,7 @@ function renderAnalytics(){
     var g=ed.get();var base=pubProfileCached(v)||{};
     sb.disabled=true;m.style.color="#636366";m.textContent=T("nfcSaving");
     pubProfileSave(v,{name:pubName,logo:g.logo,url:g.url,txt:g.txt,rv:g.rv,resetAt:base.resetAt||0},function(ok){
-     sb.disabled=false;m.style.color=ok?"#34c759":"#ff3b30";m.textContent=ok?T("pubSaved"):T("pubSaveErr");
+     sb.disabled=false;m.style.color=ok?"#339551":"#ff3b30";m.textContent=ok?T("pubSaved"):T("pubSaveErr");
     });
    };
    wrapP.appendChild(sb);wrapP.appendChild(m);
@@ -7030,7 +7030,7 @@ function renderAnalytics(){
     mGrp.appendChild(br);
    });
   } else {
-   section(T("ui_menu"),[row("","#e5e5ea",T("ui_nessun_click_menu_ancora"),T("ui_i_click_verranno_tracciati_quando"),"","")]);
+   section(T("ui_menu"),[row("","#D9D2C2",T("ui_nessun_click_menu_ancora"),T("ui_i_click_verranno_tracciati_quando"),"","")]);
   }
 
   // Ultimi 10
@@ -7095,7 +7095,7 @@ function renderAnalytics(){
   section(T("ui_cosa_include_il_report"),[
    row("","#5856d6",T("ui_partite_totali_e_giornaliere"),T("ui_conteggio_per_periodo"),"",""),
    row("","#ff9f0a",T("ui_giochi_piu_popolari"),T("ui_top_10_con_barra_di"),"",""),
-   row("","#34c759",T("ui_menu_piu_richiesti_2"),T("ui_click_su_drink_e_food"),"",""),
+   row("","#339551",T("ui_menu_piu_richiesti_2"),T("ui_click_su_drink_e_food"),"",""),
    row("","#ff9f0a",T("ui_valutazioni_medie"),T("ui_per_gioco"),"",""),
    row("","#636366",T("ui_tempo_di_gioco"),T("ui_totale_e_per_gioco"),"",""),
    row("","#3478f6",T("anLinkClicks"),T("anLinkSub"),"",""),
@@ -7134,7 +7134,7 @@ function renderAnalytics(){
     pubBody.appendChild(ta);pubsRow.appendChild(pubBody);
 
     var isAttivo=ev.attivo||false;
-    var togEv=toggleRow("","#34c759",T("ui_evento_attivo"),T("ui_visibile_a_tutti_i_pub"),isAttivo,function(on){isAttivo=on;});
+    var togEv=toggleRow("","#339551",T("ui_evento_attivo"),T("ui_visibile_a_tutti_i_pub"),isAttivo,function(on){isAttivo=on;});
 
     section(T("ui_evento_in_corso"),[rEvNome,pubsRow,togEv]);
 

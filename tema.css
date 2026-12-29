@@ -1034,3 +1034,16 @@ body{overflow-x:hidden;}
 :root.fl-theme .as-group input::placeholder,:root.fl-theme .med-in::placeholder{color:#8A8573;}
 :root.fl-theme .as-row .as-input,:root.fl-theme .as-group .as-row input{background:transparent!important;}
 :root.fl-theme .med-tab.on{background:var(--p-basil)!important;color:#fff!important;}
+/* ══ Via il grigio-azzurro vecchio da tutta l'app (29/12/2026): dentro i riquadri sabbia, righe e caselle in bianco caldo ══ */
+:root.fl-theme{--f-fill:#FFFCF5;}
+:root.fl-theme .rules-box,:root.fl-theme .mw-hint-seg,:root.fl-theme .sc-row,:root.fl-theme .sc-big,:root.fl-theme .t10-team,:root.fl-theme .t10-item,
+:root.fl-theme .t10-msg.dup,:root.fl-theme .tbl-link,:root.fl-theme .fl-ans,:root.fl-theme .mimo-pick{background-color:#FFFCF5!important;}
+:root.fl-theme .ag-ticks{background-color:#FFFCF5!important;}
+:root.fl-theme .mw-hint-opt.on{background:var(--p-lemon)!important;color:var(--p-basil)!important;box-shadow:none!important;}
+:root.fl-theme .tbl-link input,:root.fl-theme .tbl-name,:root.fl-theme .tbl-in,:root.fl-theme .tbl-new{background:#ECE5D6!important;box-shadow:none!important;border:none!important;}
+:root.fl-theme .codice-peg{background:#ECE5D6!important;}
+/* Top 10: squadra di turno in giallo (niente contorno blu), casella risposta in bianco caldo */
+:root.fl-theme .t10-team{border-color:transparent!important;}
+:root.fl-theme .t10-team.on{background:var(--p-lemon)!important;border-color:transparent!important;color:var(--p-basil)!important;}
+:root.fl-theme .t10-in{background:#FFFCF5!important;border:2px solid transparent!important;}
+:root.fl-theme .t10-in:focus{border-color:var(--p-lemon)!important;outline:none;}
