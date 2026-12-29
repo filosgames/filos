@@ -1180,7 +1180,7 @@ try {
 <script>
 // Se la grafica (tema.css) non arriva — rete debole, caricamento interrotto — la si riscarica da sola,
 // fino a 3 volte, invece di lasciare la grafica di riserva. tema.css imposta --tema-ok:1 quando è caricata.
-var TEMA_V="115";
+var TEMA_V="117";
 function temaOk(){try{return getComputedStyle(document.documentElement).getPropertyValue("--tema-ok").trim()==="1";}catch(e){return true;}}
 var TEMA_TRY=0;
 function temaRetry(n){
@@ -1194,7 +1194,7 @@ function temaRetry(n){
 }
 window.addEventListener("load",function(){if(!temaOk())temaRetry(1);});
 </script>
-<link rel="stylesheet" href="tema.css?v=115" onerror="temaRetry(1)">
+<link rel="stylesheet" href="tema.css?v=117" onerror="temaRetry(1)">
 <script src="tema.js?v=15"></script>
 <script>
 

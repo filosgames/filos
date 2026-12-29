@@ -1024,3 +1024,13 @@ body{overflow-x:hidden;}
 /* «Da non perdere» in vetro giallo, un po' più leggero delle categorie */
 :root.fl-theme .hv-b .home-sec,:root.fl-theme .home-sec{background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),rgba(225,220,83,.30)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 28px rgba(38,101,51,.08)!important;}
 :root.fl-theme .home-sec .home-sec-t{color:var(--p-basil)!important;}
+/* ══ Area privata senza bianco su panna (29/12/2026): riquadri in sabbia, caselle e scelte in bianco caldo dentro i riquadri ══ */
+:root.fl-theme .as-group,:root.fl-theme .as-stat,:root.fl-theme .med-card,:root.fl-theme .ac-bar{background:#ECE5D6!important;border:none!important;box-shadow:none!important;}
+:root.fl-theme .as-header{background:var(--f-bg,#FFFCF5)!important;box-shadow:none!important;border:none!important;}
+:root.fl-theme .as-group input,:root.fl-theme .as-group textarea,:root.fl-theme .as-group select,:root.fl-theme .as-group button:not(.as-btn-primary):not([class*=primary]),
+:root.fl-theme .ac-bar input,:root.fl-theme .med-in,:root.fl-theme .med-pw,:root.fl-theme .med-card .med-chip,:root.fl-theme .med-day,:root.fl-theme .med-th{background:#FFFCF5!important;box-shadow:none!important;}
+:root.fl-theme .med-card .med-chip.on,:root.fl-theme .med-day.on{background:var(--p-lemon)!important;color:var(--p-basil)!important;}
+:root.fl-theme .med-tab{background:#ECE5D6!important;}
+:root.fl-theme .as-group input::placeholder,:root.fl-theme .med-in::placeholder{color:#8A8573;}
+:root.fl-theme .as-row .as-input,:root.fl-theme .as-group .as-row input{background:transparent!important;}
+:root.fl-theme .med-tab.on{background:var(--p-basil)!important;color:#fff!important;}
