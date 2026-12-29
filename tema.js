@@ -6,11 +6,11 @@
 (function(){
 // ── Colori delle categorie (testata dei giochi e fondo pagina) ──
 // stessi colori dei riquadri in home (tema.css, --cb) e della loro freccia (--ca)
-// palette del 29/12/2026: solo Lemons, Minty e Passata, scelti per far risaltare ogni illustrazione (vicini mai uguali); pulsanti tutti in giallo Lemons
-var FL_COL={amici:"#BEE0C7",coppia:"#E1DC53",bambini:"#E1DC53",indovinelli:"#F16838",azione:"#BEE0C7",creativi:"#E1DC53",cultura:"#E1DC53",adulti:"#BEE0C7",relax:"#BEE0C7",solitario:"#F16838"};
+// 29/12/2026: categorie in vetro giallo Lemons; testate dei giochi in giallo Lemons con scritta Basil; pulsanti tutti in giallo Lemons
+var FL_COL={amici:"#E1DC53",coppia:"#E1DC53",bambini:"#E1DC53",indovinelli:"#E1DC53",azione:"#E1DC53",creativi:"#E1DC53",cultura:"#E1DC53",adulti:"#E1DC53",relax:"#E1DC53",solitario:"#E1DC53"};
 window.FL_ACC={amici:"#E1DC53",coppia:"#E1DC53",bambini:"#E1DC53",indovinelli:"#E1DC53",azione:"#E1DC53",creativi:"#E1DC53",cultura:"#E1DC53",adulti:"#E1DC53",relax:"#E1DC53",solitario:"#E1DC53",stagione:"#E4685F"};
 // scritta sulla testata del gioco: crema sui colori scuri, verde Basil sui chiari
-window.FL_INK={amici:"#266533",coppia:"#266533",bambini:"#266533",indovinelli:"#F6F4DC",azione:"#266533",creativi:"#266533",cultura:"#266533",adulti:"#266533",relax:"#266533",solitario:"#F6F4DC"};
+window.FL_INK={amici:"#266533",coppia:"#266533",bambini:"#266533",indovinelli:"#266533",azione:"#266533",creativi:"#266533",cultura:"#266533",adulti:"#266533",relax:"#266533",solitario:"#266533"};
 try{if(typeof CAT_PASTEL!=="undefined"){for(var k in FL_COL)CAT_PASTEL[k]=FL_COL[k];}else{window.CAT_PASTEL=FL_COL;}}catch(e){}
 window.FL_COL=FL_COL;
 
